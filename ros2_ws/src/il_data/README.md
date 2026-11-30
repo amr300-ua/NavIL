@@ -4,9 +4,8 @@ Navegación autónoma de robots móviles mediante aprendizaje por imitación en 
 
 ## Paquete ROS 2 `il_data`
 
-El paquete está en `ros2_ws/src/il_data` y usa `ament_python`. Su salida de
-entrenamiento sigue el contrato de la integrante 3: un archivo comprimido
-`.npz` con exactamente estas claves:
+El paquete está en `ros2_ws/src/il_data` y usa `ament_python`. Los NPZ v1 sin
+cámara conservan sus cinco claves. Los NPZ v2 añaden la imagen RGB 128×128:
 
 | Clave | Forma | Tipo | Contenido |
 |---|---:|---|---|
@@ -15,6 +14,7 @@ entrenamiento sigue el contrato de la integrante 3: un archivo comprimido
 | `v` | `(N,)` | `float32` | Velocidad lineal experta en m/s |
 | `w` | `(N,)` | `float32` | Velocidad angular experta en rad/s |
 | `episode_id` | `(N,)` | entero | Identificador numérico del recorrido |
+| `image` (v2) | `(N, 128, 128, 3)` | `uint8` | Imagen RGB asociada a la acción |
 
 ### Convención LiDAR
 
@@ -32,7 +32,7 @@ rellenan con el máximo.
 
 El objetivo se calcula en el marco del robot y usa ángulo positivo hacia la
 izquierda (REP-103). Las velocidades expertas conservan las unidades físicas
-del mensaje `/cmd_vel`.
+del tópico experto seleccionado (`/cmd_vel_expert` o `/cmd_vel_nav`).
 
 ## Probar sin ROS 2
 
@@ -62,27 +62,49 @@ colcon build --packages-select il_data
 source install/setup.bash
 ```
 
-`ros2_ws/src/il_data/package.xml` declara las dependencias ROS y NumPy. `setup.py`
-registra los comandos `navil-record`, `navil-bag-to-dataset` y
-`navil-generate-fake-dataset`.
+`ros2_ws/src/il_data/package.xml` declara las dependencias ROS, NumPy y
+Matplotlib (para la vista previa). `setup.py` registra los comandos
+`navil-record`, `navil-bag-to-dataset`, `navil-generate-fake-dataset` y
+`navil-build-dataset`.
 
 ## Grabar y convertir datos reales
 
-Graba los tópicos `/scan`, `/cmd_vel`, `/amcl_pose` y `/goal_pose`:
+El grabador captura `/scan`, la imagen `/oakd/rgb/preview/image_raw`,
+`/navil/episode_event`, `/navil/goal_pose` y `/goal_pose`, los candidatos de
+acción experta `/cmd_vel_expert` y `/cmd_vel_nav`, y `/tf` y `/tf_static`.
+`/cmd_vel` no se usa como etiqueta porque es la salida del mux. Los nombres se
+pueden ajustar con los argumentos del comando; `--no-camera` desactiva la
+captura de imagen.
 
 ```bash
 ros2 run il_data navil-record --output bags/episodio_001
 ```
 
-Detén la grabación con Ctrl+C. Los nombres de tópicos se pueden cambiar con
-`--scan-topic`, `--cmd-vel-topic`, `--pose-topic` y `--goal-topic`.
+Inicia la grabación antes de lanzar la navegación y detenla con Ctrl+C. El
+sidecar `.episode.json` conserva los eventos recibidos, los IDs, el escenario
+y el resultado. El conversor infiere el ID y el resultado de cada episodio.
+Para bags sin eventos, proporciona `--episode-id` al grabar o convertir.
 
-Convierte el bag a NPZ. El identificador debe ser un entero no negativo y único
-para cada recorrido que luego se combine para entrenar:
+Convierte el bag de un único episodio a NPZ:
 
 ```bash
-ros2 run il_data navil-bag-to-dataset bags/episodio_001 data/episodio_001.npz --episode-id 1
+ros2 run il_data navil-bag-to-dataset bags/episodio_001 data/episodio_001.npz
 ```
+
+Si el bag contiene varios episodios, pasa un directorio de salida: el conversor
+crea un NPZ y un informe JSON por cada ID publicado en
+`/navil/episode_event`. La acción se asocia a la imagen anterior más reciente,
+siempre que no tenga más de 0,15 s; las imágenes se decodifican a RGB y se
+redimensionan a 128×128 mediante interpolación bilineal.
+
+```bash
+ros2 run il_data navil-bag-to-dataset bags/ejecucion data/ejecucion/
+```
+
+Los NPZ con imagen son contrato v2. El entrenador `il_policy` y el nodo de
+inferencia `il_control` de esta rama todavía consumen solo v1; deben incorporar
+el tensor RGB 128×128 antes de entrenar o ejecutar estos NPZ. El lector de
+política rechaza explícitamente los NPZ v2 para evitar ignorar la cámara.
 
 LiDAR y pose deben tener como máximo 0,5 s de antigüedad (`--max-age` permite
 cambiarlo). El rango para lecturas sin retorno es 12 m por defecto y puede
@@ -92,8 +114,8 @@ tópicos, sus tipos son incorrectos, las poses y la meta usan marcos distintos,
 o no se puede formar ninguna muestra.
 
 Para comprobar un archivo desde Python, usa
-`il_data.dataset_io.cargar_npz(ruta)`: valida las cinco claves, sus formas y
-tipos y devuelve los arrays para el entrenamiento.
+`il_data.dataset_io.cargar_npz(ruta)`: valida las claves, formas y tipos
+correspondientes a v1 o v2 y devuelve los arrays.
 
 ## Pruebas en ROS 2
 
@@ -101,3 +123,22 @@ tipos y devuelve los arrays para el entrenamiento.
 colcon test --packages-select il_data
 colcon test-result --verbose
 ```
+
+## Combinar episodios y reservar escenarios
+
+El conversor genera un NPZ por episodio. Para crear un dataset de entrenamiento
+con solo episodios exitosos y excluir, por ejemplo, `no_visto` para reservarlo
+para evaluación:
+
+```bash
+ros2 run il_data navil-build-dataset data/episodios data/dataset_ciclo3 \
+  --exclude-scenario no_visto --preview 8
+```
+
+La herramienta escribe `dataset.npz`, `metadata.json` y `estadisticas.json`.
+Los episodios fallidos, cancelados o sin resultado conocido se excluyen por
+defecto; `--include-non-successful` los incluye. Se puede repetir
+`--exclude-scenario` para reservar más de un escenario. Los IDs del archivo
+combinado se reindexan para evitar colisiones y los IDs originales quedan en
+`metadata.json`. No se mezclan NPZ v1 y v2. La vista previa requiere
+Matplotlib; se puede omitir `--preview` si no se necesita.
