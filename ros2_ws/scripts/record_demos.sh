@@ -22,7 +22,8 @@ SCENARIOS_FILE=${SCENARIOS_FILE:-src/navil_expert/config/scenarios.yaml}
 BAGS=${BAGS:-data/bags}
 OUT=${OUT:-data/nav2_runs}
 START_ID=${START_ID:-1}                        # episode_id del primer objetivo
-GOAL_TIMEOUT=${GOAL_TIMEOUT:-180}              # s máximos por objetivo
+#GOAL_TIMEOUT=${GOAL_TIMEOUT:-180}              # s máximos por objetivo
+GOAL_TIMEOUT=900 ./scripts/record_demos.sh
 CMD_VEL_TYPE=${CMD_VEL_TYPE:-twist-stamped}    # twist | twist-stamped (ros2 topic info /cmd_vel_nav)
 SIM=(--ros-args -p use_sim_time:=true)
 
