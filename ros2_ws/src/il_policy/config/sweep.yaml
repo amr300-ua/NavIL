@@ -1,0 +1,14 @@
+# Rejillas para `ros2 run il_policy sweep --grid <nombre>`.
+# Claves "seccion.parametro"; el resto de valores sale de policy_mlp.yaml.
+
+# Ajuste de la red: 3 x 2 x 2 = 12 entrenamientos
+hiperparametros:
+  model.hidden: [[64, 64], [128, 128, 64], [256, 256, 128]]
+  model.dropout: [0.0, 0.1]
+  training.lr: [0.001, 0.0003]
+
+# Qué aporta cada paso de la preparación de datos: 2 x 2 x 2 = 8 entrenamientos
+ablacion:
+  data.filter_failed: [false, true]
+  data.drop_idle: [false, true]
+  data.augment_mirror: [false, true]

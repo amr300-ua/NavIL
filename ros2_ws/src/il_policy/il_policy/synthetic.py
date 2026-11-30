@@ -1,4 +1,4 @@
-"""Generador de datos ficticios (ciclo 1)"""
+"""Generador de datos ficticios para probar la tubería sin simulador."""
 
 import argparse
 import math
