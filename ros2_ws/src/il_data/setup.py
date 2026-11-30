@@ -16,7 +16,7 @@ setup(
     ],
     install_requires=["setuptools", "numpy"],
     zip_safe=True,
-    maintainer="María Mestre,
+    maintainer="María Mestre", 
     maintainer_email="mms254@alu.ua.es",
     description="Captura y preparación de datos para aprendizaje por imitación en NavIL.",
     license="MIT",
