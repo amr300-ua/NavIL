@@ -12,6 +12,20 @@ from .event_utils import (
 from .schema import normalizar_id_episodio
 
 
+""" 
+Archivo encargado de grabar los datos del robot.
+
+Tópico	              Información
+/scan	               LiDAR
+/cmd_vel_expert	       Acción experta
+/cmd_vel_nav	       Alternativa de velocidad experta
+/navil/goal_pose	   Objetivo
+/goal_pose	           Alternativa de objetivo
+/tf	                   Transformaciones dinámicas
+/tf_static	           Transformaciones estáticas
+Tópico de cámara	   Imagen
+/navil/episode_event   Eventos del episodio
+"""
 def crear_argumentos() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Graba LiDAR, cámara, eventos, velocidades y poses en rosbag2."

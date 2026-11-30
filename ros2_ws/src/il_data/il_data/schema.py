@@ -8,6 +8,7 @@ junto con la acción correspondiente proporcionada por Nav2.
 
 Su función es definir que información tiene que contener
 cada muestra de entrenamiento.
+En el ciclo 3 hemos añadido que la muestra pueda añadir una imagen.
 """
 
 import math
@@ -28,7 +29,11 @@ VERSION_ESQUEMA_MULTIMODAL = "2.0"
 NUM_LECTURAS_LIDAR = 90
 RANGO_MAXIMO_LIDAR_METROS = 12.0
 
+"""
+Esta función resuelve la diferencia entre los módulos: 
+el experto puede generar identificadores de texto, pero el contrato de entrennamiento utiliza identificadores enteros.
 
+"""
 def normalizar_id_episodio(identificador: int | str) -> tuple[int, str]:
     """Devuelve el ID entero del NPZ y conserva el ID original del episodio.
 

@@ -2,6 +2,11 @@
 
 import numpy as np
 
+
+"""
+Su responsabilidad es tranformar las imagenes que llegan desde ROS2 en 
+imágenes que pueda utilizar la IA (compañero 3)
+"""
 IMAGE_HEIGHT = 128
 IMAGE_WIDTH = 128
 IMAGE_SHAPE = (IMAGE_HEIGHT, IMAGE_WIDTH, 3)
