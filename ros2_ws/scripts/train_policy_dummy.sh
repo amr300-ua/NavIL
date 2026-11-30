@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Ciclo 1 — Módulo 3: genera datos ficticios, entrena la MLP, la evalúa y
-# hace una demo de inferencia. Ejecutar desde la raíz del repositorio:
+# Prueba rápida sin simulador: genera datos ficticios, entrena la MLP, la evalúa y
+# hace una demo de inferencia. Ejecutar desde ros2_ws/:
 #
 #   ./scripts/train_policy_dummy.sh            # con el paquete instalado (colcon)
 #   USE_SOURCE=1 ./scripts/train_policy_dummy.sh   # sin compilar, desde src/
@@ -11,7 +11,7 @@ OUT=${OUT:-models/mlp_dummy}
 EPISODES=${EPISODES:-200}
 
 if [[ "${USE_SOURCE:-0}" == "1" ]]; then
-  export PYTHONPATH="$(pwd)/src/il_policy:${PYTHONPATH:-}"
+  export PYTHONPATH="$(pwd)/src/il_policy:$(pwd)/src/il_data:${PYTHONPATH:-}"
   run() { python3 -m "il_policy.$1" "${@:2}"; }
   MAKE=synthetic; TRAIN=train; EVAL=evaluate; DEMO=policy
 else
