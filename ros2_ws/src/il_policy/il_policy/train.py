@@ -1,11 +1,31 @@
-"""Entrenamiento de Behavioral Cloning (MSE sobre (v, w) normalizados)."""
+"""Entrenamiento de Behavioral Cloning y barrido de hiperparámetros.
+
+Uso::
+
+    ros2 run il_policy train --data data/nav2_runs --out models/mlp
+    ros2 run il_policy sweep --data data/nav2_runs --out models/sweep            # hiperparámetros
+    ros2 run il_policy sweep --data data/nav2_runs --out models/ablacion --grid ablacion
+
+``train`` genera en ``--out``: ``best.pt`` (checkpoint para ``ILPolicy.load``),
+``metrics.json`` y ``history.csv``. Los datos se limpian y se separan con
+``dataset.prepare_splits`` según la sección ``data:`` del YAML.
+
+``sweep`` prueba todas las combinaciones de una rejilla de ``config/sweep.yaml``
+y las ordena por error en VALIDACIÓN (``MAE_v/v_max + MAE_w/w_max``), siempre
+sobre la validación y el test de la configuración base, para que las variantes
+de limpieza se comparen con los mismos datos. Deja ``sweep_results.csv`` y una
+copia del mejor modelo en ``<out>/best.pt``.
+"""
 
 import argparse
+import copy
 import csv
 from datetime import datetime
+import itertools
 import json
 import os
 import random
+import shutil
 
 import numpy as np
 import torch
@@ -13,47 +33,77 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from il_policy.contract import CONTRACT_VERSION, ContractConfig
-from il_policy.dataset import ILDataset, load_npz, split_by_episode
+from il_policy.dataset import (DataConfig, ILDataset, augment_with_mirror, load_npz,
+                               prepare_splits, select)
 from il_policy.evaluate import compute_metrics, measure_latency
 from il_policy.model import MLPPolicy, count_parameters
 from il_policy.policy import ILPolicy
 
 DEFAULTS = {
     'contract': ContractConfig().to_dict(),
+    # Sin limpieza por defecto: un checkpoint sin sección data se evalúa tal cual.
+    # policy_mlp.yaml la activa.
+    'data': {**DataConfig().to_dict(), 'filter_failed': False, 'drop_idle': False,
+             'augment_mirror': False},
     'model': {'hidden': [128, 128, 64], 'dropout': 0.0},
     'training': {'epochs': 60, 'batch_size': 256, 'lr': 1e-3, 'weight_decay': 1e-4,
                  'val_frac': 0.15, 'test_frac': 0.15, 'patience': 10,
-                 'seed': 42, 'device': 'cpu'},
+                 'seed': 42, 'device': 'cpu',
+                 'loss': 'mse', 'huber_delta': 0.1, 'w_loss_weight': 1.0},
 }
 
 
-def default_config_path():
+# ------------------------------------------------------------- configuración
+def default_config_path(name='policy_mlp.yaml'):
+    """config/<name> instalado (ros2) o junto al código fuente."""
     try:
         from ament_index_python.packages import get_package_share_directory
-        path = os.path.join(get_package_share_directory('il_policy'), 'config', 'policy_mlp.yaml')
+        path = os.path.join(get_package_share_directory('il_policy'), 'config', name)
         if os.path.exists(path):
             return path
     except Exception:  # noqa: BLE001 — fuera de ROS no existe ament_index
         pass
-    path = os.path.join(os.path.dirname(__file__), '..', 'config', 'policy_mlp.yaml')
+    path = os.path.join(os.path.dirname(__file__), '..', 'config', name)
     return path if os.path.exists(path) else None
 
 
-def load_config(path):
-    cfg = json.loads(json.dumps(DEFAULTS))  # copia profunda
+def merge_config(base: dict, user: dict) -> dict:
+    cfg = copy.deepcopy(base)
+    for section, values in (user or {}).items():
+        cfg.setdefault(section, {}).update(values or {})
+    return cfg
+
+
+def load_config(path=None) -> dict:
+    user = {}
     if path:
         import yaml
         with open(path) as f:
             user = yaml.safe_load(f) or {}
-        for section, values in user.items():
-            cfg.setdefault(section, {}).update(values or {})
-    return cfg
+    return merge_config(DEFAULTS, user)
 
 
+# --------------------------------------------------------------- entrenamiento
 def set_seed(seed: int):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
+
+
+class WeightedLoss(nn.Module):
+    """MSE o Huber por componente, con peso relativo para w."""
+
+    def __init__(self, kind='mse', huber_delta=0.1, w_weight=1.0):
+        super().__init__()
+        if kind not in ('mse', 'huber'):
+            raise ValueError(f'loss desconocida: {kind} (mse | huber)')
+        self.base = (nn.MSELoss(reduction='none') if kind == 'mse'
+                     else nn.HuberLoss(reduction='none', delta=huber_delta))
+        self.register_buffer('weights', torch.tensor([1.0, float(w_weight)]))
+
+    def forward(self, pred, target):
+        per = self.base(pred, target).mean(dim=0)
+        return (per * self.weights).sum() / self.weights.sum()
 
 
 def run_epoch(model, loader, loss_fn, device, optimizer=None) -> float:
@@ -74,26 +124,34 @@ def run_epoch(model, loader, loss_fn, device, optimizer=None) -> float:
 
 
 def train(data_paths, out_dir, cfg_dict, verbose=True) -> dict:
+    cfg_dict = merge_config(DEFAULTS, cfg_dict)
     tcfg, mcfg = cfg_dict['training'], cfg_dict['model']
     contract = ContractConfig.from_dict(cfg_dict['contract'])
     set_seed(tcfg['seed'])
     device = torch.device(tcfg['device'])
     os.makedirs(out_dir, exist_ok=True)
 
-    data = load_npz(data_paths, contract)
-    tr, va, te = split_by_episode(data['episode_id'], tcfg['val_frac'], tcfg['test_frac'],
-                                  tcfg['seed'])
-    train_ds, val_ds = ILDataset(data, tr, contract), ILDataset(data, va, contract)
-    train_dl = DataLoader(train_ds, batch_size=tcfg['batch_size'], shuffle=True)
-    val_dl = DataLoader(val_ds, batch_size=4096)
+    data, (tr, va, te), data_report = prepare_splits(load_npz(data_paths, contract),
+                                                     contract, cfg_dict)
+    train_data = select(data, np.isin(np.arange(len(data['v'])), tr))
+    if cfg_dict['data']['augment_mirror']:
+        train_data = augment_with_mirror(train_data)
+    train_ds = ILDataset(train_data, np.arange(len(train_data['v'])), contract)
+    gen = torch.Generator().manual_seed(tcfg['seed'])
+    train_dl = DataLoader(train_ds, batch_size=tcfg['batch_size'], shuffle=True, generator=gen)
+    val_dl = DataLoader(ILDataset(data, va, contract), batch_size=4096)
 
     model = MLPPolicy(hidden=mcfg['hidden'], dropout=mcfg['dropout']).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=tcfg['lr'], weight_decay=tcfg['weight_decay'])
     sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, factor=0.5, patience=3)
-    loss_fn = nn.MSELoss()
+    loss_fn = WeightedLoss(tcfg['loss'], tcfg['huber_delta'], tcfg['w_loss_weight']).to(device)
 
     if verbose:
-        print(f'Muestras train/val/test: {len(tr)}/{len(va)}/{len(te)} '
+        if 'episodios_descartados' in data_report:
+            print(f'Limpieza: {data_report["episodios_descartados"]} episodios descartados '
+                  f'{data_report["motivos"]}, {data_report["paradas_eliminadas"]} muestras '
+                  'paradas eliminadas')
+        print(f'Muestras train/val/test: {len(train_ds)}/{len(va)}/{len(te)} '
               f'(episodios: {len(np.unique(data["episode_id"][tr]))}/'
               f'{len(np.unique(data["episode_id"][va]))}/'
               f'{len(np.unique(data["episode_id"][te]))}) | '
@@ -131,6 +189,9 @@ def train(data_paths, out_dir, cfg_dict, verbose=True) -> dict:
     # Métricas finales con el mejor modelo, en unidades físicas
     policy = ILPolicy.load(ckpt_path, device=str(device))
     metrics = {'best_val_loss': best,
+               'best_epoch': int(min(history, key=lambda h: h['val_loss'])['epoch']),
+               'n_parameters': count_parameters(model),
+               'data': data_report,
                'val': compute_metrics(policy, data, va),
                'test': compute_metrics(policy, data, te) if len(te) else None}
     metrics.update(measure_latency(policy, n=200))
@@ -138,7 +199,6 @@ def train(data_paths, out_dir, cfg_dict, verbose=True) -> dict:
     ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=False)
     ckpt['metrics'] = metrics
     torch.save(ckpt, ckpt_path)
-
     with open(os.path.join(out_dir, 'metrics.json'), 'w') as f:
         json.dump(metrics, f, indent=2)
     with open(os.path.join(out_dir, 'history.csv'), 'w', newline='') as f:
@@ -151,6 +211,10 @@ def train(data_paths, out_dir, cfg_dict, verbose=True) -> dict:
         print(f'\nTEST  MAE v = {t["mae_v"]:.4f} m/s (baseline {t["baseline_mae_v"]:.4f}) | '
               f'MAE w = {t["mae_w"]:.4f} rad/s (baseline {t["baseline_mae_w"]:.4f}) | '
               f'R² v = {t["r2_v"]:.3f}, R² w = {t["r2_w"]:.3f}')
+        if t.get('near_obstacle'):
+            o = t['near_obstacle']
+            print(f'      cerca de obstáculos ({o["n_samples"]} muestras): '
+                  f'MAE v = {o["mae_v"]:.4f}, MAE w = {o["mae_w"]:.4f}')
         print(f'Latencia predict(): {metrics["latency_ms_mean"]:.3f} ms')
         print(f'Modelo guardado en {ckpt_path}')
     return metrics
@@ -159,7 +223,7 @@ def train(data_paths, out_dir, cfg_dict, verbose=True) -> dict:
 def main(argv=None):
     p = argparse.ArgumentParser(description='Entrena la política MLP de Behavioral Cloning')
     p.add_argument('--data', required=True, nargs='+', help='.npz o directorios con .npz')
-    p.add_argument('--out', default='models/mlp_dummy')
+    p.add_argument('--out', default='models/mlp')
     p.add_argument('--config', default=None, help='YAML (por defecto config/policy_mlp.yaml)')
     p.add_argument('--epochs', type=int)
     p.add_argument('--batch-size', type=int)
@@ -169,18 +233,91 @@ def main(argv=None):
     p.add_argument('--patience', type=int)
     p.add_argument('--seed', type=int)
     p.add_argument('--device', help='cpu o cuda')
+    p.add_argument('--loss', choices=['mse', 'huber'])
+    p.add_argument('--w-loss-weight', type=float)
+    p.add_argument('--no-filter', action='store_true', help='no descartar recorridos fallidos')
+    p.add_argument('--no-drop-idle', action='store_true', help='conservar muestras paradas')
+    p.add_argument('--no-mirror', action='store_true', help='sin aumento por simetría')
     args = p.parse_args(argv)
 
     cfg = load_config(args.config or default_config_path())
-    for key in ('epochs', 'batch_size', 'lr', 'patience', 'seed', 'device'):
+    for key in ('epochs', 'batch_size', 'lr', 'patience', 'seed', 'device', 'loss',
+                'w_loss_weight'):
         if getattr(args, key) is not None:
             cfg['training'][key] = getattr(args, key)
     if args.hidden:
         cfg['model']['hidden'] = args.hidden
     if args.dropout is not None:
         cfg['model']['dropout'] = args.dropout
-
+    for flag, key in (('no_filter', 'filter_failed'), ('no_drop_idle', 'drop_idle'),
+                      ('no_mirror', 'augment_mirror')):
+        if getattr(args, flag):
+            cfg['data'][key] = False
     train(args.data, args.out, cfg)
+
+
+# --------------------------------------------------------------------- barrido
+def sweep(data_paths, out_dir, base: dict, grid: dict, verbose=True) -> list:
+    contract = ContractConfig.from_dict(base['contract'])
+    ref, (_, ref_va, ref_te), _ = prepare_splits(load_npz(data_paths, contract), contract, base)
+    keys = list(grid)
+    combos = [dict(zip(keys, vals)) for vals in itertools.product(*(grid[k] for k in keys))]
+    os.makedirs(out_dir, exist_ok=True)
+    rows = []
+    for i, overrides in enumerate(combos):
+        run = f'run_{i:02d}'
+        cfg = copy.deepcopy(base)
+        for key, value in overrides.items():
+            section, name = key.split('.', 1)
+            cfg[section][name] = value
+        if verbose:
+            print(f'=== {run} ({i + 1}/{len(combos)}): {overrides}')
+        m = train(data_paths, os.path.join(out_dir, run), cfg, verbose=False)
+        policy = ILPolicy.load(os.path.join(out_dir, run, 'best.pt'))
+        val = compute_metrics(policy, ref, ref_va)
+        test = compute_metrics(policy, ref, ref_te) if len(ref_te) else {}
+        near = test.get('near_obstacle') or {}
+        rows.append({'run': run, **{k: json.dumps(v) for k, v in overrides.items()},
+                     'score_val': val['mae_v'] / contract.v_max + val['mae_w'] / contract.w_max,
+                     'val_mae_v': val['mae_v'], 'val_mae_w': val['mae_w'],
+                     'test_mae_v': test.get('mae_v'), 'test_mae_w': test.get('mae_w'),
+                     'test_r2_w': test.get('r2_w'), 'test_near_mae_w': near.get('mae_w'),
+                     'best_epoch': m['best_epoch'], 'n_parameters': m['n_parameters']})
+        if verbose:
+            print(f'    score val {rows[-1]["score_val"]:.4f}')
+    rows.sort(key=lambda r: r['score_val'])
+    with open(os.path.join(out_dir, 'sweep_results.csv'), 'w', newline='') as f:
+        wr = csv.DictWriter(f, fieldnames=rows[0].keys())
+        wr.writeheader()
+        wr.writerows(rows)
+    best = os.path.join(out_dir, rows[0]['run'])
+    for name in ('best.pt', 'metrics.json', 'history.csv'):
+        shutil.copy(os.path.join(best, name), os.path.join(out_dir, name))
+    if verbose:
+        print(f'Mejor: {rows[0]["run"]} (score val {rows[0]["score_val"]:.4f}) -> '
+              f'{os.path.join(out_dir, "best.pt")}')
+    return rows
+
+
+def sweep_main(argv=None):
+    p = argparse.ArgumentParser(description='Barrido de hiperparámetros / ablación')
+    p.add_argument('--data', required=True, nargs='+')
+    p.add_argument('--out', default='models/sweep')
+    p.add_argument('--config', default=None, help='YAML base (por defecto policy_mlp.yaml)')
+    p.add_argument('--sweep-file', default=None, help='por defecto config/sweep.yaml')
+    p.add_argument('--grid', default='hiperparametros', help='rejilla dentro del fichero')
+    p.add_argument('--epochs', type=int, help='sobrescribe epochs en todas las pruebas')
+    args = p.parse_args(argv)
+
+    import yaml
+    base = load_config(args.config or default_config_path())
+    if args.epochs:
+        base['training']['epochs'] = args.epochs
+    with open(args.sweep_file or default_config_path('sweep.yaml')) as f:
+        grids = yaml.safe_load(f) or {}
+    if args.grid not in grids:
+        raise SystemExit(f'Rejilla "{args.grid}" no encontrada; hay: {list(grids)}')
+    sweep(args.data, args.out, base, grids[args.grid])
 
 
 if __name__ == '__main__':

@@ -5,6 +5,15 @@ contract:
   v_max: 0.30            # m/s — límite de salida del modelo 
   w_max: 1.50            # rad/s
 
+data:                    # preparación de las demostraciones (il_policy/dataset.py)
+  filter_failed: true    # descartar recorridos fallidos, que no llegan, con contacto o muy cortos
+  goal_tol: 0.5          # m — distancia final máxima para considerar que llegó
+  collision_dist: 0.15   # m — LiDAR mínimo por debajo = contacto
+  min_episode_len: 10    # muestras
+  drop_idle: true        # quitar (v, w) ≈ (0, 0) lejos del objetivo (Nav2 planificando)
+  idle_eps: 0.01
+  augment_mirror: true   # duplicar train reflejando izquierda <-> derecha
+
 model:
   hidden: [128, 128, 64]
   dropout: 0.0
@@ -19,3 +28,6 @@ training:
   patience: 10
   seed: 42
   device: cpu
+  loss: mse              # mse | huber
+  huber_delta: 0.1       # en unidades normalizadas
+  w_loss_weight: 1.0     # peso de w frente a v en la pérdida

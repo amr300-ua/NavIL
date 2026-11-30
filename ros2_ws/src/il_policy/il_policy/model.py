@@ -1,4 +1,4 @@
-"""Arquitecturas de política. Ciclo 1: MLP 92 -> 128 -> 128 -> 64 -> 2."""
+"""Arquitecturas de política: MLP 92 -> 128 -> 128 -> 64 -> 2."""
 
 from typing import Sequence
 

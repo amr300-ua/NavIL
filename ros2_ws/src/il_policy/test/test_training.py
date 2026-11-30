@@ -1,4 +1,4 @@
-"""Prueba de extremo a extremo con datos ficticios (objetivo del ciclo 1)."""
+"""Prueba de extremo a extremo con datos ficticios."""
 
 import json
 
