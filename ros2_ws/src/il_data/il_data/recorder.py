@@ -1,34 +1,59 @@
-"""Graba los tópicos necesarios para generar demostraciones NavIL."""
+"""Graba las demostraciones NavIL en un rosbag2 y conserva sus metadatos."""
 
 import argparse
 import json
 from pathlib import Path
 
+from .event_utils import (
+    episode_ids_from_events,
+    outcome_from_events,
+    parse_episode_event,
+)
 from .schema import normalizar_id_episodio
 
 
+""" 
+Archivo encargado de grabar los datos del robot.
+
+Tópico	              Información
+/scan	               LiDAR
+/cmd_vel_expert	       Acción experta
+/cmd_vel_nav	       Alternativa de velocidad experta
+/navil/goal_pose	   Objetivo
+/goal_pose	           Alternativa de objetivo
+/tf	                   Transformaciones dinámicas
+/tf_static	           Transformaciones estáticas
+Tópico de cámara	   Imagen
+/navil/episode_event   Eventos del episodio
 """
-Tiene como funcion conectarse a ROS 2 y escuchar los topicos del robot.
-
-/scan: Lidar 
-/cmd_vel_nav: acción publicada por el controlador Nav2
-/navil/goal_pose: objetivo aceptado por el experto
-/tf y /tf_static: pose del robot y orientación del LiDAR
-
-Utiliza rclpy para conectarse a ROS 2 y rosbag2_py para almacenar los mensajes.
-"""
-
 def crear_argumentos() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Graba LiDAR, velocidad experta y poses en un rosbag2."
+        description="Graba LiDAR, cámara, eventos, velocidades y poses en rosbag2."
     )
     parser.add_argument("--output", required=True, help="Carpeta del rosbag de salida")
     parser.add_argument(
         "--episode-id",
-        required=True,
-        help="ID de Lucas, p. ej. 33f23ed2_001, o un entero",
+        help=(
+            "ID del episodio si no se publican eventos. Si se omite, se infiere "
+            "del tópico de eventos cuando el bag contiene un único episodio."
+        ),
     )
     parser.add_argument("--scan-topic", default="/scan")
+    parser.add_argument(
+        "--camera-topic",
+        default="/oakd/rgb/preview/image_raw",
+        help="Tópico sensor_msgs/Image.",
+    )
+    parser.add_argument(
+        "--no-camera",
+        action="store_true",
+        help="No grabar imágenes de cámara.",
+    )
+    parser.add_argument(
+        "--episode-event-topic",
+        default="/navil/episode_event",
+        help="Tópico std_msgs/String con los eventos JSON del episodio.",
+    )
     parser.add_argument(
         "--cmd-vel-topic",
         default="auto",
@@ -55,12 +80,16 @@ def crear_argumentos() -> argparse.ArgumentParser:
 
 def main() -> None:
     args, ros_args = crear_argumentos().parse_known_args()
-    try:
-        dataset_episode_id, source_episode_id = normalizar_id_episodio(
-            args.episode_id
-        )
-    except ValueError as error:
-        raise SystemExit(str(error)) from error
+    dataset_episode_id = None
+    source_episode_id = None
+    if args.episode_id is not None:
+        try:
+            dataset_episode_id, source_episode_id = normalizar_id_episodio(
+                args.episode_id
+            )
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
+
     ruta_salida = Path(args.output)
     ruta_metadatos = ruta_salida.with_name(ruta_salida.name + ".episode.json")
     if ruta_salida.exists():
@@ -71,26 +100,23 @@ def main() -> None:
 
     try:
         import rclpy
-        from geometry_msgs.msg import (
-            PoseStamped,
-            Twist,
-            TwistStamped,
-        )
+        from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
         from rclpy.node import Node
         from rclpy.qos import (
+            DurabilityPolicy,
             QoSProfile,
             ReliabilityPolicy,
-            DurabilityPolicy,
             qos_profile_sensor_data,
         )
+        from rclpy.serialization import serialize_message
         from rosbag2_py import (
             ConverterOptions,
             SequentialWriter,
             StorageOptions,
             TopicMetadata,
         )
-        from rclpy.serialization import serialize_message
-        from sensor_msgs.msg import LaserScan
+        from sensor_msgs.msg import Image, LaserScan
+        from std_msgs.msg import String
         from tf2_msgs.msg import TFMessage
     except ImportError as error:
         raise SystemExit(
@@ -110,9 +136,9 @@ def main() -> None:
             )
             self._suscripciones = []
             self._message_counts = {}
-            tipo_velocidad = (
-                Twist if args.cmd_vel_type == "twist" else TwistStamped
-            )
+            self._episode_events = []
+
+            tipo_velocidad = Twist if args.cmd_vel_type == "twist" else TwistStamped
             topicos_velocidad = (
                 ("/cmd_vel_expert", "/cmd_vel_nav")
                 if args.cmd_vel_topic == "auto"
@@ -129,70 +155,108 @@ def main() -> None:
                 *((topico, PoseStamped, 10) for topico in topicos_objetivo),
                 (args.tf_topic, TFMessage, 10),
             ]
+            qos_eventos = QoSProfile(
+                depth=10,
+                reliability=ReliabilityPolicy.RELIABLE,
+                durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            )
+            especificaciones.append(
+                (args.episode_event_topic, String, qos_eventos)
+            )
+            if not args.no_camera:
+                especificaciones.append(
+                    (args.camera_topic, Image, qos_profile_sensor_data)
+                )
+
             qos_tf_static = QoSProfile(
                 depth=1,
                 reliability=ReliabilityPolicy.RELIABLE,
                 durability=DurabilityPolicy.TRANSIENT_LOCAL,
             )
-            especificaciones.append((args.tf_static_topic, TFMessage, qos_tf_static))
-            for topico, tipo, qos in especificaciones:
-                self._writer.create_topic(
-                    TopicMetadata(
+            especificaciones.append(
+                (args.tf_static_topic, TFMessage, qos_tf_static)
+            )
+
+            for indice, (topico, tipo, qos) in especificaciones:
+                nombre_tipo = f"{tipo.__module__.split('.')[0]}/msg/{tipo.__name__}"
+                try:
+                    # Jazzy / Kilted: 'id' es obligatorio
+                    metadatos = TopicMetadata(
+                        id=indice,
                         name=topico,
-                        type=f"{tipo.__module__.split('.')[0]}/msg/{tipo.__name__}",
+                        type=nombre_tipo,
                         serialization_format="cdr",
+                    )
+                except TypeError:
+                    # Humble: no existe 'id'
+                    metadatos = TopicMetadata(
+                        name=topico,
+                        type=nombre_tipo,
+                        serialization_format="cdr",
+                    )
+                    
+                self._writer.create_topic(metadatos)
+
+                callback = (
+                    self._recibir_evento
+                    if topico == args.episode_event_topic
+                    else lambda mensaje, nombre=topico: self._escribir(
+                        nombre, mensaje
                     )
                 )
                 self._suscripciones.append(
-                    self.create_subscription(
-                        tipo,
-                        topico,
-                        lambda mensaje, nombre=topico: self._escribir(
-                            nombre, mensaje
-                        ),
-                        qos,
-                    )
+                    self.create_subscription(tipo, topico, callback, qos)
                 )
+
             self.get_logger().info(f"Grabando rosbag en {ruta_salida}")
             self.get_logger().info(
                 f"Acciones candidatas: {topicos_velocidad} "
                 f"({args.cmd_vel_type}) | metas candidatas: {topicos_objetivo} | "
-                f"use_sim_time="
-                f"{self.get_parameter('use_sim_time').value}"
+                f"cámara={None if args.no_camera else args.camera_topic} | "
+                f"eventos={args.episode_event_topic} | "
+                f"use_sim_time={self.get_parameter('use_sim_time').value}"
             )
 
-        def _escribir(self, topico: str, mensaje: object) -> None:
-            self._writer.write(
-                topico,
-                serialize_message(mensaje),
-                self.get_clock().now().nanoseconds,
-            )
+        def _escribir(self, topico: str, mensaje: object) -> int:
+            marca_ns = self.get_clock().now().nanoseconds
+            self._writer.write(topico, serialize_message(mensaje), marca_ns)
             self._message_counts[topico] = (
                 self._message_counts.get(topico, 0) + 1
             )
+            return marca_ns
+
+        def _recibir_evento(self, mensaje: object) -> None:
+            marca_ns = self._escribir(args.episode_event_topic, mensaje)
+            try:
+                evento = parse_episode_event(mensaje.data)
+            except ValueError as error:
+                self.get_logger().warning(f"Evento de episodio ignorado: {error}")
+                return
+            evento["bag_timestamp_ns"] = marca_ns
+            self._episode_events.append(evento)
 
     rclpy.init(args=ros_args)
     nodo = GrabadorNavIL()
     inicio_ns = nodo.get_clock().now().nanoseconds
+    metadatos = {
+        "episode_id": source_episode_id,
+        "source_episode_id": source_episode_id,
+        "dataset_episode_id": dataset_episode_id,
+        "requested_cmd_vel_topic": args.cmd_vel_topic,
+        "requested_goal_topic": args.goal_topic,
+        "camera_topic": None if args.no_camera else args.camera_topic,
+        "episode_event_topic": args.episode_event_topic,
+        "bag": ruta_salida.name,
+        "outcome": "unknown",
+        "use_sim_time": bool(nodo.get_parameter("use_sim_time").value),
+        "start_time_ns": inicio_ns,
+        "episode_events": [],
+        "episode_ids": [],
+    }
     with ruta_metadatos.open("w", encoding="utf-8") as archivo:
-        json.dump(
-            {
-                "episode_id": source_episode_id,
-                "source_episode_id": source_episode_id,
-                "dataset_episode_id": dataset_episode_id,
-                "requested_cmd_vel_topic": args.cmd_vel_topic,
-                "requested_goal_topic": args.goal_topic,
-                "bag": ruta_salida.name,
-                "outcome": "unknown",
-                "use_sim_time": bool(
-                    nodo.get_parameter("use_sim_time").value
-                ),
-                "start_time_ns": inicio_ns,
-            },
-            archivo,
-            indent=2,
-        )
+        json.dump(metadatos, archivo, indent=2)
         archivo.write("\n")
+
     try:
         rclpy.spin(nodo)
     except KeyboardInterrupt:
@@ -200,14 +264,49 @@ def main() -> None:
     finally:
         nodo._writer.close()
         fin_ns = nodo.get_clock().now().nanoseconds
+        eventos = nodo._episode_events
+        episode_ids = episode_ids_from_events(eventos)
+        if (
+            source_episode_id is not None
+            and episode_ids
+            and source_episode_id not in episode_ids
+        ):
+            nodo.get_logger().error(
+                "El --episode-id indicado no coincide con los IDs de los "
+                "eventos grabados."
+            )
+        if source_episode_id is None and len(episode_ids) == 1:
+            source_episode_id = episode_ids[0]
+            try:
+                dataset_episode_id, source_episode_id = normalizar_id_episodio(
+                    source_episode_id
+                )
+            except ValueError as error:
+                nodo.get_logger().error(
+                    f"El ID publicado no puede usarse en el dataset: {error}"
+                )
+                dataset_episode_id = None
+
+        metadatos.update(
+            {
+                "episode_id": source_episode_id,
+                "source_episode_id": source_episode_id,
+                "dataset_episode_id": dataset_episode_id,
+                "episode_ids": episode_ids,
+                "episode_events": eventos,
+                "outcome": (
+                    outcome_from_events(eventos, episode_ids[0])
+                    if len(episode_ids) == 1
+                    else "unknown"
+                ),
+                "end_time_ns": fin_ns,
+                "duration_seconds": max(0.0, (fin_ns - inicio_ns) / 1e9),
+                "message_counts": nodo._message_counts,
+            }
+        )
         nodo.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
-        with ruta_metadatos.open("r", encoding="utf-8") as archivo:
-            metadatos = json.load(archivo)
-        metadatos["end_time_ns"] = fin_ns
-        metadatos["duration_seconds"] = max(0.0, (fin_ns - inicio_ns) / 1e9)
-        metadatos["message_counts"] = nodo._message_counts
         with ruta_metadatos.open("w", encoding="utf-8") as archivo:
             json.dump(metadatos, archivo, indent=2)
             archivo.write("\n")
