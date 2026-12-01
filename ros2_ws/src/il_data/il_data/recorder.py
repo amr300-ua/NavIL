@@ -177,14 +177,26 @@ def main() -> None:
                 (args.tf_static_topic, TFMessage, qos_tf_static)
             )
 
-            for topico, tipo, qos in especificaciones:
-                self._writer.create_topic(
-                    TopicMetadata(
+            for indice, (topico, tipo, qos) in especificaciones:
+                nombre_tipo = f"{tipo.__module__.split('.')[0]}/msg/{tipo.__name__}"
+                try:
+                    # Jazzy / Kilted: 'id' es obligatorio
+                    metadatos = TopicMetadata(
+                        id=indice,
                         name=topico,
-                        type=f"{tipo.__module__.split('.')[0]}/msg/{tipo.__name__}",
+                        type=nombre_tipo,
                         serialization_format="cdr",
                     )
-                )
+                except TypeError:
+                    # Humble: no existe 'id'
+                    metadatos = TopicMetadata(
+                        name=topico,
+                        type=nombre_tipo,
+                        serialization_format="cdr",
+                    )
+                    
+                self._writer.create_topic(metadatos)
+
                 callback = (
                     self._recibir_evento
                     if topico == args.episode_event_topic
