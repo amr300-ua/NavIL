@@ -3,7 +3,7 @@
 <name>il_data</name>
 <version>0.1.0</version>
 <description>Captura y preparación de datos para aprendizaje por imitación en NavIL.</description>
-<maintainer email="navil-team@example.com">NavIL team</maintainer>
+<maintainer email="mms254@alu.ua.es">María Mestre</maintainer>
 <license>MIT</license>
 <buildtool_depend>ament_python</buildtool_depend>
 <exec_depend>geometry_msgs</exec_depend>
