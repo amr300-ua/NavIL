@@ -1,4 +1,3 @@
-
 import argparse
 import json
 import math
@@ -105,6 +104,11 @@ def identificar_episodio(ejecucion_id, repeticion, indice, total_objetivos):
     return numero, episodio_id
 
 
+def puede_continuar_tras_fallo(permitir_continuar, objetivo_terminado):
+    """Decide si es seguro continuar tras un episodio fallido."""
+    return permitir_continuar and objetivo_terminado
+
+
 def publicar_evento(
     publicador, node, evento, episodio_id, escenario, indice,
     total, x, y, yaw, repeticion=1, total_repeticiones=1
@@ -172,7 +176,28 @@ def main(args=None):
             help='Numero de veces que se ejecuta el escenario.'
     )
 
+    parser.add_argument(
+        '--goal-timeout',
+        type=float,
+        default=180.0,
+        help='Tiempo maximo en segundos para cada objetivo.'
+    )
+
+    parser.add_argument(
+        '--continue-on-failure',
+        action='store_true',
+        help='Continuar tras fallos si Nav2 confirma el fin del objetivo.'
+    )
+
     argumentos, ros_args = parser.parse_known_args(args=args)
+
+    if (
+        not math.isfinite(argumentos.goal_timeout)
+        or argumentos.goal_timeout <= 0.0
+    ):
+        parser.error(
+            '--goal-timeout debe ser un numero finito mayor que 0.'
+        )
 
     if argumentos.repetitions < 1:
         parser.error('--repetitions debe ser mayor o igual que 1.')
@@ -237,7 +262,7 @@ def main(args=None):
     try:
         total = len(waypoints)
         total_episodios = total * argumentos.repetitions
-
+        fallos = 0
         node.get_logger().info(
             f'Iniciando {argumentos.repetitions} repeticiones '
             f'con {total} objetivos cada una. '
@@ -269,9 +294,14 @@ def main(args=None):
                     total_repeticiones=argumentos.repetitions
                 )
 
-                exito = node.send_goal(x, y, yaw)
+                exito = node.send_goal(
+                    x, y, yaw,
+                    timeout_sec=argumentos.goal_timeout
+                )
 
                 if not exito:
+                    fallos += 1
+
                     publicar_evento(
                         publicador, node, 'episode_failed',
                         episodio_id, escenario, indice, total,
@@ -280,10 +310,27 @@ def main(args=None):
                         total_repeticiones=argumentos.repetitions
                     )
 
-                    node.get_logger().error(
-                        f'Ruta interrumpida en el episodio '
-                        f'{numero_episodio}.'
-                    )
+                    if puede_continuar_tras_fallo(
+                        argumentos.continue_on_failure,
+                        node.last_goal_terminated
+                    ):
+                        node.get_logger().warn(
+                            f'Episodio {numero_episodio} fallido. '
+                            'Nav2 ha terminado y continuamos.'
+                        )
+                        continue
+
+                    if argumentos.continue_on_failure:
+                        node.get_logger().error(
+                            'No es seguro continuar: Nav2 no ha '
+                            'confirmado la finalizacion del objetivo.'
+                        )
+                    else:
+                        node.get_logger().error(
+                            f'Ruta interrumpida en el episodio '
+                            f'{numero_episodio}.'
+                        )
+
                     return 1
 
                 publicar_evento(
@@ -293,6 +340,14 @@ def main(args=None):
                     repeticion=repeticion,
                     total_repeticiones=argumentos.repetitions
                 )
+
+        if fallos > 0:
+            node.get_logger().warn(
+                f'Finalizados {total_episodios} episodios: '
+                f'{total_episodios - fallos} correctos y '
+                f'{fallos} fallidos.'
+            )
+            return 1
 
         node.get_logger().info(
             'Todas las repeticiones completadas correctamente.'

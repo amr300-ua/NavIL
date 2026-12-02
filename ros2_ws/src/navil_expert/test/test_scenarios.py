@@ -6,6 +6,7 @@ from navil_expert.trajectory_generator import (
     cargar_escenario,
     identificar_episodio,
     publicar_evento,
+    puede_continuar_tras_fallo,
     validar_waypoints,
 )
 import pytest
@@ -179,3 +180,24 @@ def test_evento_contiene_datos_de_repeticion():
     assert datos['repetitions_total'] == 3
     assert datos['stamp'] == 3.0
     assert datos['goal']['x'] == -3.81
+
+
+@pytest.mark.parametrize(
+    'permitir_continuar, objetivo_terminado, esperado',
+    [
+        (True, True, True),
+        (True, False, False),
+        (False, True, False),
+        (False, False, False),
+    ],
+)
+def test_continuacion_tras_fallo(
+    permitir_continuar, objetivo_terminado, esperado
+):
+    """Comprueba las condiciones para continuar tras un fallo."""
+    resultado = puede_continuar_tras_fallo(
+        permitir_continuar,
+        objetivo_terminado
+    )
+
+    assert resultado is esperado

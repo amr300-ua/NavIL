@@ -15,7 +15,8 @@ class GoalSender(Node):
 
     def __init__(self):
         super().__init__('goal_sender')
-
+        # Indica si Nav2 ha confirmado el fin del ultimo objetivo.
+        self.last_goal_terminated = False
         # Cliente para enviar destinos a Nav2.
         self.action_client = ActionClient(
             self,
@@ -30,7 +31,8 @@ class GoalSender(Node):
             10
         )
 
-    def send_goal(self, x, y, yaw_deg):
+    def send_goal(self, x, y, yaw_deg, timeout_sec=180.0):
+        self.last_goal_terminated = False
         self.get_logger().info('Esperando al servidor de Nav2...')
 
         if not self.action_client.wait_for_server(timeout_sec=10.0):
@@ -72,16 +74,97 @@ class GoalSender(Node):
         # Compartimos el objetivo con los módulos de datos y control.
         self.goal_publisher.publish(pose)
         self.get_logger().info('Objetivo publicado en /navil/goal_pose.')
-
-        # Esperamos el resultado de la navegación.
+        # Esperamos el resultado con un tiempo maximo.
         result_future = goal_handle.get_result_async()
-        rclpy.spin_until_future_complete(self, result_future)
+
+        self.get_logger().info(
+            f'Tiempo maximo de navegacion: {timeout_sec:.1f} segundos.'
+        )
+
+        rclpy.spin_until_future_complete(
+            self,
+            result_future,
+            timeout_sec=timeout_sec
+        )
+
+        # Si Nav2 no ha respondido a tiempo, pedimos cancelar.
+        if not result_future.done():
+            self.get_logger().error(
+                f'Tiempo de navegacion agotado ({timeout_sec:.1f} s).'
+            )
+
+            cancel_future = goal_handle.cancel_goal_async()
+
+            rclpy.spin_until_future_complete(
+                self,
+                cancel_future,
+                timeout_sec=5.0
+            )
+
+            if cancel_future.done():
+                respuesta = cancel_future.result()
+
+                if respuesta is not None and respuesta.goals_canceling:
+                    self.get_logger().warn(
+                        'Nav2 ha aceptado la solicitud de cancelacion.'
+                    )
+                else:
+                    self.get_logger().error(
+                        'Nav2 no ha confirmado la cancelacion.'
+                    )
+            else:
+                self.get_logger().error(
+                    'Sin respuesta a la solicitud de cancelacion.'
+                )
+
+            # Esperamos brevemente el resultado final del objetivo.
+            rclpy.spin_until_future_complete(
+                self,
+                result_future,
+                timeout_sec=5.0
+            )
+
+            if result_future.done():
+                resultado_final = result_future.result()
+
+                estados_finales = (
+                    GoalStatus.STATUS_SUCCEEDED,
+                    GoalStatus.STATUS_ABORTED,
+                    GoalStatus.STATUS_CANCELED,
+                )
+
+                if (
+                    resultado_final is not None
+                    and resultado_final.status in estados_finales
+                ):
+                    self.last_goal_terminated = True
+                    self.get_logger().info(
+                        'Nav2 ha confirmado la finalizacion del objetivo.'
+                    )
+                else:
+                    self.get_logger().error(
+                        'Nav2 no ha confirmado un estado final valido.'
+                    )
+            else:
+                self.get_logger().error(
+                    'No se ha confirmado la finalizacion del objetivo.'
+                )
+
+            return False
 
         result = result_future.result()
 
         if result is None:
             self.get_logger().error('No se ha recibido el resultado.')
             return False
+
+        estados_finales = (
+            GoalStatus.STATUS_SUCCEEDED,
+            GoalStatus.STATUS_ABORTED,
+            GoalStatus.STATUS_CANCELED,
+        )
+
+        self.last_goal_terminated = result.status in estados_finales
 
         if result.status == GoalStatus.STATUS_SUCCEEDED:
             self.get_logger().info('Objetivo alcanzado correctamente.')
