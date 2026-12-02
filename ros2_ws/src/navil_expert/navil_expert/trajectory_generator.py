@@ -1,7 +1,7 @@
 
 import argparse
 import json
-
+import math
 from pathlib import Path
 import time
 import uuid
@@ -14,13 +14,16 @@ from std_msgs.msg import String
 import yaml
 
 
-def cargar_escenario(nombre):
+def cargar_escenario(nombre, ruta_archivo=None):
     """Carga los objetivos de un escenario YAML."""
-    ruta = (
-        Path(get_package_share_directory('navil_expert'))
-        / 'config'
-        / 'scenarios.yaml'
-    )
+    if ruta_archivo is None:
+        ruta = (
+            Path(get_package_share_directory('navil_expert'))
+            / 'config'
+            / 'scenarios.yaml'
+        )
+    else:
+        ruta = Path(ruta_archivo)
 
     with ruta.open('r', encoding='utf-8') as archivo:
         configuracion = yaml.safe_load(archivo)
@@ -42,19 +45,70 @@ def cargar_escenario(nombre):
             f"El escenario '{nombre}' no tiene objetivos."
         )
 
+    return validar_waypoints(puntos)
+
+
+def validar_waypoints(puntos):
+    """Valida y normaliza una lista de objetivos."""
+    if not isinstance(puntos, (list, tuple)) or not puntos:
+        raise ValueError('El escenario no tiene objetivos.')
+
     waypoints = []
 
-    for punto in puntos:
-        waypoints.append((
-            float(punto['x']),
-            float(punto['y']),
-            float(punto.get('yaw', 0.0))
-        ))
+    for indice, punto in enumerate(puntos, start=1):
+        if isinstance(punto, dict):
+            try:
+                datos = (
+                    punto['x'],
+                    punto['y'],
+                    punto.get('yaw', 0.0)
+                )
+            except KeyError as error:
+                raise KeyError(
+                    f'Objetivo {indice}: falta {error.args[0]}'
+                ) from error
+
+        elif isinstance(punto, (list, tuple)) and len(punto) == 3:
+            datos = punto
+
+        else:
+            raise ValueError(
+                f'Objetivo {indice}: formato incorrecto.'
+            )
+
+        if any(isinstance(valor, bool) for valor in datos):
+            raise ValueError(
+                f'Objetivo {indice}: no se admiten booleanos.'
+            )
+
+        try:
+            x, y, yaw = (float(valor) for valor in datos)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ValueError(
+                f'Objetivo {indice}: coordenadas no numericas.'
+            ) from error
+
+        if not all(math.isfinite(v) for v in (x, y, yaw)):
+            raise ValueError(
+                f'Objetivo {indice}: coordenadas no finitas.'
+            )
+
+        waypoints.append((x, y, yaw))
 
     return waypoints
 
 
-def publicar_evento(publicador, node, evento, episodio_id, escenario, indice, total, x, y, yaw):
+def identificar_episodio(ejecucion_id, repeticion, indice, total_objetivos):
+    """Genera un identificador unico por episodio y ejecucion."""
+    numero = (repeticion - 1) * total_objetivos + indice
+    episodio_id = f'{ejecucion_id}_{numero:03d}'
+    return numero, episodio_id
+
+
+def publicar_evento(
+    publicador, node, evento, episodio_id, escenario, indice,
+    total, x, y, yaw, repeticion=1, total_repeticiones=1
+):
     """Publica informacion sobre el estado de un episodio."""
     datos = {
         'event': evento,
@@ -62,6 +116,8 @@ def publicar_evento(publicador, node, evento, episodio_id, escenario, indice, to
         'scenario': escenario,
         'waypoint_index': indice,
         'waypoint_total': total,
+        'repetition': repeticion,
+        'repetitions_total': total_repeticiones,
         'stamp': node.get_clock().now().nanoseconds / 1e9,
         'goal': {
             'x': x,
@@ -102,15 +158,38 @@ def main(args=None):
         help='Nombre del escenario definido en scenarios.yaml.'
     )
 
+    parser.add_argument(
+        '--scenarios-file',
+        type=str,
+        default=None,
+        help='Ruta a un archivo YAML de escenarios alternativo.'
+    )
+
+    parser.add_argument(
+            '--repetitions',
+            type=int,
+            default=1,
+            help='Numero de veces que se ejecuta el escenario.'
+    )
+
     argumentos, ros_args = parser.parse_known_args(args=args)
+
+    if argumentos.repetitions < 1:
+        parser.error('--repetitions debe ser mayor o igual que 1.')
 
     if argumentos.scenario:
         try:
-            waypoints = cargar_escenario(argumentos.scenario)
+            waypoints = cargar_escenario(
+                argumentos.scenario,
+                argumentos.scenarios_file
+            )
         except (OSError, ValueError, KeyError, TypeError) as error:
             parser.error(str(error))
     else:
-        waypoints = argumentos.waypoint
+        try:
+            waypoints = validar_waypoints(argumentos.waypoint)
+        except (ValueError, KeyError, TypeError) as error:
+            parser.error(str(error))
 
     rclpy.init(args=ros_args)
     node = GoalSender()
@@ -157,51 +236,66 @@ def main(args=None):
 
     try:
         total = len(waypoints)
+        total_episodios = total * argumentos.repetitions
 
         node.get_logger().info(
-            f'Iniciando ruta con {total} objetivos.'
+            f'Iniciando {argumentos.repetitions} repeticiones '
+            f'con {total} objetivos cada una. '
+            f'Total: {total_episodios} episodios.'
         )
 
-        for indice, (x, y, yaw) in enumerate(waypoints, start=1):
-
-            episodio_id = f'{ejecucion_id}_{indice:03d}'
-
+        for repeticion in range(1, argumentos.repetitions + 1):
             node.get_logger().info(
-                f'Objetivo {indice}/{total}: '
-                f'({x:.2f}, {y:.2f}, {yaw:.1f} grados)'
+                f'Repeticion {repeticion}/{argumentos.repetitions}'
             )
 
-            # Indicamos que comienza un nuevo episodio.
-            publicar_evento(
-                publicador, node, 'episode_start',
-                episodio_id, escenario, indice, total,
-                x, y, yaw
-            )
+            for indice, (x, y, yaw) in enumerate(
+                waypoints, start=1
+            ):
+                numero_episodio, episodio_id = identificar_episodio(
+                    ejecucion_id, repeticion, indice, total
+                )
 
-            # Reutilizamos nuestro cliente de Nav2.
-            exito = node.send_goal(x, y, yaw)
+                node.get_logger().info(
+                    f'Episodio {numero_episodio}/{total_episodios}: '
+                    f'({x:.2f}, {y:.2f}, {yaw:.1f} grados)'
+                )
 
-            if not exito:
                 publicar_evento(
-                    publicador, node, 'episode_failed',
+                    publicador, node, 'episode_start',
                     episodio_id, escenario, indice, total,
-                    x, y, yaw
+                    x, y, yaw,
+                    repeticion=repeticion,
+                    total_repeticiones=argumentos.repetitions
                 )
 
-                node.get_logger().error(
-                    f'Ruta interrumpida en el objetivo {indice}.'
-                )
-                return 1
+                exito = node.send_goal(x, y, yaw)
 
-            # Nav2 ha confirmado que el objetivo se alcanzo.
-            publicar_evento(
-                publicador, node, 'episode_success',
-                episodio_id, escenario, indice, total,
-                x, y, yaw
-            )
+                if not exito:
+                    publicar_evento(
+                        publicador, node, 'episode_failed',
+                        episodio_id, escenario, indice, total,
+                        x, y, yaw,
+                        repeticion=repeticion,
+                        total_repeticiones=argumentos.repetitions
+                    )
+
+                    node.get_logger().error(
+                        f'Ruta interrumpida en el episodio '
+                        f'{numero_episodio}.'
+                    )
+                    return 1
+
+                publicar_evento(
+                    publicador, node, 'episode_success',
+                    episodio_id, escenario, indice, total,
+                    x, y, yaw,
+                    repeticion=repeticion,
+                    total_repeticiones=argumentos.repetitions
+                )
 
         node.get_logger().info(
-            'Ruta completada correctamente.'
+            'Todas las repeticiones completadas correctamente.'
         )
         return 0
 
