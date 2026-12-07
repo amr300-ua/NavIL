@@ -31,3 +31,18 @@ escenarios:
         y: -0.725
         yaw: 0.0
 
+
+  orientaciones:
+    descripcion: "Navegacion entre puntos conocidos con distintos giros"
+    waypoints:
+      - x: -3.810
+        y: -0.725
+        yaw: 90.0
+
+      - x: -1.372
+        y: 2.218
+        yaw: -90.0
+
+      - x: -3.810
+        y: -0.725
+        yaw: 180.0
