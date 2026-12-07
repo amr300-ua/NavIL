@@ -123,9 +123,16 @@ ros2 run navil_expert trajectory_generator \
   --ros-args -p use_sim_time:=true
 ```
 
-Los escenarios incluidos son `ruta_validada` e `ida_vuelta`.
-La ruta `ruta_validada` se ha probado correctamente con Nav2.
-El escenario `ida_vuelta` requiere validación adicional.
+Los escenarios disponibles son:
+
+- `ruta_validada`: 2 objetivos, validado en Gazebo.
+- `ida_vuelta`: 3 objetivos, validado en Gazebo.
+- `orientaciones`: 3 objetivos con distintos giros, validado en Gazebo.
+- `ruta_ampliada`: 4 objetivos, configuración validada; navegación pendiente.
+
+Para cargar directamente el YAML del repositorio se utiliza
+`--scenarios-file src/navil_expert/config/scenarios.yaml`.
+
 
 ## 10. Interfaces ROS 2
 
@@ -206,7 +213,7 @@ El módulo de recopilación de datos deberá:
 - Utilizar los eventos de inicio y finalización para
   delimitar cada demostración.
 
-Esta integración está pendiente de validación conjunta.
+Se ha probado la integración básica con il_data: un episodio grabado y convertido a 577 muestras válidas, sin descartes. La generación del dataset definitivo sigue pendiente.
 
 ## 12. Pruebas realizadas
 
@@ -220,3 +227,29 @@ Se ha verificado:
 
 Todas estas pruebas se realizaron en el entorno
 universitario con ROS 2 Jazzy, Gazebo y TurtleBot 4.
+
+## 13. Mejoras del ciclo 3
+
+El generador incorpora las siguientes opciones:
+
+- `--repetitions N`: repetir los objetivos N veces.
+- `--goal-timeout SEGUNDOS`: limitar el tiempo por objetivo.
+- `--continue-on-failure`: continuar tras un fallo cuando Nav2
+  haya confirmado que el objetivo ha terminado.
+- `--scenarios-file RUTA`: cargar escenarios desde otro YAML.
+
+Cada episodio dispone de un identificador único y publica
+eventos de inicio, éxito o fallo.
+
+### Validaciones realizadas
+
+- Ejecución satisfactoria de ruta_validada, ida_vuelta y orientaciones.
+- Repeticiones automáticas con identificadores únicos.
+- Pruebas automáticas de escenarios, eventos y timeouts.
+- Integración básica con el grabador de il_data.
+
+### Pendiente de validar
+
+- Ejecución completa de ruta_ampliada.
+- Navegación hasta el punto C del almacén.
+- Prueba real de continue-on-failure en Gazebo.

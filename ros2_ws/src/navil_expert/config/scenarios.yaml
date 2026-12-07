@@ -46,3 +46,22 @@ escenarios:
       - x: -3.810
         y: -0.725
         yaw: 180.0
+
+  ruta_ampliada:
+    descripcion: "Recorrido por cuatro posiciones del almacen"
+    waypoints:
+      - x: -3.810
+        y: -0.725
+        yaw: 0.0
+
+      - x: -4.831
+        y: -1.802
+        yaw: 0.0
+
+      - x: -8.869
+        y: 2.587
+        yaw: 0.0
+
+      - x: -1.372
+        y: 2.218
+        yaw: 0.0
