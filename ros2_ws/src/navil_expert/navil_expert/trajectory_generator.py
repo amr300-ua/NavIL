@@ -111,7 +111,8 @@ def puede_continuar_tras_fallo(permitir_continuar, objetivo_terminado):
 
 def publicar_evento(
     publicador, node, evento, episodio_id, escenario, indice,
-    total, x, y, yaw, repeticion=1, total_repeticiones=1
+    total, x, y, yaw, repeticion=1, total_repeticiones=1,
+    outcome=None, duration_sec=None
 ):
     """Publica informacion sobre el estado de un episodio."""
     datos = {
@@ -129,6 +130,12 @@ def publicar_evento(
             'yaw_deg': yaw
         }
     }
+
+    if outcome is not None:
+        datos['outcome'] = outcome
+
+    if duration_sec is not None:
+        datos['duration_sec'] = duration_sec
 
     mensaje = String()
     mensaje.data = json.dumps(datos)
@@ -311,6 +318,10 @@ def main(args=None):
                     f'({x:.2f}, {y:.2f}, {yaw:.1f} grados)'
                 )
 
+                inicio_episodio_ns = (
+                    node.get_clock().now().nanoseconds
+                )
+
                 publicar_evento(
                     publicador, node, 'episode_start',
                     episodio_id, escenario, indice, total,
@@ -324,6 +335,12 @@ def main(args=None):
                     timeout_sec=argumentos.goal_timeout
                 )
 
+                duracion_sec = max(
+                    0.0,
+                    (node.get_clock().now().nanoseconds - inicio_episodio_ns)
+                    / 1e9
+                )
+
                 if not exito:
                     fallos += 1
 
@@ -332,7 +349,9 @@ def main(args=None):
                         episodio_id, escenario, indice, total,
                         x, y, yaw,
                         repeticion=repeticion,
-                        total_repeticiones=argumentos.repetitions
+                        total_repeticiones=argumentos.repetitions,
+                        outcome='failed',
+                        duration_sec=duracion_sec
                     )
 
                     if puede_continuar_tras_fallo(
@@ -363,7 +382,9 @@ def main(args=None):
                     episodio_id, escenario, indice, total,
                     x, y, yaw,
                     repeticion=repeticion,
-                    total_repeticiones=argumentos.repetitions
+                    total_repeticiones=argumentos.repetitions,
+                    outcome='success',
+                    duration_sec=duracion_sec
                 )
 
         if fallos > 0:

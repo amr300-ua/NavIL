@@ -1,13 +1,13 @@
 """Pruebas del flujo completo del generador sin Gazebo."""
 
 import json
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from navil_expert.trajectory_generator import main
 import pytest
 
 
-def ejecutar_generador(argumentos, resultados, terminado):
+def ejecutar_generador(argumentos, resultados, terminado, tiempos_ns=None):
     """Simula Nav2 y recoge los eventos publicados."""
     with (
         patch(
@@ -28,6 +28,11 @@ def ejecutar_generador(argumentos, resultados, terminado):
         nodo.get_clock.return_value.now.return_value.nanoseconds = (
             1_000_000_000
         )
+
+        if tiempos_ns is not None:
+            nodo.get_clock.return_value.now.side_effect = [
+                Mock(nanoseconds=valor) for valor in tiempos_ns
+            ]
 
         nodo.send_goal.side_effect = resultados
         nodo.last_goal_terminated = terminado
@@ -173,3 +178,43 @@ def test_dry_run_sin_iniciar_ros(tmp_path, capsys):
     assert 'Episodio 4: repeticion 2, waypoint 2' in salida
 
     iniciar_ros.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    'exito, evento_final, resultado, codigo_esperado',
+    [
+        (True, 'episode_success', 'success', 0),
+        (False, 'episode_failed', 'failed', 1),
+    ],
+)
+def test_metricas_de_episodio(
+    exito, evento_final, resultado, codigo_esperado
+):
+    """Comprueba resultado y duracion de un episodio."""
+    codigo, eventos, nodo = ejecutar_generador(
+        ['--waypoint', '1', '2', '90'],
+        resultados=[exito],
+        terminado=True,
+        tiempos_ns=[
+            1_000_000_000,
+            1_000_000_000,
+            4_250_000_000,
+            4_250_000_000,
+        ],
+    )
+
+    assert codigo == codigo_esperado
+    assert nodo.send_goal.call_count == 1
+    assert len(eventos) == 2
+
+    inicio, fin = eventos
+
+    assert inicio['event'] == 'episode_start'
+    assert fin['event'] == evento_final
+    assert fin['outcome'] == resultado
+    assert fin['duration_sec'] == pytest.approx(3.25)
+
+    assert inicio['episode_id'] == fin['episode_id']
+    assert fin['goal']['x'] == 1.0
+    assert fin['goal']['y'] == 2.0
+    assert fin['goal']['yaw_deg'] == 90.0

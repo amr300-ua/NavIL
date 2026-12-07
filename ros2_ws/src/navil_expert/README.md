@@ -253,3 +253,42 @@ eventos de inicio, éxito o fallo.
 - Ejecución completa de ruta_ampliada.
 - Navegación hasta el punto C del almacén.
 - Prueba real de continue-on-failure en Gazebo.
+
+## 14. Mejoras del ciclo 4
+
+### Previsualizacion de escenarios
+
+El argumento `--dry-run` permite validar y mostrar todos los
+objetivos y repeticiones sin inicializar ROS 2 ni enviar
+objetivos a Nav2.
+
+Ejemplo:
+
+```bash
+ros2 run navil_expert trajectory_generator \
+  --scenario ruta_ampliada \
+  --repetitions 2 \
+  --dry-run
+```
+
+### Metricas de episodios
+
+Los eventos finales publicados en `/navil/episode_event`
+incorporan dos campos adicionales:
+
+- `outcome`: `success` o `failed`.
+- `duration_sec`: duracion del episodio en segundos de tiempo ROS.
+
+La duracion incluye la espera de Nav2 y la navegacion,
+no solamente el movimiento del robot.
+
+Los campos existentes se conservan para mantener la
+compatibilidad con los consumidores de los eventos.
+
+### Pruebas
+
+Se han añadido pruebas automatizadas del modo dry-run,
+las repeticiones y los eventos de exito y fallo.
+
+El paquete dispone de 26 tests, sin fallos
+y con uno omitido.
