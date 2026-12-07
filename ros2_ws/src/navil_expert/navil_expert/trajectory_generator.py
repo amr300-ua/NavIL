@@ -189,6 +189,12 @@ def main(args=None):
         help='Continuar tras fallos si Nav2 confirma el fin del objetivo.'
     )
 
+    parser.add_argument(
+        '--dry-run',
+        action='store_true',
+        help='Validar y mostrar la ruta sin iniciar ROS ni Nav2.'
+    )
+
     argumentos, ros_args = parser.parse_known_args(args=args)
 
     if (
@@ -215,6 +221,25 @@ def main(args=None):
             waypoints = validar_waypoints(argumentos.waypoint)
         except (ValueError, KeyError, TypeError) as error:
             parser.error(str(error))
+
+    if argumentos.dry_run:
+        total = len(waypoints)
+        print(
+            f'Plan valido: {total} objetivos, '
+            f'{argumentos.repetitions} repeticiones, '
+            f'{total * argumentos.repetitions} episodios.'
+        )
+
+        for repeticion in range(1, argumentos.repetitions + 1):
+            for indice, (x, y, yaw) in enumerate(waypoints, start=1):
+                numero = (repeticion - 1) * total + indice
+                print(
+                    f'Episodio {numero}: repeticion {repeticion}, '
+                    f'waypoint {indice}, x={x:.3f}, y={y:.3f}, '
+                    f'yaw={yaw:.1f} grados'
+                )
+
+        return 0
 
     rclpy.init(args=ros_args)
     node = GoalSender()

@@ -132,3 +132,44 @@ def test_repeticiones_generan_episodios_unicos():
 
     assert identificadores[0].endswith('_001')
     assert identificadores[-1].endswith('_004')
+
+
+def test_dry_run_sin_iniciar_ros(tmp_path, capsys):
+    """Comprueba la vista previa de un escenario sin iniciar ROS."""
+    archivo = tmp_path / 'escenarios.yaml'
+
+    archivo.write_text(
+        'escenarios:\n'
+        '  prueba:\n'
+        '    waypoints:\n'
+        '      - {x: 1.0, y: 2.0, yaw: 90}\n'
+        '      - {x: -3.0, y: 4.0, yaw: -90}\n',
+        encoding='utf-8',
+    )
+
+    argumentos = [
+        '--scenario', 'prueba',
+        '--scenarios-file', str(archivo),
+        '--repetitions', '2',
+        '--dry-run',
+    ]
+
+    with patch(
+        'navil_expert.trajectory_generator.rclpy.init'
+    ) as iniciar_ros:
+        codigo = main(argumentos)
+
+    salida = capsys.readouterr().out
+    episodios = [
+        linea for linea in salida.splitlines()
+        if linea.startswith('Episodio ')
+    ]
+
+    assert codigo == 0
+    assert len(episodios) == 4
+    assert '2 objetivos, 2 repeticiones, 4 episodios' in salida
+    assert 'x=1.000, y=2.000, yaw=90.0' in salida
+    assert 'x=-3.000, y=4.000, yaw=-90.0' in salida
+    assert 'Episodio 4: repeticion 2, waypoint 2' in salida
+
+    iniciar_ros.assert_not_called()
