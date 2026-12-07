@@ -3,8 +3,13 @@
 import json
 from pathlib import Path
 
+from navil_expert.quality import analizar_calidad
 
-def construir_informe(escenario, repeticiones, total_objetivos, episodios):
+
+def construir_informe(
+    escenario, repeticiones, total_objetivos, episodios,
+    duracion_minima=2.0
+):
     """Calcula las metricas de una ejecucion de navegacion."""
     ejecutados = len(episodios)
     exitosos = sum(
@@ -21,7 +26,7 @@ def construir_informe(escenario, repeticiones, total_objetivos, episodios):
         for episodio in episodios
     )
 
-    return {
+    informe = {
         'scenario': escenario,
         'repetitions': repeticiones,
         'episodes_planned': total_objetivos * repeticiones,
@@ -37,6 +42,13 @@ def construir_informe(escenario, repeticiones, total_objetivos, episodios):
         ) if ejecutados else 0.0,
         'episodes': episodios,
     }
+
+    informe['quality'] = analizar_calidad(
+        informe,
+        duracion_minima=duracion_minima
+    )
+
+    return informe
 
 
 def guardar_informe(informe, ruta_archivo):

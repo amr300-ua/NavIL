@@ -351,3 +351,30 @@ informes previamente generados.
 
 Se han añadido pruebas automatizadas de comparacion,
 validacion de argumentos y visualizacion de resultados.
+
+### Control de calidad de las demostraciones
+
+El modulo `quality.py` analiza automaticamente los informes
+generados por `trajectory_generator`.
+
+Comprueba:
+
+- Si se han ejecutado todos los episodios planificados.
+- Si existen episodios fallidos.
+- Si hay episodios con duraciones anormalmente cortas.
+- Si los contadores del informe son coherentes.
+
+Los informes JSON incorporan el campo `quality`, que contiene:
+
+- `status`: `ok` o `review`.
+- `warnings`: lista de avisos detectados.
+- `episodes_checked`: numero de episodios analizados.
+
+La duracion minima es de 2 segundos por defecto y puede
+configurarse al llamar a construir_informe().
+
+Los avisos no descartan automaticamente las demostraciones.
+Sirven para identificar ejecuciones que requieren revision.
+
+El control de calidad no sustituye la validacion de las
+muestras del dataset realizada por il_data.

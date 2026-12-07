@@ -68,3 +68,58 @@ def test_guardar_informe_json(tmp_path):
     assert datos['scenario'] == 'prueba'
     assert datos['successes'] == 1
     assert datos['total_duration_sec'] == 3.0
+
+
+def test_informe_incluye_calidad_correcta():
+    """Comprueba que una ejecucion valida tiene calidad ok."""
+    informe = construir_informe(
+        'prueba', 1, 1, [
+            {
+                'episode_id': 'abc_001',
+                'outcome': 'success',
+                'duration_sec': 12.0,
+            }
+        ]
+    )
+
+    assert informe['quality']['status'] == 'ok'
+    assert informe['quality']['warnings'] == []
+    assert informe['quality']['episodes_checked'] == 1
+
+
+def test_informe_parcial_guarda_avisos(tmp_path):
+    """Comprueba que el JSON conserva los avisos de calidad."""
+    informe = construir_informe(
+        'prueba', 1, 3, [
+            {
+                'episode_id': 'abc_001',
+                'outcome': 'failed',
+                'duration_sec': 0.5,
+            }
+        ]
+    )
+
+    ruta = tmp_path / 'informe.json'
+    guardar_informe(informe, ruta)
+
+    datos = json.loads(ruta.read_text(encoding='utf-8'))
+    calidad = datos['quality']
+
+    assert calidad['status'] == 'review'
+    assert calidad['episodes_checked'] == 1
+    assert len(calidad['warnings']) == 3
+
+    assert any(
+        'incompleta' in aviso
+        for aviso in calidad['warnings']
+    )
+
+    assert any(
+        'fallidos' in aviso
+        for aviso in calidad['warnings']
+    )
+
+    assert any(
+        'corta' in aviso
+        for aviso in calidad['warnings']
+    )
