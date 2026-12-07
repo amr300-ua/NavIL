@@ -292,3 +292,32 @@ las repeticiones y los eventos de exito y fallo.
 
 El paquete dispone de 26 tests, sin fallos
 y con uno omitido.
+
+### Informes automaticos de ejecucion
+
+El argumento `--report-file` permite guardar los resultados de
+una ejecucion en un archivo JSON.
+
+Ejemplo:
+
+```bash
+ros2 run navil_expert trajectory_generator \
+  --scenario ruta_validada \
+  --report-file informes/ruta_validada.json \
+  --ros-args -p use_sim_time:=true
+```
+
+El informe incluye:
+
+- Escenario y numero de repeticiones.
+- Episodios planificados y ejecutados.
+- Numero de exitos y fallos.
+- Tasa de exito.
+- Duracion total y media en segundos de tiempo ROS.
+- Identificador, objetivo y resultado de cada episodio.
+
+Si la ruta se interrumpe, se guarda un informe parcial.
+El argumento `--report-file` no se utiliza con `--dry-run`.
+
+Las pruebas automatizadas verifican los informes de ejecuciones
+exitosas y fallidas sin requerir Gazebo.

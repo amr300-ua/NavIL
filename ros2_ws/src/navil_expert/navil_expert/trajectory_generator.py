@@ -7,6 +7,7 @@ import uuid
 
 from ament_index_python.packages import get_package_share_directory
 from navil_expert.goal_sender import GoalSender
+from navil_expert.reporting import construir_informe, guardar_informe
 import rclpy
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
@@ -202,6 +203,13 @@ def main(args=None):
         help='Validar y mostrar la ruta sin iniciar ROS ni Nav2.'
     )
 
+    parser.add_argument(
+        '--report-file',
+        type=str,
+        default=None,
+        help='Guardar el resumen de ejecucion en un archivo JSON.'
+    )
+
     argumentos, ros_args = parser.parse_known_args(args=args)
 
     if (
@@ -228,6 +236,13 @@ def main(args=None):
             waypoints = validar_waypoints(argumentos.waypoint)
         except (ValueError, KeyError, TypeError) as error:
             parser.error(str(error))
+
+    if argumentos.report_file:
+        if Path(argumentos.report_file).suffix.lower() != '.json':
+            parser.error('--report-file debe terminar en .json.')
+
+    if argumentos.dry_run and argumentos.report_file:
+        parser.error('--report-file no se utiliza con --dry-run.')
 
     if argumentos.dry_run:
         total = len(waypoints)
@@ -290,6 +305,7 @@ def main(args=None):
     ejecucion_id = uuid.uuid4().hex[:8]
 
     escenario = argumentos.scenario or 'manual'
+    episodios = []
 
     try:
         total = len(waypoints)
@@ -340,6 +356,19 @@ def main(args=None):
                     (node.get_clock().now().nanoseconds - inicio_episodio_ns)
                     / 1e9
                 )
+
+                episodios.append({
+                    'episode_id': episodio_id,
+                    'repetition': repeticion,
+                    'waypoint_index': indice,
+                    'goal': {
+                        'x': x,
+                        'y': y,
+                        'yaw_deg': yaw
+                    },
+                    'outcome': 'success' if exito else 'failed',
+                    'duration_sec': duracion_sec
+                })
 
                 if not exito:
                     fallos += 1
@@ -401,10 +430,25 @@ def main(args=None):
         return 0
 
     finally:
-        node.destroy_node()
+        try:
+            if argumentos.report_file:
+                informe = construir_informe(
+                    escenario,
+                    argumentos.repetitions,
+                    len(waypoints),
+                    episodios
+                )
+                destino = guardar_informe(
+                    informe, argumentos.report_file
+                )
+                node.get_logger().info(
+                    f'Informe guardado en {destino}'
+                )
+        finally:
+            node.destroy_node()
 
-        if rclpy.ok():
-            rclpy.shutdown()
+            if rclpy.ok():
+                rclpy.shutdown()
 
 
 if __name__ == '__main__':

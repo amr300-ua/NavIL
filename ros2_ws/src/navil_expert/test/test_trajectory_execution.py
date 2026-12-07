@@ -218,3 +218,78 @@ def test_metricas_de_episodio(
     assert fin['goal']['x'] == 1.0
     assert fin['goal']['y'] == 2.0
     assert fin['goal']['yaw_deg'] == 90.0
+
+
+def test_guardar_informe_tras_interrupcion(tmp_path):
+    """Guarda un informe parcial cuando falla el primer objetivo."""
+    ruta = tmp_path / 'informe.json'
+
+    codigo, eventos, nodo = ejecutar_generador(
+        [
+            '--waypoint', '0', '0', '0',
+            '--waypoint', '1', '1', '0',
+            '--report-file', str(ruta),
+        ],
+        resultados=[False],
+        terminado=True,
+        tiempos_ns=[
+            1_000_000_000,
+            1_000_000_000,
+            4_000_000_000,
+            4_000_000_000,
+        ],
+    )
+
+    informe = json.loads(ruta.read_text(encoding='utf-8'))
+
+    assert codigo == 1
+    assert nodo.send_goal.call_count == 1
+    assert len(eventos) == 2
+    assert informe['episodes_planned'] == 2
+    assert informe['episodes_executed'] == 1
+    assert informe['successes'] == 0
+    assert informe['failures'] == 1
+    assert informe['total_duration_sec'] == 3.0
+
+
+def test_informe_con_continuacion_tras_fallo(tmp_path):
+    """Incluye el fallo y el exito posterior en el informe."""
+    ruta = tmp_path / 'informe.json'
+
+    codigo, eventos, nodo = ejecutar_generador(
+        [
+            '--waypoint', '0', '0', '0',
+            '--waypoint', '1', '1', '90',
+            '--continue-on-failure',
+            '--report-file', str(ruta),
+        ],
+        resultados=[False, True],
+        terminado=True,
+        tiempos_ns=[
+            1_000_000_000,
+            1_000_000_000,
+            3_000_000_000,
+            3_000_000_000,
+            4_000_000_000,
+            4_000_000_000,
+            7_000_000_000,
+            7_000_000_000,
+        ],
+    )
+
+    informe = json.loads(ruta.read_text(encoding='utf-8'))
+
+    assert codigo == 1
+    assert nodo.send_goal.call_count == 2
+    assert len(eventos) == 4
+    assert informe['episodes_planned'] == 2
+    assert informe['episodes_executed'] == 2
+    assert informe['successes'] == 1
+    assert informe['failures'] == 1
+    assert informe['success_rate'] == 50.0
+    assert informe['total_duration_sec'] == 5.0
+    assert informe['mean_duration_sec'] == 2.5
+    assert [
+        episodio['outcome']
+        for episodio in informe['episodes']
+    ] == ['failed', 'success']
