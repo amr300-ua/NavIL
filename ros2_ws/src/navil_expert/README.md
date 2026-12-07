@@ -321,3 +321,33 @@ El argumento `--report-file` no se utiliza con `--dry-run`.
 
 Las pruebas automatizadas verifican los informes de ejecuciones
 exitosas y fallidas sin requerir Gazebo.
+
+### Comparacion de informes
+
+La herramienta `compare_reports` permite comparar los resultados
+de dos o mas ejecuciones del experto.
+
+Uso:
+
+    ros2 run navil_expert compare_reports \
+      informes/ruta_1.json \
+      informes/ruta_2.json
+
+Para cada informe muestra:
+
+- Nombre del archivo y escenario.
+- Episodios ejecutados frente a planificados.
+- Tasa de exito en porcentaje.
+- Duracion media de los episodios en segundos.
+
+Si los informes pertenecen a escenarios diferentes o contienen
+distintas cantidades de episodios planificados, se muestra un aviso.
+
+La comparacion permite detectar diferencias de rendimiento
+entre ejecuciones y escenarios.
+
+Esta herramienta no necesita Gazebo ni Nav2 para analizar
+informes previamente generados.
+
+Se han añadido pruebas automatizadas de comparacion,
+validacion de argumentos y visualizacion de resultados.

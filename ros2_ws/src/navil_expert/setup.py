@@ -30,6 +30,7 @@ setup(
         'console_scripts': [
             'goal_sender = navil_expert.goal_sender:main',
             'trajectory_generator = navil_expert.trajectory_generator:main',
+            'compare_reports = navil_expert.compare_reports:main',
         ],
     },
 )
