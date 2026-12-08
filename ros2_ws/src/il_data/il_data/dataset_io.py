@@ -128,6 +128,11 @@ def cargar_npz(ruta: str | Path) -> dict[str, np.ndarray]:
     return datos
 
 
+def version_contrato(datos: Mapping[str, np.ndarray]) -> str:
+    """Devuelve la versión del contrato según la presencia de imágenes."""
+    return "2.0" if "image" in datos else "1.0"
+
+
 def crear_informe_calidad(
     datos: Mapping[str, np.ndarray],
     tiempos_muestra: Sequence[float],

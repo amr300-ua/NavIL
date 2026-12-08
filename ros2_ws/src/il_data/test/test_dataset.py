@@ -18,8 +18,14 @@ from il_data.dataset_io import (
     crear_arrays_dataset,
     crear_informe_calidad,
     guardar_npz,
+    version_contrato,
 )
-from il_data.bag_to_dataset import _seleccionar_topico, convertir
+from il_data.bag_to_dataset import (
+    _crear_contextos_episodio,
+    _seleccionar_topico,
+    convertir,
+)
+from il_data.dataset_report import combinar_episodios
 from il_data.dataset_utils import (
     calcular_objetivo_relativo,
     laserscan_a_sectores,
@@ -27,6 +33,8 @@ from il_data.dataset_utils import (
     remuestrear_lidar,
 )
 from il_data.generate_fake_dataset import generar_muestra
+from il_data.image_utils import IMAGE_SHAPE
+from il_data.recorder import _registrar_topicos, crear_argumentos
 from il_data.schema import (
     NUM_LECTURAS_LIDAR,
     RANGO_MAXIMO_LIDAR_METROS,
@@ -36,6 +44,146 @@ from il_data.schema import (
 
 
 class PruebasDataset(unittest.TestCase):
+    def test_recorder_asigna_ids_unicos_a_los_topicos_ros(self) -> None:
+        class Writer:
+            def __init__(self) -> None:
+                self.topics = []
+
+            def create_topic(self, metadata: object) -> None:
+                self.topics.append(metadata)
+
+        class TopicMetadata:
+            def __init__(self, **values: object) -> None:
+                self.__dict__.update(values)
+
+        class LaserScan:
+            pass
+
+        class Image:
+            pass
+
+        writer = Writer()
+        _registrar_topicos(
+            writer,
+            TopicMetadata,
+            [("/scan", LaserScan, None), ("/camera", Image, None)],
+        )
+
+        self.assertEqual([topic.id for topic in writer.topics], [0, 1])
+        self.assertEqual(
+            [topic.name for topic in writer.topics], ["/scan", "/camera"]
+        )
+
+    def test_recorder_conserva_compatibilidad_con_topicmetadata_antiguo(self) -> None:
+        class Writer:
+            def __init__(self) -> None:
+                self.topics = []
+
+            def create_topic(self, metadata: object) -> None:
+                self.topics.append(metadata)
+
+        class LegacyTopicMetadata:
+            def __init__(self, *, name: str, type: str, serialization_format: str):
+                self.name = name
+                self.type = type
+                self.serialization_format = serialization_format
+
+        class LaserScan:
+            pass
+
+        writer = Writer()
+        _registrar_topicos(
+            writer, LegacyTopicMetadata, [("/scan", LaserScan, None)]
+        )
+
+        self.assertEqual(len(writer.topics), 1)
+        self.assertEqual(writer.topics[0].name, "/scan")
+
+    def test_recorder_acepta_escenario_manual(self) -> None:
+        args = crear_argumentos().parse_args(
+            ["--output", "bag", "--scenario", "pasillo_giro"]
+        )
+
+        self.assertEqual(args.scenario, "pasillo_giro")
+
+    def test_contexto_usa_escenario_manual_si_evento_no_lo_incluye(self) -> None:
+        contextos = _crear_contextos_episodio(
+            {
+                "episode_events": [
+                    {
+                        "event": "episode_start",
+                        "episode_id": "pasillo_giro_004",
+                        "bag_timestamp_ns": 100,
+                    }
+                ],
+                "scenario": "pasillo_giro",
+                "start_time_ns": 0,
+                "end_time_ns": 1_000,
+            },
+            requested_id=None,
+            requested_outcome="unknown",
+        )
+
+        self.assertEqual(len(contextos), 1)
+        self.assertEqual(contextos[0]["scenario"], "pasillo_giro")
+
+    def test_version_contrato_distingue_npz_v1_y_v2(self) -> None:
+        self.assertEqual(version_contrato({"scan": np.zeros(1)}), "1.0")
+        self.assertEqual(
+            version_contrato({"scan": np.zeros(1), "image": np.zeros(1)}),
+            "2.0",
+        )
+
+    def test_combinar_episodios_conserva_metadatos_y_reserva_escenario(self) -> None:
+        with tempfile.TemporaryDirectory() as directorio:
+            carpeta = Path(directorio) / "episodios"
+            salida = Path(directorio) / "dataset"
+            carpeta.mkdir()
+            for episode_id, scenario in ((1, "ruta_validada"), (2, "no_visto")):
+                ruta = carpeta / f"episodio_{episode_id}.npz"
+                muestra = MuestraNavegacion(
+                    marca_temporal=0.0,
+                    id_episodio=episode_id,
+                    lecturas_lidar=[1.0] * NUM_LECTURAS_LIDAR,
+                    distancia_objetivo=2.0,
+                    angulo_objetivo=0.1,
+                    velocidad_lineal_experta=0.2,
+                    velocidad_angular_experta=0.0,
+                    imagen_rgb=np.zeros(IMAGE_SHAPE, dtype=np.uint8),
+                )
+                guardar_npz([muestra], ruta)
+                ruta.with_suffix(".metadata.json").write_text(
+                    json.dumps(
+                        {
+                            "outcome": "success",
+                            "scenario": scenario,
+                            "source_episode_id": f"run_{episode_id:03}",
+                            "action_count": 1,
+                            "image_topic": "/oakd/rgb/preview/image_raw",
+                            "image_shape": list(IMAGE_SHAPE),
+                            "max_image_age_seconds": 0.15,
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+
+            estadisticas = combinar_episodios(
+                carpeta, salida, escenarios_excluidos=("no_visto",)
+            )
+            metadata = json.loads(
+                (salida / "metadata.json").read_text(encoding="utf-8")
+            )
+            datos = cargar_npz(salida / "dataset.npz")
+
+        self.assertEqual(estadisticas["sample_count"], 1)
+        self.assertEqual(estadisticas["episode_count"], 1)
+        self.assertEqual(metadata["contract_version"], "2.0")
+        self.assertEqual(metadata["image_topic"], "/oakd/rgb/preview/image_raw")
+        self.assertEqual(metadata["image_shape"], list(IMAGE_SHAPE))
+        self.assertEqual(metadata["image_color_order"], "RGB")
+        self.assertEqual(datos["episode_id"].tolist(), [1])
+        self.assertEqual(metadata["episodes"][1]["excluded_reason"], "escenario_reservado")
+
     def test_remuestreo_respeta_orientacion_y_angulos_del_contrato(self) -> None:
         cantidad = 360
         angulo_minimo = -math.pi

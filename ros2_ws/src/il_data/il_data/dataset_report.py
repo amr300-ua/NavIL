@@ -113,11 +113,13 @@ def combinar_episodios(
         acciones += int(meta.get("action_count", len(datos["v"])))
         for motivo, n in meta.get("discarded_by_reason", {}).items():
             descartes[motivo] = descartes.get(motivo, 0) + int(n)
-        if "camera_topic" in meta:
+        if "image" in datos:
             camara = {
-                "camera_topic": meta["camera_topic"],
-                "image_size": meta.get("image_size"),
-                "image_color_order": meta.get("image_color_order"),
+                "image_topic": meta.get("image_topic"),
+                "image_shape": meta.get(
+                    "image_shape", list(datos["image"].shape[1:])
+                ),
+                "image_color_order": meta.get("image_color_order", "RGB"),
                 "max_image_age_seconds": meta.get("max_image_age_seconds"),
             }
 
@@ -129,7 +131,7 @@ def combinar_episodios(
             "o ninguno, para no perder imágenes"
         )
 
-    claves = [k for k in incluidos[0] if k in incluidos[0]]
+    claves = list(incluidos[0])
     combinado = {k: np.concatenate([d[k] for d in incluidos]) for k in claves}
     total = validar_arrays_dataset(combinado)
     with (salida / "dataset.npz").open("wb") as f:

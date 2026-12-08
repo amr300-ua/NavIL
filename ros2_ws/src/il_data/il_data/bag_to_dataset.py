@@ -89,6 +89,7 @@ def _crear_contextos_episodio(
                     **window,
                     "dataset_episode_id": episode_id,
                     "source_episode_id": source_id,
+                    "scenario": window.get("scenario") or metadata.get("scenario"),
                     "outcome": outcome,
                 }
             )
@@ -573,6 +574,7 @@ def convertir(
                     if image_topic is not None
                     else None
                 ),
+                "image_color_order": "RGB" if image_topic is not None else None,
                 "pose_source": "tf",
                 "base_frame": base_frame,
                 "goal_topic": goal_topic,

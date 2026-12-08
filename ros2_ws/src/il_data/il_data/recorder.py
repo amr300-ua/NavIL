@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 from .event_utils import (
     episode_ids_from_events,
@@ -10,6 +11,30 @@ from .event_utils import (
     parse_episode_event,
 )
 from .schema import normalizar_id_episodio
+
+
+def _registrar_topicos(
+    writer: Any,
+    topic_metadata: Any,
+    especificaciones: list[tuple[str, Any, Any]],
+) -> None:
+    """Registra tópicos con IDs cuando la versión de ROS los exige."""
+    for indice, (topico, tipo, _qos) in enumerate(especificaciones):
+        nombre_tipo = f"{tipo.__module__.split('.')[0]}/msg/{tipo.__name__}"
+        try:
+            metadatos = topic_metadata(
+                id=indice,
+                name=topico,
+                type=nombre_tipo,
+                serialization_format="cdr",
+            )
+        except TypeError:
+            metadatos = topic_metadata(
+                name=topico,
+                type=nombre_tipo,
+                serialization_format="cdr",
+            )
+        writer.create_topic(metadatos)
 
 
 """ 
@@ -37,6 +62,10 @@ def crear_argumentos() -> argparse.ArgumentParser:
             "ID del episodio si no se publican eventos. Si se omite, se infiere "
             "del tópico de eventos cuando el bag contiene un único episodio."
         ),
+    )
+    parser.add_argument(
+        "--scenario",
+        help="Escenario de la demostración si el evento no publica ese dato.",
     )
     parser.add_argument("--scan-topic", default="/scan")
     parser.add_argument(
@@ -177,26 +206,8 @@ def main() -> None:
                 (args.tf_static_topic, TFMessage, qos_tf_static)
             )
 
-            for indice, (topico, tipo, qos) in especificaciones:
-                nombre_tipo = f"{tipo.__module__.split('.')[0]}/msg/{tipo.__name__}"
-                try:
-                    # Jazzy / Kilted: 'id' es obligatorio
-                    metadatos = TopicMetadata(
-                        id=indice,
-                        name=topico,
-                        type=nombre_tipo,
-                        serialization_format="cdr",
-                    )
-                except TypeError:
-                    # Humble: no existe 'id'
-                    metadatos = TopicMetadata(
-                        name=topico,
-                        type=nombre_tipo,
-                        serialization_format="cdr",
-                    )
-                    
-                self._writer.create_topic(metadatos)
-
+            _registrar_topicos(self._writer, TopicMetadata, especificaciones)
+            for topico, tipo, qos in especificaciones:
                 callback = (
                     self._recibir_evento
                     if topico == args.episode_event_topic
@@ -242,6 +253,7 @@ def main() -> None:
         "episode_id": source_episode_id,
         "source_episode_id": source_episode_id,
         "dataset_episode_id": dataset_episode_id,
+        "scenario": args.scenario,
         "requested_cmd_vel_topic": args.cmd_vel_topic,
         "requested_goal_topic": args.goal_topic,
         "camera_topic": None if args.no_camera else args.camera_topic,

@@ -84,6 +84,21 @@ Inicia la grabación antes de lanzar la navegación y detenla con Ctrl+C. El
 sidecar `.episode.json` conserva los eventos recibidos, los IDs, el escenario
 y el resultado. El conversor infiere el ID y el resultado de cada episodio.
 Para bags sin eventos, proporciona `--episode-id` al grabar o convertir.
+Si el evento no publica el escenario, indica también `--scenario` al grabar.
+En la comprobación actual de Gazebo están disponibles
+`/oakd/rgb/preview/image_raw` (`sensor_msgs/Image`), `/cmd_vel_nav`
+(`TwistStamped`) y `/goal_pose`; no apareció `/navil/episode_event`. Si el
+experto tampoco publica ese evento durante la grabación, especifica el ID
+manualmente y proporciona `--outcome` al convertir solo cuando hayas confirmado
+el resultado. Si no se conoce, se conserva como `unknown` y el combinador lo
+excluye del dataset de entrenamiento por defecto.
+
+```bash
+ros2 run il_data navil-record --output bags/pasillo_001 \
+  --episode-id pasillo_giro_001 --scenario pasillo_giro \
+  --cmd-vel-topic /cmd_vel_nav --cmd-vel-type twist-stamped \
+  --goal-topic /goal_pose
+```
 
 Convierte el bag de un único episodio a NPZ:
 
@@ -137,7 +152,7 @@ ros2 run il_data navil-build-dataset data/episodios data/dataset_ciclo3 \
 
 La herramienta escribe `dataset.npz`, `metadata.json` y `estadisticas.json`.
 Los episodios fallidos, cancelados o sin resultado conocido se excluyen por
-defecto; `--include-non-successful` los incluye. Se puede repetir
+defecto; `--include-failed` los incluye. Se puede repetir
 `--exclude-scenario` para reservar más de un escenario. Los IDs del archivo
 combinado se reindexan para evitar colisiones y los IDs originales quedan en
 `metadata.json`. No se mezclan NPZ v1 y v2. La vista previa requiere
