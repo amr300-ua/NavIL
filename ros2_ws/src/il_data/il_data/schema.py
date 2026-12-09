@@ -1,4 +1,3 @@
-
 """
 Define el esquema de datos para el aprendizaje por imitación
 en navegación (NavIL).
@@ -30,7 +29,7 @@ NUM_LECTURAS_LIDAR = 90
 RANGO_MAXIMO_LIDAR_METROS = 12.0
 
 """
-Esta función resuelve la diferencia entre los módulos: 
+Esta función resuelve la diferencia entre los módulos:
 el experto puede generar identificadores de texto, pero el contrato de entrennamiento utiliza identificadores enteros.
 
 """

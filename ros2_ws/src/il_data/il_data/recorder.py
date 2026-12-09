@@ -37,6 +37,16 @@ def _registrar_topicos(
         writer.create_topic(metadatos)
 
 
+def _evento_pertenece_a_id_solicitado(
+    evento: dict[str, Any], source_episode_id: str | None
+) -> bool:
+    """Rechaza eventos transient-local retenidos de otro episodio."""
+    return (
+        source_episode_id is None
+        or evento.get("episode_id") == source_episode_id
+    )
+
+
 """ 
 Archivo encargado de grabar los datos del robot.
 
@@ -237,12 +247,21 @@ def main() -> None:
             return marca_ns
 
         def _recibir_evento(self, mensaje: object) -> None:
-            marca_ns = self._escribir(args.episode_event_topic, mensaje)
             try:
                 evento = parse_episode_event(mensaje.data)
             except ValueError as error:
+                self._escribir(args.episode_event_topic, mensaje)
                 self.get_logger().warning(f"Evento de episodio ignorado: {error}")
                 return
+            if not _evento_pertenece_a_id_solicitado(
+                evento, source_episode_id
+            ):
+                self.get_logger().warning(
+                    "Evento retenido de otro episodio ignorado: "
+                    f"{evento['episode_id']}"
+                )
+                return
+            marca_ns = self._escribir(args.episode_event_topic, mensaje)
             evento["bag_timestamp_ns"] = marca_ns
             self._episode_events.append(evento)
 

@@ -12,7 +12,7 @@ from .schema import MuestraNavegacion, NUM_LECTURAS_LIDAR
 
 CLAVES_DATASET = ("scan", "goal", "v", "w", "episode_id")
 
-""" 
+"""
 Archivo encargado de guardar y cargar los dataset.
 """
 def crear_arrays_dataset(

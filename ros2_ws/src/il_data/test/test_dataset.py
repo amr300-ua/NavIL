@@ -33,8 +33,12 @@ from il_data.dataset_utils import (
     remuestrear_lidar,
 )
 from il_data.generate_fake_dataset import generar_muestra
-from il_data.image_utils import IMAGE_SHAPE
-from il_data.recorder import _registrar_topicos, crear_argumentos
+from il_data.image_utils import IMAGE_SHAPE, decode_rgb_image
+from il_data.recorder import (
+    _evento_pertenece_a_id_solicitado,
+    _registrar_topicos,
+    crear_argumentos,
+)
 from il_data.schema import (
     NUM_LECTURAS_LIDAR,
     RANGO_MAXIMO_LIDAR_METROS,
@@ -44,6 +48,22 @@ from il_data.schema import (
 
 
 class PruebasDataset(unittest.TestCase):
+    def test_decodifica_imagen_ros_bgr_a_rgb_y_redimensiona(self) -> None:
+        message = SimpleNamespace(
+            encoding="bgr8",
+            height=1,
+            width=1,
+            step=3,
+            data=bytes((30, 20, 10)),
+        )
+
+        image = decode_rgb_image(message)
+
+        self.assertEqual(image.shape, IMAGE_SHAPE)
+        self.assertEqual(image.dtype, np.uint8)
+        np.testing.assert_array_equal(image[0, 0], [10, 20, 30])
+        np.testing.assert_array_equal(image[-1, -1], [10, 20, 30])
+
     def test_recorder_asigna_ids_unicos_a_los_topicos_ros(self) -> None:
         class Writer:
             def __init__(self) -> None:
@@ -105,6 +125,23 @@ class PruebasDataset(unittest.TestCase):
         )
 
         self.assertEqual(args.scenario, "pasillo_giro")
+
+    def test_recorder_ignora_evento_retained_de_otro_episodio(self) -> None:
+        self.assertFalse(
+            _evento_pertenece_a_id_solicitado(
+                {"episode_id": "ruta_anterior_001"}, "episodio_actual_002"
+            )
+        )
+        self.assertTrue(
+            _evento_pertenece_a_id_solicitado(
+                {"episode_id": "episodio_actual_002"}, "episodio_actual_002"
+            )
+        )
+        self.assertTrue(
+            _evento_pertenece_a_id_solicitado(
+                {"episode_id": "cualquier_episodio"}, None
+            )
+        )
 
     def test_contexto_usa_escenario_manual_si_evento_no_lo_incluye(self) -> None:
         contextos = _crear_contextos_episodio(
