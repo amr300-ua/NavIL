@@ -128,7 +128,7 @@ Los escenarios disponibles son:
 - `ruta_validada`: 2 objetivos, validado en Gazebo.
 - `ida_vuelta`: 3 objetivos, validado en Gazebo.
 - `orientaciones`: 3 objetivos con distintos giros, validado en Gazebo.
-- `ruta_ampliada`: 4 objetivos, configuración validada; navegación pendiente.
+- `ruta_ampliada`: 4 objetivos; ejecución parcial probada en Gazebo.
 
 Para cargar directamente el YAML del repositorio se utiliza
 `--scenarios-file src/navil_expert/config/scenarios.yaml`.
@@ -248,11 +248,12 @@ eventos de inicio, éxito o fallo.
 - Pruebas automáticas de escenarios, eventos y timeouts.
 - Integración básica con el grabador de il_data.
 
-### Pendiente de validar
+### Validación real en Gazebo
 
-- Ejecución completa de ruta_ampliada.
-- Navegación hasta el punto C del almacén.
-- Prueba real de continue-on-failure en Gazebo.
+- `ruta_ampliada`: dos objetivos alcanzados, uno abortado y uno no ejecutado.
+- Punto C `(12.355, 2.934)`: alcanzado correctamente en una segunda ejecución.
+- `--continue-on-failure`: validado con cancelación por timeout y continuación exitosa.
+- Pendiente: completar los cuatro objetivos de `ruta_ampliada`.
 
 ## 14. Mejoras del ciclo 4
 
@@ -290,8 +291,8 @@ compatibilidad con los consumidores de los eventos.
 Se han añadido pruebas automatizadas del modo dry-run,
 las repeticiones y los eventos de exito y fallo.
 
-El paquete dispone de 26 tests, sin fallos
-y con uno omitido.
+El paquete dispone de 41 pruebas contabilizadas, sin fallos
+y con una omitida.
 
 ### Informes automaticos de ejecucion
 
@@ -378,3 +379,24 @@ Sirven para identificar ejecuciones que requieren revision.
 
 El control de calidad no sustituye la validacion de las
 muestras del dataset realizada por il_data.
+
+
+## 15. Integración real con il_data (diciembre de 2026)
+
+Se ha validado una demostración completa con Nav2 y TurtleBot 4 en Gazebo.
+
+- Episodio: `bc23fdd2_001`.
+- Resultado: `success`.
+- Duración de navegación: aproximadamente 77,24 segundos simulados.
+- Comandos de velocidad grabados: 2307.
+- Muestras NPZ generadas: 2306.
+- Muestra descartada: 1 (`missing_goal`).
+- Formato: `scan (N,90)`, `goal (N,2)`, `v`, `w`, `episode_id`.
+
+El dataset cumple el contrato estructural de `il_policy`.
+Se detectó un comando posterior al final del episodio, por lo que
+se recomienda filtrar temporalmente los datos para el entrenamiento
+definitivo.
+
+Las evidencias están en `evidencias/ciclo4/` y
+`evidencias/integracion/`.
