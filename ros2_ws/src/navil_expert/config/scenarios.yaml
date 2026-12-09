@@ -65,3 +65,18 @@ escenarios:
       - x: -1.372
         y: 2.218
         yaw: 0.0
+
+  pasillo_giro:
+    descripcion: "Recorrido de evaluacion con cambio de direccion"
+    waypoints:
+      - x: -3.927
+        y: -0.879
+        yaw: -165.0
+
+      - x: -11.383
+        y: -2.931
+        yaw: -94.0
+
+      - x: -12.560
+        y: -18.783
+        yaw: -94.0
