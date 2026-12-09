@@ -83,19 +83,17 @@ ros2 run il_data navil-record --output bags/episodio_001
 Inicia la grabación antes de lanzar la navegación y detenla con Ctrl+C. El
 sidecar `.episode.json` conserva los eventos recibidos, los IDs, el escenario
 y el resultado. El conversor infiere el ID y el resultado de cada episodio.
-Para bags sin eventos, proporciona `--episode-id` al grabar o convertir.
-Si el evento no publica el escenario, indica también `--scenario` al grabar.
-En la comprobación actual de Gazebo están disponibles
-`/oakd/rgb/preview/image_raw` (`sensor_msgs/Image`), `/cmd_vel_nav`
-(`TwistStamped`) y `/goal_pose`; no apareció `/navil/episode_event`. Si el
-experto tampoco publica ese evento durante la grabación, especifica el ID
-manualmente y proporciona `--outcome` al convertir solo cuando hayas confirmado
-el resultado. Si no se conoce, se conserva como `unknown` y el combinador lo
-excluye del dataset de entrenamiento por defecto.
+Para una trayectoria con eventos, inicia `navil-record` antes de
+`trajectory_generator`: así el grabador recibe desde el inicio el ID, escenario
+y resultado publicados en `/navil/episode_event`. Si utilizas `goal_sender`,
+cuyo flujo puede no publicar eventos, especifica `--episode-id` y `--scenario`
+al grabar y confirma el resultado con `--outcome` al convertir. Si no se conoce,
+se conserva como `unknown` y el combinador lo excluye del conjunto exitoso por
+defecto.
 
 ```bash
 ros2 run il_data navil-record --output bags/pasillo_001 \
-  --episode-id pasillo_giro_001 --scenario pasillo_giro \
+  --episode-id ruta_validada_001 --scenario ruta_validada \
   --cmd-vel-topic /cmd_vel_nav --cmd-vel-type twist-stamped \
   --goal-topic /goal_pose
 ```
@@ -116,10 +114,34 @@ redimensionan a 128×128 mediante interpolación bilineal.
 ros2 run il_data navil-bag-to-dataset bags/ejecucion data/ejecucion/
 ```
 
-Los NPZ con imagen son contrato v2. El entrenador `il_policy` y el nodo de
-inferencia `il_control` de esta rama todavía consumen solo v1; deben incorporar
-el tensor RGB 128×128 antes de entrenar o ejecutar estos NPZ. El lector de
-política rechaza explícitamente los NPZ v2 para evitar ignorar la cámara.
+### Recogida automatizada por escenario
+
+`ros2_ws/scripts/record_demos.sh` automatiza un rosbag por waypoint mediante
+`goal_sender`. Comprueba los tipos reales de velocidad y cámara antes de
+grabar, conserva los bags aunque falle una conversión y escribe el escenario,
+ID y resultado en los metadatos. Genera NPZ v2 con cámara y, por defecto,
+también v1 sin imagen desde los mismos bags para mantener una línea base.
+Ejecuta el script desde un workspace ROS 2 ya compilado y con Gazebo, AMCL y
+Nav2 activos:
+
+```bash
+cd ~/ros2_ws
+./scripts/record_demos.sh
+SCENARIO=ida_vuelta START_ID=100 ./scripts/record_demos.sh
+```
+
+Configura `SCENARIO`, `START_ID`, `BAGS`, `OUT_V2`, `OUT_V1`,
+`CMD_VEL_TOPIC`, `CMD_VEL_TYPE`, `CAMERA_TOPIC` o `GOAL_TIMEOUT` mediante
+variables de entorno. `GENERATE_V1=0` omite el NPZ de línea base. El script no
+borra grabaciones ni datasets existentes: si detecta una colisión, detente y
+elige otro ID o revisa los archivos a mano.
+
+Los NPZ con imagen son contrato v2 (RGB 128×128 `uint8`). La copia de
+`il_policy`/`il_control` incluida en el ZIP del Ciclo 4 solo usa el contrato v1
+sin imagen. Mantén los NPZ v1 y v2 en carpetas separadas: confirma con los
+integrantes 3 y 4 la resolución, la normalización y el soporte multimodal antes
+de entrenar o ejecutar v2. El pipeline crea ambos contratos desde el mismo bag
+para conservar una línea base comparable.
 
 LiDAR y pose deben tener como máximo 0,5 s de antigüedad (`--max-age` permite
 cambiarlo). El rango para lecturas sin retorno es 12 m por defecto y puede
