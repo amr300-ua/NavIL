@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 from .event_utils import (
     episode_ids_from_events,
@@ -10,6 +11,40 @@ from .event_utils import (
     parse_episode_event,
 )
 from .schema import normalizar_id_episodio
+
+
+def _registrar_topicos(
+    writer: Any,
+    topic_metadata: Any,
+    especificaciones: list[tuple[str, Any, Any]],
+) -> None:
+    """Registra tópicos con IDs cuando la versión de ROS los exige."""
+    for indice, (topico, tipo, _qos) in enumerate(especificaciones):
+        nombre_tipo = f"{tipo.__module__.split('.')[0]}/msg/{tipo.__name__}"
+        try:
+            metadatos = topic_metadata(
+                id=indice,
+                name=topico,
+                type=nombre_tipo,
+                serialization_format="cdr",
+            )
+        except TypeError:
+            metadatos = topic_metadata(
+                name=topico,
+                type=nombre_tipo,
+                serialization_format="cdr",
+            )
+        writer.create_topic(metadatos)
+
+
+def _evento_pertenece_a_id_solicitado(
+    evento: dict[str, Any], source_episode_id: str | None
+) -> bool:
+    """Rechaza eventos transient-local retenidos de otro episodio."""
+    return (
+        source_episode_id is None
+        or evento.get("episode_id") == source_episode_id
+    )
 
 
 """ 
@@ -37,6 +72,10 @@ def crear_argumentos() -> argparse.ArgumentParser:
             "ID del episodio si no se publican eventos. Si se omite, se infiere "
             "del tópico de eventos cuando el bag contiene un único episodio."
         ),
+    )
+    parser.add_argument(
+        "--scenario",
+        help="Escenario de la demostración si el evento no publica ese dato.",
     )
     parser.add_argument("--scan-topic", default="/scan")
     parser.add_argument(
@@ -177,26 +216,8 @@ def main() -> None:
                 (args.tf_static_topic, TFMessage, qos_tf_static)
             )
 
-            for indice, (topico, tipo, qos) in especificaciones:
-                nombre_tipo = f"{tipo.__module__.split('.')[0]}/msg/{tipo.__name__}"
-                try:
-                    # Jazzy / Kilted: 'id' es obligatorio
-                    metadatos = TopicMetadata(
-                        id=indice,
-                        name=topico,
-                        type=nombre_tipo,
-                        serialization_format="cdr",
-                    )
-                except TypeError:
-                    # Humble: no existe 'id'
-                    metadatos = TopicMetadata(
-                        name=topico,
-                        type=nombre_tipo,
-                        serialization_format="cdr",
-                    )
-                    
-                self._writer.create_topic(metadatos)
-
+            _registrar_topicos(self._writer, TopicMetadata, especificaciones)
+            for topico, tipo, qos in especificaciones:
                 callback = (
                     self._recibir_evento
                     if topico == args.episode_event_topic
@@ -226,12 +247,21 @@ def main() -> None:
             return marca_ns
 
         def _recibir_evento(self, mensaje: object) -> None:
-            marca_ns = self._escribir(args.episode_event_topic, mensaje)
             try:
                 evento = parse_episode_event(mensaje.data)
             except ValueError as error:
+                self._escribir(args.episode_event_topic, mensaje)
                 self.get_logger().warning(f"Evento de episodio ignorado: {error}")
                 return
+            if not _evento_pertenece_a_id_solicitado(
+                evento, source_episode_id
+            ):
+                self.get_logger().warning(
+                    "Evento retenido de otro episodio ignorado: "
+                    f"{evento['episode_id']}"
+                )
+                return
+            marca_ns = self._escribir(args.episode_event_topic, mensaje)
             evento["bag_timestamp_ns"] = marca_ns
             self._episode_events.append(evento)
 
@@ -242,6 +272,7 @@ def main() -> None:
         "episode_id": source_episode_id,
         "source_episode_id": source_episode_id,
         "dataset_episode_id": dataset_episode_id,
+        "scenario": args.scenario,
         "requested_cmd_vel_topic": args.cmd_vel_topic,
         "requested_goal_topic": args.goal_topic,
         "camera_topic": None if args.no_camera else args.camera_topic,

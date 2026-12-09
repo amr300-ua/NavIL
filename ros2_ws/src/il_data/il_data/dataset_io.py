@@ -7,15 +7,18 @@ from typing import Any
 
 import numpy as np
 
+from .image_utils import IMAGE_SHAPE
 from .schema import MuestraNavegacion, NUM_LECTURAS_LIDAR
 
 CLAVES_DATASET = ("scan", "goal", "v", "w", "episode_id")
 
-
+"""
+Archivo encargado de guardar y cargar los dataset.
+"""
 def crear_arrays_dataset(
     muestras: Sequence[MuestraNavegacion],
 ) -> dict[str, np.ndarray]:
-    """Convierte muestras NavIL a las cinco matrices del contrato compartido."""
+    """Convierte muestras NavIL al formato v1 o multimodal v2."""
     if not muestras:
         raise ValueError("No se puede guardar un dataset vacío")
 
@@ -42,6 +45,13 @@ def crear_arrays_dataset(
             [muestra.id_episodio for muestra in muestras], dtype=np.int64
         ),
     }
+    tiene_imagen = [muestra.imagen_rgb is not None for muestra in muestras]
+    if any(tiene_imagen) and not all(tiene_imagen):
+        raise ValueError("Todas las muestras deben incluir imagen o ninguna")
+    if all(tiene_imagen):
+        arrays["image"] = np.asarray(
+            [muestra.imagen_rgb for muestra in muestras], dtype=np.uint8
+        )
     validar_arrays_dataset(arrays)
     return arrays
 
@@ -69,6 +79,14 @@ def validar_arrays_dataset(
             raise ValueError(
                 f"{clave}: forma {datos[clave].shape}, esperada {forma}"
             )
+    if "image" in datos:
+        if datos["image"].shape != (cantidad, *IMAGE_SHAPE):
+            raise ValueError(
+                f"image: forma {datos['image'].shape}, esperada "
+                f"{(cantidad, *IMAGE_SHAPE)}"
+            )
+        if datos["image"].dtype != np.dtype(np.uint8):
+            raise ValueError("image debe tener tipo uint8 RGB")
 
     for clave in ("scan", "goal", "v", "w"):
         if datos[clave].dtype != np.dtype(np.float32):
@@ -108,6 +126,11 @@ def cargar_npz(ruta: str | Path) -> dict[str, np.ndarray]:
         datos = {clave: archivo[clave] for clave in archivo.files}
     validar_arrays_dataset(datos)
     return datos
+
+
+def version_contrato(datos: Mapping[str, np.ndarray]) -> str:
+    """Devuelve la versión del contrato según la presencia de imágenes."""
+    return "2.0" if "image" in datos else "1.0"
 
 
 def crear_informe_calidad(

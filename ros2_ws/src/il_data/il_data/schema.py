@@ -1,4 +1,3 @@
-
 """
 Define el esquema de datos para el aprendizaje por imitación
 en navegación (NavIL).
@@ -8,14 +7,20 @@ junto con la acción correspondiente proporcionada por Nav2.
 
 Su función es definir que información tiene que contener
 cada muestra de entrenamiento.
+En el ciclo 3 hemos añadido que la muestra pueda añadir una imagen.
 """
 
 import math
 from dataclasses import dataclass
 
+import numpy as np
+
+from .image_utils import IMAGE_SHAPE
+
 
 # Configuración del esquema
 VERSION_ESQUEMA = "1.0"
+VERSION_ESQUEMA_MULTIMODAL = "2.0"
 
 # Número inicial de lecturas LiDAR que utilizará el modelo.
 # Este valor podrá modificarse al comprobar la configuración
@@ -23,7 +28,11 @@ VERSION_ESQUEMA = "1.0"
 NUM_LECTURAS_LIDAR = 90
 RANGO_MAXIMO_LIDAR_METROS = 12.0
 
+"""
+Esta función resuelve la diferencia entre los módulos:
+el experto puede generar identificadores de texto, pero el contrato de entrennamiento utiliza identificadores enteros.
 
+"""
 def normalizar_id_episodio(identificador: int | str) -> tuple[int, str]:
     """Devuelve el ID entero del NPZ y conserva el ID original del episodio.
 
@@ -72,10 +81,17 @@ class MuestraNavegacion:
     velocidad_lineal_experta: float
     velocidad_angular_experta: float
 
-    version_esquema: str = VERSION_ESQUEMA
+    imagen_rgb: np.ndarray | None = None
+    version_esquema: str | None = None
 
     def __post_init__(self) -> None:
         """Comprueba que los datos de la muestra sean válidos."""
+        if self.version_esquema is None:
+            self.version_esquema = (
+                VERSION_ESQUEMA_MULTIMODAL
+                if self.imagen_rgb is not None
+                else VERSION_ESQUEMA
+            )
 
         if not math.isfinite(self.marca_temporal) or self.marca_temporal < 0:
             raise ValueError(
@@ -119,3 +135,11 @@ class MuestraNavegacion:
 
         if not math.isfinite(self.velocidad_angular_experta):
             raise ValueError("La velocidad angular experta no es válida")
+        if self.imagen_rgb is not None:
+            if self.imagen_rgb.shape != IMAGE_SHAPE:
+                raise ValueError(
+                    f"La imagen debe tener forma {IMAGE_SHAPE}, "
+                    f"pero se recibió {self.imagen_rgb.shape}"
+                )
+            if self.imagen_rgb.dtype != np.uint8:
+                raise ValueError("La imagen debe tener tipo uint8")

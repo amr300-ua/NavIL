@@ -7,7 +7,11 @@ import numpy as np
 
 from .schema import NUM_LECTURAS_LIDAR, RANGO_MAXIMO_LIDAR_METROS
 
+"""
+Este archivo contiene las operaciones matemáticas y el procesamiento LiDAR
+"""
 
+# Esta funcion reduce el LiDAR a 90 sectores y conserva la distancia mínina de cada sector
 def laserscan_a_sectores(
     rangos: Sequence[float],
     angulo_minimo: float,

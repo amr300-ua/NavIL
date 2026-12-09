@@ -17,10 +17,15 @@ from .dataset_utils import (
     preprocesar_lidar,
     yaw_desde_cuaternion,
 )
+from .event_utils import (
+    episode_windows,
+    outcome_from_events,
+    resolve_episode_identity,
+)
+from .image_utils import IMAGE_HEIGHT, IMAGE_WIDTH, decode_rgb_image
 from .schema import (
     MuestraNavegacion,
     RANGO_MAXIMO_LIDAR_METROS,
-    normalizar_id_episodio,
 )
 
 
@@ -50,6 +55,72 @@ def _seleccionar_topico(
     raise ValueError(
         f"No se encontró ningún tópico candidato: {', '.join(candidatos)}"
     )
+
+
+def _crear_contextos_episodio(
+    metadata: dict[str, Any],
+    requested_id: int | str | None,
+    requested_outcome: str,
+) -> list[dict[str, Any]]:
+    """Prepara identidad, intervalo y resultado de cada episodio del bag."""
+    events = metadata.get("episode_events", [])
+    start_default = metadata.get("start_time_ns", 0)
+    end_default = metadata.get("end_time_ns", 2**63 - 1)
+    windows = episode_windows(events, start_default, end_default)
+    if windows:
+        if requested_id is not None and len(windows) > 1:
+            raise ValueError(
+                "--episode-id no se puede usar con un rosbag que contiene "
+                "varios episodios; los IDs se toman de /navil/episode_event."
+            )
+        contexts = []
+        for window in windows:
+            episode_id, source_id = resolve_episode_identity(
+                requested_id if len(windows) == 1 else None,
+                {"episode_events": window["events"]},
+            )
+            outcome = window.get("outcome", "unknown")
+            if outcome == "unknown":
+                outcome = outcome_from_events(window["events"], source_id)
+            if requested_outcome != "unknown":
+                outcome = requested_outcome
+            contexts.append(
+                {
+                    **window,
+                    "dataset_episode_id": episode_id,
+                    "source_episode_id": source_id,
+                    "scenario": window.get("scenario") or metadata.get("scenario"),
+                    "outcome": outcome,
+                }
+            )
+        ids = [context["dataset_episode_id"] for context in contexts]
+        if len(set(ids)) != len(ids):
+            raise ValueError(
+                "Dos IDs de episodio producen el mismo entero en el dataset."
+            )
+        return contexts
+
+    episode_id, source_id = resolve_episode_identity(requested_id, metadata)
+    if episode_id is None or source_id is None:
+        raise ValueError(
+            "Falta el ID del episodio. Graba /navil/episode_event o indica "
+            "--episode-id al grabar o convertir."
+        )
+    outcome = requested_outcome
+    if outcome == "unknown":
+        outcome = metadata.get("outcome", "unknown")
+    return [
+        {
+            "episode_id": source_id,
+            "source_episode_id": source_id,
+            "dataset_episode_id": episode_id,
+            "start_time_ns": start_default,
+            "end_time_ns": end_default,
+            "events": [],
+            "scenario": metadata.get("scenario"),
+            "outcome": outcome,
+        }
+    ]
 
 
 """
@@ -86,10 +157,10 @@ def convertir(
     scan_reduction: str = "interp",
     tf_topic: str = "/tf",
     tf_static_topic: str = "/tf_static",
+    image_topic: str = "auto",
+    antiguedad_maxima_imagen: float = 0.15,
 ) -> int:
     """Convierte las velocidades usando las observaciones más recientes."""
-    if Path(ruta_salida).suffix.lower() != ".npz":
-        raise ValueError("El archivo de salida debe tener extensión .npz")
     if not math.isfinite(antiguedad_maxima) or antiguedad_maxima <= 0:
         raise ValueError("La antigüedad máxima debe ser positiva y finita")
     if (
@@ -99,6 +170,11 @@ def convertir(
         raise ValueError("La antigüedad máxima del objetivo debe ser positiva y finita")
     if not math.isfinite(antiguedad_maxima_pose) or antiguedad_maxima_pose <= 0:
         raise ValueError("La antigüedad máxima de TF debe ser positiva y finita")
+    if (
+        not math.isfinite(antiguedad_maxima_imagen)
+        or antiguedad_maxima_imagen <= 0
+    ):
+        raise ValueError("La antigüedad máxima de imagen debe ser positiva y finita")
     if not math.isfinite(rango_maximo_lidar) or rango_maximo_lidar <= 0:
         raise ValueError("El rango máximo LiDAR debe ser positivo y finito")
     if desfase_yaw_lidar is not None and not math.isfinite(desfase_yaw_lidar):
@@ -113,51 +189,34 @@ def convertir(
 
     ruta_bag = Path(ruta_bag)
     ruta_salida = Path(ruta_salida)
-    if ruta_salida.exists():
-        raise FileExistsError(f"El dataset de salida ya existe: {ruta_salida}")
-    ruta_informe_existente = ruta_salida.with_suffix(".metadata.json")
-    if ruta_informe_existente.exists():
+    if ruta_salida.suffix.lower() == ".npz":
+        if ruta_salida.exists():
+            raise FileExistsError(f"El dataset de salida ya existe: {ruta_salida}")
+        ruta_informe_existente = ruta_salida.with_suffix(".metadata.json")
+        if ruta_informe_existente.exists():
+            raise FileExistsError(
+                f"El informe de salida ya existe: {ruta_informe_existente}"
+            )
+    elif ruta_salida.exists() and not ruta_salida.is_dir():
         raise FileExistsError(
-            f"El informe de salida ya existe: {ruta_informe_existente}"
+            f"La ruta de salida no es un directorio: {ruta_salida}"
         )
     ruta_metadatos_episodio = ruta_bag.with_name(
         ruta_bag.name + ".episode.json"
     )
     metadatos_episodio: dict[str, Any] = {}
-    id_npz: int | None = None
-    id_origen: str | None = None
-    if episode_id is not None:
-        id_npz, id_origen = normalizar_id_episodio(episode_id)
     if ruta_metadatos_episodio.exists():
         with ruta_metadatos_episodio.open("r", encoding="utf-8") as archivo:
             metadatos_episodio = json.load(archivo)
-        id_guardado_npz = metadatos_episodio.get("dataset_episode_id")
-        id_guardado_origen = metadatos_episodio.get(
-            "source_episode_id", metadatos_episodio.get("episode_id")
-        )
-        if id_guardado_npz is None:
-            id_guardado_npz, id_guardado_origen = normalizar_id_episodio(
-                id_guardado_origen
-            )
-        if (
-            id_npz is not None
-            and (
-                id_npz != id_guardado_npz
-                or id_origen not in (str(id_guardado_npz), id_guardado_origen)
-            )
-        ):
-            raise ValueError(
-                f"El ID indicado ({id_origen}) no coincide con el del rosbag "
-                f"({id_guardado_origen})"
-            )
-        id_npz = id_guardado_npz
-        id_origen = str(id_guardado_origen)
-    if id_npz is None or id_origen is None:
-        raise ValueError(
-            "Falta el ID del episodio. Graba con --episode-id o indica "
-            "--episode-id al convertir."
-        )
-    if isinstance(id_npz, bool) or not isinstance(id_npz, int) or id_npz < 0:
+    episodios = _crear_contextos_episodio(
+        metadatos_episodio, episode_id, resultado_episodio
+    )
+    if any(
+        isinstance(episode["dataset_episode_id"], bool)
+        or not isinstance(episode["dataset_episode_id"], int)
+        or episode["dataset_episode_id"] < 0
+        for episode in episodios
+    ):
         raise ValueError("Los metadatos del rosbag tienen un episode_id no válido")
 
     try:
@@ -194,12 +253,27 @@ def convertir(
         topicos,
         conteos,
     )
+    if image_topic == "auto":
+        topic_grabado = metadatos_episodio.get("camera_topic")
+        image_topic = (
+            topic_grabado
+            if topic_grabado in topicos
+            else (
+                "/oakd/rgb/preview/image_raw"
+                if "/oakd/rgb/preview/image_raw" in topicos
+                else None
+            )
+        )
+    elif image_topic.lower() in {"none", "off"}:
+        image_topic = None
     requeridos = {
         scan_topic: "sensor_msgs/msg/LaserScan",
         goal_topic: "geometry_msgs/msg/PoseStamped",
         tf_topic: "tf2_msgs/msg/TFMessage",
         tf_static_topic: "tf2_msgs/msg/TFMessage",
     }
+    if image_topic is not None:
+        requeridos[image_topic] = "sensor_msgs/msg/Image"
     ausentes = sorted(set(requeridos) - topicos.keys())
     if ausentes:
         raise ValueError(f"El rosbag no contiene los tópicos necesarios: {ausentes}")
@@ -223,17 +297,46 @@ def convertir(
 
     tipos = {nombre: get_message(tipo) for nombre, tipo in requeridos.items()}
     tipos[cmd_vel_topic] = get_message(tipo_velocidad)
+    if image_topic is not None:
+        tipos[image_topic] = get_message("sensor_msgs/msg/Image")
     buffer_tf = Buffer()
     ultimo: dict[str, tuple[int, Any]] = {}
-    muestras = []
-    tiempos_muestra = []
+    muestras_por_episodio = {
+        episode["dataset_episode_id"]: [] for episode in episodios
+    }
+    tiempos_por_episodio = {
+        episode["dataset_episode_id"]: [] for episode in episodios
+    }
+    acciones_por_episodio = {
+        episode["dataset_episode_id"]: 0 for episode in episodios
+    }
+    descartadas_por_episodio: dict[int, dict[str, int]] = {
+        episode["dataset_episode_id"]: {} for episode in episodios
+    }
     primera_marca_ns: int | None = None
     ultima_marca_ns: int | None = None
-    acciones_totales = 0
-    descartadas: dict[str, int] = {}
 
-    def descartar(motivo: str) -> None:
+    def descartar(episode_id: int, motivo: str) -> None:
+        descartadas = descartadas_por_episodio[episode_id]
         descartadas[motivo] = descartadas.get(motivo, 0) + 1
+
+    salida = Path(ruta_salida)
+    if len(episodios) > 1 and salida.suffix.lower() == ".npz":
+        raise ValueError(
+            "Para convertir varios episodios, la ruta de salida debe ser "
+            "un directorio, no un archivo .npz."
+        )
+    usar_directorio = salida.suffix.lower() != ".npz"
+    rutas_salida: dict[int, Path] = {}
+    for episode in episodios:
+        nombre = episode["source_episode_id"].replace("/", "_").replace("\\", "_")
+        destino = salida / f"{nombre}.npz" if usar_directorio else salida
+        metadatos_destino = destino.with_suffix(".metadata.json")
+        if destino.exists() or metadatos_destino.exists():
+            raise FileExistsError(
+                f"El dataset o sus metadatos ya existen: {destino}"
+            )
+        rutas_salida[episode["dataset_episode_id"]] = destino
 
     while lector.has_next():
         nombre, datos_serializados, marca_ns = lector.read_next()
@@ -252,23 +355,46 @@ def convertir(
         if primera_marca_ns is None:
             primera_marca_ns = marca_ns
         ultima_marca_ns = marca_ns
-        ultimo[nombre] = (marca_ns, mensaje)
+        if nombre == image_topic:
+            ultimo[nombre] = (marca_ns, decode_rgb_image(mensaje))
+        else:
+            ultimo[nombre] = (marca_ns, mensaje)
         if nombre != cmd_vel_topic:
             continue
 
-        acciones_totales += 1
+        episode = next(
+            (
+                candidate
+                for candidate in reversed(episodios)
+                if candidate["start_time_ns"]
+                <= marca_ns
+                <= candidate["end_time_ns"]
+            ),
+            None,
+        )
+        if episode is None:
+            continue
+        episode_id_dataset = episode["dataset_episode_id"]
+        acciones_por_episodio[episode_id_dataset] += 1
 
         if scan_topic not in ultimo:
-            descartar("missing_scan")
+            descartar(episode_id_dataset, "missing_scan")
             continue
         if goal_topic not in ultimo:
-            descartar("missing_goal")
+            descartar(episode_id_dataset, "missing_goal")
+            continue
+        if image_topic is not None and image_topic not in ultimo:
+            descartar(episode_id_dataset, "missing_image")
             continue
 
         edades = {
             topico: (marca_ns - ultimo[topico][0]) / 1_000_000_000
             for topico in (scan_topic, goal_topic)
         }
+        if image_topic is not None:
+            edades[image_topic] = (
+                marca_ns - ultimo[image_topic][0]
+            ) / 1_000_000_000
         motivo_antiguo = next(
             (
                 "future_" + topico.removeprefix("/")
@@ -278,23 +404,32 @@ def convertir(
             None,
         )
         if motivo_antiguo:
-            descartar(motivo_antiguo)
+            descartar(episode_id_dataset, motivo_antiguo)
             continue
         if edades[scan_topic] > antiguedad_maxima:
-            descartar("stale_scan")
+            descartar(episode_id_dataset, "stale_scan")
             continue
         if edades[goal_topic] > antiguedad_maxima_objetivo:
-            descartar("stale_goal")
+            descartar(episode_id_dataset, "stale_goal")
+            continue
+        if ultimo[goal_topic][0] < episode["start_time_ns"]:
+            descartar(episode_id_dataset, "goal_before_episode")
+            continue
+        if (
+            image_topic is not None
+            and edades[image_topic] > antiguedad_maxima_imagen
+        ):
+            descartar(episode_id_dataset, "stale_image")
             continue
 
         escaneo = ultimo[scan_topic][1]
         objetivo = ultimo[goal_topic][1]
         marco_objetivo = objetivo.header.frame_id
         if not marco_objetivo:
-            descartar("missing_goal_frame")
+            descartar(episode_id_dataset, "missing_goal_frame")
             continue
         if not escaneo.header.frame_id:
-            descartar("missing_scan_frame")
+            descartar(episode_id_dataset, "missing_scan_frame")
             continue
 
         try:
@@ -302,16 +437,16 @@ def convertir(
                 marco_objetivo, base_frame, Time()
             )
         except TransformException:
-            descartar("missing_robot_tf")
+            descartar(episode_id_dataset, "missing_robot_tf")
             continue
         edad_tf = (
             marca_ns - _stamp_a_nanosegundos(tf_robot.header.stamp)
         ) / 1_000_000_000
         if edad_tf < 0:
-            descartar("future_robot_tf")
+            descartar(episode_id_dataset, "future_robot_tf")
             continue
         if edad_tf > antiguedad_maxima_pose:
-            descartar("stale_robot_tf")
+            descartar(episode_id_dataset, "stale_robot_tf")
             continue
 
         try:
@@ -319,7 +454,7 @@ def convertir(
                 base_frame, escaneo.header.frame_id, Time()
             )
         except TransformException:
-            descartar("missing_lidar_tf")
+            descartar(episode_id_dataset, "missing_lidar_tf")
             continue
 
         pose_robot = tf_robot.transform
@@ -356,94 +491,132 @@ def convertir(
             velocidad_angular = float(mensaje_velocidad.angular.z)
             muestra = MuestraNavegacion(
                 marca_temporal=(marca_ns - primera_marca_ns) / 1_000_000_000,
-                id_episodio=id_npz,
+                id_episodio=episode_id_dataset,
                 lecturas_lidar=scan,
                 distancia_objetivo=distancia,
                 angulo_objetivo=angulo,
                 velocidad_lineal_experta=velocidad_lineal,
                 velocidad_angular_experta=velocidad_angular,
+                imagen_rgb=(
+                    ultimo[image_topic][1]
+                    if image_topic is not None
+                    else None
+                ),
             )
         except (ValueError, TypeError, AttributeError, OverflowError):
-            descartar("invalid_observation")
+            descartar(episode_id_dataset, "invalid_observation")
             continue
-        muestras.append(muestra)
-        tiempos_muestra.append(muestra.marca_temporal)
+        muestras_por_episodio[episode_id_dataset].append(muestra)
+        tiempos_por_episodio[episode_id_dataset].append(muestra.marca_temporal)
 
-    if not muestras:
-        duracion_bag = (
-            max(0.0, (ultima_marca_ns - primera_marca_ns) / 1e9)
-            if primera_marca_ns is not None and ultima_marca_ns is not None
-            else 0.0
-        )
-        informe_fallido = {
-            "episode_id": id_npz,
-            "source_episode_id": id_origen,
-            "expert_command_topic": cmd_vel_topic,
-            "goal_topic": goal_topic,
-            "outcome": resultado_episodio,
-            "sample_count": 0,
-            "action_count": acciones_totales,
-            "discarded_count": sum(descartadas.values()),
-            "discarded_by_reason": descartadas,
-            "valid_percentage": 0.0,
-            "duration_seconds": metadatos_episodio.get(
-                "duration_seconds", duracion_bag
-            ),
-            "bag": str(ruta_bag),
-            "dataset": str(ruta_salida),
-        }
-        ruta_informe = guardar_informe_calidad(informe_fallido, ruta_salida)
+    episodios_sin_muestras = [
+        episode
+        for episode in episodios
+        if not muestras_por_episodio[episode["dataset_episode_id"]]
+    ]
+    if episodios_sin_muestras:
+        informes_fallidos = []
+        for episode in episodios_sin_muestras:
+            episode_id_dataset = episode["dataset_episode_id"]
+            informe_fallido = {
+                "episode_id": episode_id_dataset,
+                "source_episode_id": episode["source_episode_id"],
+                "outcome": episode["outcome"],
+                "sample_count": 0,
+                "action_count": acciones_por_episodio[episode_id_dataset],
+                "discarded_count": sum(
+                    descartadas_por_episodio[episode_id_dataset].values()
+                ),
+                "discarded_by_reason": descartadas_por_episodio[episode_id_dataset],
+                "valid_percentage": 0.0,
+                "bag": str(ruta_bag),
+                "dataset": str(rutas_salida[episode_id_dataset]),
+            }
+            informes_fallidos.append(
+                guardar_informe_calidad(
+                    informe_fallido, rutas_salida[episode_id_dataset]
+                )
+            )
         raise ValueError(
-            "No se generaron muestras válidas. "
-            f"Informe de descarte: {ruta_informe}; "
-            f"motivos: {descartadas or 'el rosbag no contiene acciones'}"
+            "No se generaron muestras válidas para todos los episodios. "
+            f"Informes de descarte: {informes_fallidos}"
         )
-    cantidad = guardar_npz(muestras, ruta_salida)
-    arrays = crear_arrays_dataset(muestras)
-    informe = crear_informe_calidad(
-        arrays,
-        tiempos_muestra,
-        acciones_totales,
-        descartadas,
-        resultado_episodio,
-    )
-    informe.update(
-        {
-            "bag": str(ruta_bag),
-            "dataset": str(ruta_salida),
-            "scan_topic": scan_topic,
-            "expert_command_topic": cmd_vel_topic,
-            "expert_command_type": tipo_velocidad,
-            "pose_source": "tf",
-            "base_frame": base_frame,
-            "goal_topic": goal_topic,
-            "scan_yaw_offset_radians": desfase_yaw_lidar,
-            "lidar_tf_yaw_radians": giro_lidar,
-            "scan_reduction": scan_reduction,
-            "max_scan_age_seconds": antiguedad_maxima,
-            "max_tf_pose_age_seconds": antiguedad_maxima_pose,
-            "max_goal_age_seconds": antiguedad_maxima_objetivo,
-            "recording_time_mode": metadatos_episodio.get(
-                "use_sim_time", "unknown"
-            ),
-            "source_episode_id": id_origen,
-        }
-    )
-    duracion_grabacion = metadatos_episodio.get("duration_seconds")
-    if isinstance(duracion_grabacion, (int, float)) and math.isfinite(
-        duracion_grabacion
-    ):
-        informe["duration_seconds"] = float(max(0.0, duracion_grabacion))
-    ruta_informe = guardar_informe_calidad(informe, ruta_salida)
-    print(f"Dataset guardado: {cantidad} muestras en {ruta_salida}")
-    print(f"Informe de episodio guardado en {ruta_informe}")
-    print(f"Acción experta: {cmd_vel_topic} | objetivo: {goal_topic}")
-    print(
-        f"Válidas: {informe['valid_percentage']:.1f}% | "
-        f"descartadas: {informe['discarded_count']} | "
-        f"duración: {informe['duration_seconds']:.2f} s"
-    )
-    return cantidad
+
+    cantidad_total = 0
+    for episode in episodios:
+        episode_id_dataset = episode["dataset_episode_id"]
+        muestras = muestras_por_episodio[episode_id_dataset]
+        tiempos_muestra = tiempos_por_episodio[episode_id_dataset]
+        descartadas = descartadas_por_episodio[episode_id_dataset]
+        acciones_totales = acciones_por_episodio[episode_id_dataset]
+        ruta_dataset = rutas_salida[episode_id_dataset]
+
+        cantidad = guardar_npz(muestras, ruta_dataset)
+        cantidad_total += cantidad
+        arrays = crear_arrays_dataset(muestras)
+        informe = crear_informe_calidad(
+            arrays,
+            tiempos_muestra,
+            acciones_totales,
+            descartadas,
+            episode["outcome"],
+        )
+        informe.update(
+            {
+                "bag": str(ruta_bag),
+                "dataset": str(ruta_dataset),
+                "scan_topic": scan_topic,
+                "expert_command_topic": cmd_vel_topic,
+                "expert_command_type": tipo_velocidad,
+                "image_topic": image_topic,
+                "image_shape": (
+                    [IMAGE_HEIGHT, IMAGE_WIDTH, 3]
+                    if image_topic is not None
+                    else None
+                ),
+                "image_color_order": "RGB" if image_topic is not None else None,
+                "pose_source": "tf",
+                "base_frame": base_frame,
+                "goal_topic": goal_topic,
+                "scan_yaw_offset_radians": desfase_yaw_lidar,
+                "lidar_tf_yaw_radians": giro_lidar,
+                "scan_reduction": scan_reduction,
+                "max_scan_age_seconds": antiguedad_maxima,
+                "max_image_age_seconds": antiguedad_maxima_imagen,
+                "max_tf_pose_age_seconds": antiguedad_maxima_pose,
+                "max_goal_age_seconds": antiguedad_maxima_objetivo,
+                "recording_time_mode": metadatos_episodio.get(
+                    "use_sim_time", "unknown"
+                ),
+                "source_episode_id": episode["source_episode_id"],
+                "scenario": episode["scenario"],
+                "episode_events": episode["events"],
+                "contract_version": "2.0" if image_topic is not None else "1.0",
+            }
+        )
+        duracion_episodio = (
+            episode["end_time_ns"] - episode["start_time_ns"]
+        ) / 1e9
+        if (
+            episode["end_time_ns"] >= 2**62
+            and primera_marca_ns is not None
+            and ultima_marca_ns is not None
+        ):
+            duracion_episodio = max(
+                0.0, (ultima_marca_ns - episode["start_time_ns"]) / 1e9
+            )
+        if duracion_episodio >= 0:
+            informe["duration_seconds"] = float(duracion_episodio)
+        ruta_informe = guardar_informe_calidad(informe, ruta_dataset)
+        print(f"Dataset guardado: {cantidad} muestras en {ruta_dataset}")
+        print(f"Informe de episodio guardado en {ruta_informe}")
+        print(f"Acción experta: {cmd_vel_topic} | objetivo: {goal_topic}")
+        print(
+            f"Válidas: {informe['valid_percentage']:.1f}% | "
+            f"descartadas: {informe['discarded_count']} | "
+            f"duración: {informe['duration_seconds']:.2f} s"
+        )
+    return cantidad_total
 
 
 def main() -> None:
@@ -451,7 +624,10 @@ def main() -> None:
         description="Convierte rosbag2 al NPZ para Behavioral Cloning."
     )
     parser.add_argument("bag", help="Carpeta del rosbag2")
-    parser.add_argument("output", help="Archivo NPZ de salida")
+    parser.add_argument(
+        "output",
+        help="Archivo .npz (un episodio) o directorio (varios episodios)",
+    )
     parser.add_argument(
         "--episode-id",
         help="ID de Lucas (p. ej. 33f23ed2_001) o ID numérico",
@@ -521,6 +697,20 @@ def main() -> None:
     parser.add_argument("--base-frame", default="base_link")
     parser.add_argument("--tf-topic", default="/tf")
     parser.add_argument("--tf-static-topic", default="/tf_static")
+    parser.add_argument(
+        "--image-topic",
+        default="auto",
+        help=(
+            "auto detecta /oakd/rgb/preview/image_raw; usa off para un "
+            "dataset v1 sin imagen"
+        ),
+    )
+    parser.add_argument(
+        "--image-max-age",
+        type=float,
+        default=0.15,
+        help="Antigüedad máxima de la imagen al asociarla a una acción (s)",
+    )
     args = parser.parse_args()
     convertir(
         args.bag,
@@ -539,6 +729,8 @@ def main() -> None:
         scan_reduction=args.scan_reduction,
         tf_topic=args.tf_topic,
         tf_static_topic=args.tf_static_topic,
+        image_topic=args.image_topic,
+        antiguedad_maxima_imagen=args.image_max_age,
     )
 
 

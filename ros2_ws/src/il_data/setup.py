@@ -25,6 +25,7 @@ setup(
             "navil-record = il_data.recorder:main",
             "navil-bag-to-dataset = il_data.bag_to_dataset:main",
             "navil-generate-fake-dataset = il_data.generate_fake_dataset:main",
+            "navil-build-dataset = il_data.dataset_report:main",
         ],
     },
 )
