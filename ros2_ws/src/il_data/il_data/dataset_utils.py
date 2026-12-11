@@ -212,3 +212,19 @@ def yaw_desde_cuaternion(x: float, y: float, z: float, w: float) -> float:
         2 * (w * z + x * y),
         1 - 2 * (y * y + z * z),
     )
+
+def punto_lookahead(poses, x: float, y: float, lookahead: float = 1.0) -> tuple[float, float]:
+    """Punto del plan de Nav2 a ``lookahead`` metros por delante del punto
+    del plan más cercano al robot (x, y). Si el plan se acaba antes, devuelve
+    el último punto (el objetivo)."""
+    if not poses:
+        raise ValueError("Plan vacío")
+    pts = [(float(p.pose.position.x), float(p.pose.position.y)) for p in poses]
+    cerca = min(range(len(pts)),
+                key=lambda i: (pts[i][0] - x) ** 2 + (pts[i][1] - y) ** 2)
+    recorrido = 0.0
+    for i in range(cerca, len(pts) - 1):
+        recorrido += math.dist(pts[i], pts[i + 1])
+        if recorrido >= lookahead:
+            return pts[i + 1]
+    return pts[-1]

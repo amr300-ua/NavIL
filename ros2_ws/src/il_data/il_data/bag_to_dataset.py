@@ -16,6 +16,7 @@ from .dataset_utils import (
     calcular_objetivo_relativo,
     preprocesar_lidar,
     yaw_desde_cuaternion,
+    punto_lookahead
 )
 from .event_utils import (
     episode_windows,
@@ -159,6 +160,9 @@ def convertir(
     tf_static_topic: str = "/tf_static",
     image_topic: str = "auto",
     antiguedad_maxima_imagen: float = 0.15,
+    goal_source: str = "goal",      # "goal" = objetivo final | "plan" = subobjetivo sobre /plan
+    plan_topic: str = "/plan",
+    lookahead: float = 1.0,
 ) -> int:
     """Convierte las velocidades usando las observaciones más recientes."""
     if not math.isfinite(antiguedad_maxima) or antiguedad_maxima <= 0:
@@ -274,6 +278,8 @@ def convertir(
     }
     if image_topic is not None:
         requeridos[image_topic] = "sensor_msgs/msg/Image"
+    if goal_source == "plan":
+        requeridos[plan_topic] = "nav_msgs/msg/Path"
     ausentes = sorted(set(requeridos) - topicos.keys())
     if ausentes:
         raise ValueError(f"El rosbag no contiene los tópicos necesarios: {ausentes}")
@@ -459,6 +465,18 @@ def convertir(
 
         pose_robot = tf_robot.transform
         pose_objetivo = objetivo.pose
+        if goal_source == "plan":
+            if plan_topic not in ultimo or not ultimo[plan_topic][1].poses:
+                descartar(episode_id_dataset, "missing_plan")
+                continue
+            plan = ultimo[plan_topic][1]
+            if plan.header.frame_id != marco_objetivo:
+                descartar(episode_id_dataset, "plan_frame_mismatch")
+                continue
+            px, py = punto_lookahead(plan.poses, pose_robot.translation.x,
+                                     pose_robot.translation.y, lookahead)
+            pose_objetivo = type("P", (), {})()
+            pose_objetivo.position = type("Q", (), {"x": px, "y": py})()
         orientacion = pose_robot.rotation
         try:
             distancia, angulo = calcular_objetivo_relativo(
@@ -711,6 +729,10 @@ def main() -> None:
         default=0.15,
         help="Antigüedad máxima de la imagen al asociarla a una acción (s)",
     )
+    parser.add_argument("--goal-source", choices=["goal", "plan"], default="goal")
+    parser.add_argument("--plan-topic", default="/plan")
+    parser.add_argument("--lookahead", type=float, default=1.0,
+                        help="m por delante sobre el plan (solo --goal-source plan)")
     args = parser.parse_args()
     convertir(
         args.bag,
@@ -731,6 +753,9 @@ def main() -> None:
         tf_static_topic=args.tf_static_topic,
         image_topic=args.image_topic,
         antiguedad_maxima_imagen=args.image_max_age,
+        goal_source=args.goal_source,
+        plan_topic=args.plan_topic,
+        lookahead=args.lookahead,
     )
 
 
