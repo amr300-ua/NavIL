@@ -12,3 +12,13 @@ ablacion:
   data.filter_failed: [false, true]
   data.drop_idle: [false, true]
   data.augment_mirror: [false, true]
+
+# Ciclo 3 — qué aporta cada sensor (con datos v2 y --config policy_cnn.yaml):
+# cámara+LiDAR vs solo cámara, a dos resoluciones: 2 x 2 = 4 entrenamientos
+camara:
+  model.use_lidar: [true, false]
+  contract.image_size: [32, 64]
+
+# Ciclo 3 — MLP (LiDAR) frente a CNN (cámara + LiDAR) con los mismos datos v2
+modalidades:
+  model.arch: [mlp, cnn]

@@ -1,0 +1,41 @@
+# Ciclo 3: política con cámara (contrato v2 de il_data, imágenes RGB 128x128).
+# Igual que policy_mlp.yaml salvo la sección model y algunos parámetros de training.
+contract:
+  scan_size: 90          # nº de rayos LiDAR 
+  scan_max_range: 12.0   # m — inf/NaN y lecturas mayores se recortan a este valor
+  goal_max_dist: 20.0    # antes 10.0 — hay objetivos a 28 m
+  v_max: 0.45            # antes 0.30 — Nav2 va a ~0.36 m/s (máx. 0.445)
+  w_max: 1.50
+  image_size: 64         # solo modelos con cámara
+
+data:                    # preparación de las demostraciones (il_policy/dataset.py)
+  filter_failed: true    # descartar recorridos fallidos, que no llegan, con contacto o muy cortos
+  goal_tol: 0.5          # m — distancia final máxima para considerar que llegó
+  collision_dist: 0.15   # m — LiDAR mínimo por debajo = contacto
+  min_episode_len: 10    # muestras
+  drop_idle: true        # quitar (v, w) ≈ (0, 0) lejos del objetivo (Nav2 planificando)
+  idle_eps: 0.01
+  augment_mirror: true   # reflejar izquierda <-> derecha (con cámara, al vuelo en cada lote)
+
+model:
+  arch: cnn              # cámara (CNN) + LiDAR y objetivo (MLP) -> cabeza común
+  use_lidar: true        # false = solo cámara + objetivo (para la comparación)
+  channels: [32, 64, 96, 128]   # 4 conv 3x3 stride 2: 64x64 -> 4x4 -> GAP
+  image_emb: 128
+  lidar_hidden: [128, 64]
+  head_hidden: [128, 64]
+  dropout: 0.2           # más datos por muestra -> más regularización
+
+training:
+  epochs: 40
+  batch_size: 64
+  lr: 0.0005
+  weight_decay: 0.001    # antes 0.0001
+  val_frac: 0.15
+  test_frac: 0.15
+  patience: 8
+  seed: 42
+  device: cpu
+  loss: mse              # mse | huber
+  huber_delta: 0.1       # en unidades normalizadas
+  w_loss_weight: 1.0     # peso de w frente a v en la pérdida

@@ -1,9 +1,10 @@
 contract:
   scan_size: 90          # nº de rayos LiDAR 
   scan_max_range: 12.0   # m — inf/NaN y lecturas mayores se recortan a este valor
-  goal_max_dist: 10.0    # m — para normalizar la distancia al objetivo
-  v_max: 0.30            # m/s — límite de salida del modelo 
-  w_max: 1.50            # rad/s
+  goal_max_dist: 20.0    # antes 10.0 — hay objetivos a 28 m
+  v_max: 0.45            # antes 0.30 — Nav2 va a ~0.36 m/s (máx. 0.445)
+  w_max: 1.50
+  image_size: 64         # solo modelos con cámara
 
 data:                    # preparación de las demostraciones (il_policy/dataset.py)
   filter_failed: true    # descartar recorridos fallidos, que no llegan, con contacto o muy cortos
@@ -15,14 +16,15 @@ data:                    # preparación de las demostraciones (il_policy/dataset
   augment_mirror: true   # duplicar train reflejando izquierda <-> derecha
 
 model:
+  arch: mlp              # mlp (LiDAR) | cnn (cámara + LiDAR, ver policy_cnn.yaml)
   hidden: [128, 128, 64]
-  dropout: 0.0
+  dropout: 0.1           
 
 training:
   epochs: 60
   batch_size: 256
   lr: 0.001
-  weight_decay: 0.0001
+  weight_decay: 0.001    # antes 0.0001
   val_frac: 0.15
   test_frac: 0.15
   patience: 10

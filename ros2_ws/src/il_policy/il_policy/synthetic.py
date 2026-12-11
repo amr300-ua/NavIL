@@ -30,8 +30,9 @@ class World:
         return float(d)
 
     def raycast(self, p: np.ndarray, heading: float, angles: np.ndarray,
-                max_range: float) -> np.ndarray:
-        """Distancia a lo largo de cada rayo (vectorizado)."""
+                max_range: float, return_hit: bool = False):
+        """Distancia a lo largo de cada rayo (vectorizado). Con ``return_hit``
+        devuelve también qué se ha tocado: -1 pared, k obstáculo k."""
         th = heading + angles
         d = np.stack([np.cos(th), np.sin(th)], axis=1)  # (R, 2)
 
@@ -54,7 +55,13 @@ class World:
             with np.errstate(invalid='ignore'):
                 tc = -b - np.sqrt(disc)
             tc = np.where((disc >= 0) & (tc > 0), tc, np.inf)
-            t = np.minimum(t, tc.min(axis=1))
+            tmin = tc.min(axis=1)
+            hit = np.where(tmin < t, tc.argmin(axis=1), -1)
+            t = np.minimum(t, tmin)
+        else:
+            hit = np.full(len(angles), -1)
+        if return_hit:
+            return np.minimum(t, max_range), hit
         return np.minimum(t, max_range)
 
     def sample_free(self, rng: np.random.Generator, margin: float = 0.45) -> np.ndarray:
@@ -63,6 +70,51 @@ class World:
             if self.clearance(p) > margin:
                 return p
         raise RuntimeError('No se encontró posición libre')
+
+
+# ------------------------------------------------------------------ cámara
+SKY = np.array([185, 205, 228], np.float32)
+WALL = np.array([214, 204, 184], np.float32)
+GOAL_COLOR = np.array([40, 190, 70], np.float32)
+OBSTACLE_COLORS = np.array([[200, 64, 52], [52, 96, 200], [228, 170, 44],
+                            [70, 150, 96], [150, 82, 170]], np.float32)
+
+
+def render_camera(world: World, pos: np.ndarray, heading: float, goal_xy: np.ndarray,
+                  size: int = 128, fov: float = math.radians(70)) -> np.ndarray:
+    """Cámara frontal ficticia (RGB uint8 size×size) con *raycasting* por columnas:
+    paredes beige, obstáculos de colores, suelo gris y el objetivo como un poste
+    verde. Basta para probar la tubería multimodal sin Gazebo."""
+    cols = np.linspace(fov / 2, -fov / 2, size)        # columna 0 = izquierda
+    t, hit = world.raycast(pos, heading, cols, 20.0, return_hit=True)
+    t_perp = np.maximum(t * np.cos(cols), 0.05)
+    half_h = np.minimum(0.45 * size / t_perp, size)     # media altura en píxeles
+    rows = np.arange(size, dtype=np.float32)[:, None] - (size - 1) / 2
+
+    img = np.empty((size, size, 3), np.float32)
+    img[:] = SKY
+    floor = rows > 0
+    shade_floor = 95 + 70 * (rows / (size / 2))
+    img[np.broadcast_to(floor, (size, size))] = 0
+    img += np.where(floor, shade_floor, 0)[..., None] * np.array([1.0, 1.0, 1.0])
+    color = np.where(hit[:, None] >= 0, OBSTACLE_COLORS[np.maximum(hit, 0) % 5], WALL)
+    color = color * np.clip(1.15 - t[:, None] / 10.0, 0.35, 1.0)
+    wall = np.abs(rows) <= half_h[None, :]
+    img = np.where(wall[..., None], color[None, :, :], img)
+
+    delta = goal_xy - pos
+    g_dist = float(np.linalg.norm(delta))
+    g_ang = float(wrap_angle(math.atan2(delta[1], delta[0]) - heading))
+    if abs(g_ang) < fov / 2 and g_dist > 0.1:
+        c = int(round((fov / 2 - g_ang) / fov * (size - 1)))
+        wpx = max(1, int(round(0.08 * size / g_dist)))
+        cs = np.arange(max(0, c - wpx), min(size, c + wpx + 1))
+        cs = cs[t[cs] > g_dist]                          # no se ve tras un obstáculo
+        hh = min(0.6 * size / g_dist, size)
+        pole = (rows <= 0.45 * size / max(g_dist, 0.05)) & (rows >= -hh)
+        img[:, cs] = np.where(pole, 1, 0)[:, :1, None] * GOAL_COLOR + \
+            np.where(pole, 0, 1)[:, :1, None] * img[:, cs]
+    return np.clip(img, 0, 255).astype(np.uint8)
 
 
 def expert_action(scan: np.ndarray, goal: np.ndarray, angles: np.ndarray,
@@ -95,7 +147,7 @@ def expert_action(scan: np.ndarray, goal: np.ndarray, angles: np.ndarray,
 
 
 def run_episode(rng, cfg: ContractConfig, angles, dt=0.1, max_steps=600,
-                noise_std=0.01):
+                noise_std=0.01, camera: bool = False):
     world = World(rng)
     pos = world.sample_free(rng)
     for _ in range(100):
@@ -105,6 +157,8 @@ def run_episode(rng, cfg: ContractConfig, angles, dt=0.1, max_steps=600,
     heading = rng.uniform(-math.pi, math.pi)
 
     rows = {'scan': [], 'goal': [], 'v': [], 'w': []}
+    if camera:
+        rows['image'] = []
     outcome = 'timeout'
     for _ in range(max_steps):
         scan = world.raycast(pos, heading, angles, cfg.scan_max_range)
@@ -123,6 +177,8 @@ def run_episode(rng, cfg: ContractConfig, angles, dt=0.1, max_steps=600,
         rows['goal'].append(goal)
         rows['v'].append(v)
         rows['w'].append(w)
+        if camera:
+            rows['image'].append(render_camera(world, pos, heading, goal_xy))
 
         heading = float(wrap_angle(heading + w * dt))
         pos = pos + v * dt * np.array([math.cos(heading), math.sin(heading)])
@@ -134,10 +190,11 @@ def run_episode(rng, cfg: ContractConfig, angles, dt=0.1, max_steps=600,
 
 def generate_dataset(n_episodes: int = 200, seed: int = 0,
                      cfg: ContractConfig = None, max_steps: int = 600,
-                     only_success: bool = True) -> dict:
+                     only_success: bool = True, camera: bool = False) -> dict:
     """Devuelve un dict con las claves del contrato.
 
     ``episode_outcome`` guarda el resultado de cada episodio intentado.
+    Con ``camera`` añade ``image`` (RGB uint8 128×128, contrato v2).
     Con ``only_success`` se descartan las demostraciones fallidas (igual que
     habría que hacer con las rutas de Nav2 que no llegan al objetivo).
     """
@@ -145,14 +202,16 @@ def generate_dataset(n_episodes: int = 200, seed: int = 0,
     rng = np.random.default_rng(seed)
     angles = scan_angles(cfg.scan_size)
     out = {'scan': [], 'goal': [], 'v': [], 'w': [], 'episode_id': []}
+    if camera:
+        out['image'] = []
     outcomes = []
     for ep in range(n_episodes):
-        rows, outcome = run_episode(rng, cfg, angles, max_steps=max_steps)
+        rows, outcome = run_episode(rng, cfg, angles, max_steps=max_steps, camera=camera)
         outcomes.append(outcome)
         n = len(rows['v'])
         if n == 0 or (only_success and outcome != 'success'):
             continue
-        for k in ('scan', 'goal', 'v', 'w'):
+        for k in rows:
             out[k].extend(rows[k])
         out['episode_id'].extend([ep] * n)
     data = {
@@ -163,6 +222,9 @@ def generate_dataset(n_episodes: int = 200, seed: int = 0,
         'episode_id': np.asarray(out['episode_id'], dtype=np.int32),
         'episode_outcome': np.asarray(outcomes),
     }
+    if camera:
+        data['image'] = (np.asarray(out['image'], dtype=np.uint8) if out['image']
+                         else np.zeros((0, 128, 128, 3), np.uint8))
     return data
 
 
@@ -174,10 +236,12 @@ def main(argv=None):
     p.add_argument('--max-steps', type=int, default=600)
     p.add_argument('--keep-failures', action='store_true',
                    help='guardar también episodios con colisión/timeout')
+    p.add_argument('--camera', action='store_true',
+                   help='añadir cámara ficticia 128x128 (contrato v2); ~50 KB por muestra')
     args = p.parse_args(argv)
 
     data = generate_dataset(args.episodes, args.seed, max_steps=args.max_steps,
-                            only_success=not args.keep_failures)
+                            only_success=not args.keep_failures, camera=args.camera)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     np.savez_compressed(args.out, **data)
 

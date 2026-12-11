@@ -7,7 +7,7 @@ package_name = 'il_policy'
 
 setup(
     name=package_name,
-    version='0.2.0',
+    version='0.3.0',
     packages=find_packages(exclude=("test", "test.*")),
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
@@ -18,7 +18,7 @@ setup(
     zip_safe=True,
     maintainer='Elena Fernandez',
     maintainer_email='efc37@alu.ua.es',
-    description='Política de Behavioral Cloning (MLP PyTorch) para TurtleBot 4',
+    description='Política de Behavioral Cloning (MLP y CNN con cámara, PyTorch) para TurtleBot 4',
     license='Apache-2.0',
     entry_points={
         'console_scripts': [
@@ -28,6 +28,7 @@ setup(
             'predict_demo = il_policy.policy:main',
             'inspect_dataset = il_policy.dataset:main',
             'sweep = il_policy.train:sweep_main',
+            'compare = il_policy.evaluate:compare_main',
         ],
     },
 )
