@@ -1,14 +1,28 @@
+"""Contrato de datos entre il_data, il_policy e il_control.
+
+* **v1** (``CONTRACT_VERSION``): LiDAR de 90 rayos + objetivo ``[dist, ángulo]``.
+* **v2** (``MULTIMODAL_CONTRACT_VERSION``, ciclo 3): además ``image``, RGB
+  ``uint8`` de 128×128 (la cámara ``/oakd/rgb/preview/image_raw`` que graba
+  il_data). La red la reduce a ``image_size``×``image_size`` (64 por defecto)
+  con media por bloques, igual en entrenamiento y en inferencia.
+
+No depende de PyTorch.
+"""
+
 from dataclasses import asdict, dataclass
 import math
-from typing import Mapping, Sequence
+from typing import Mapping, Optional, Sequence
 
 import numpy as np
 
-CONTRACT_VERSION = '1.0'
+CONTRACT_VERSION = '1.0'             # LiDAR + objetivo
+MULTIMODAL_CONTRACT_VERSION = '2.0'  # + cámara (ciclo 3)
+SUPPORTED_CONTRACT_VERSIONS = (CONTRACT_VERSION, MULTIMODAL_CONTRACT_VERSION)
 SCAN_SIZE = 90
 GOAL_SIZE = 2
 INPUT_SIZE = SCAN_SIZE + GOAL_SIZE
 OUTPUT_SIZE = 2  # (v, w)
+IMAGE_SOURCE_SIZE = 128  # lado de las imágenes que guarda il_data (v2)
 
 REQUIRED_KEYS = ('scan', 'goal', 'v', 'w', 'episode_id')
 
@@ -22,6 +36,7 @@ class ContractConfig:
     goal_max_dist: float = 10.0
     v_max: float = 0.30
     w_max: float = 1.50
+    image_size: int = 64     # lado de la imagen que ve la CNN (solo modelos con cámara)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -100,8 +115,57 @@ def denormalize_targets(t, cfg: ContractConfig):
     return t[..., 0] * cfg.v_max, t[..., 1] * cfg.w_max
 
 
-def validate_dataset(data: Mapping[str, np.ndarray], cfg: ContractConfig) -> int:
-    """Comprueba claves y formas del dataset. Devuelve N."""
+# ------------------------------------------------------------------ cámara
+def prepare_images(image, cfg: ContractConfig) -> np.ndarray:
+    """RGB ``uint8`` de forma (H, W, 3) o (N, H, W, 3) -> (..., S, S, 3) con
+    ``S = cfg.image_size``.
+
+    Si H y W son múltiplos de S (128 -> 64, 32...) se promedia por bloques,
+    que es rápido y no introduce aliasing. Si no, se usa el redimensionado
+    bilineal de ``il_data.image_utils`` (el mismo del conversor de bags).
+    """
+    img = np.asarray(image)
+    if img.ndim not in (3, 4) or img.shape[-1] != 3:
+        raise ValueError(f'image debe ser RGB (H, W, 3) o (N, H, W, 3), recibido {img.shape}')
+    if img.dtype != np.uint8:
+        raise ValueError(f'image debe ser uint8 (0-255), recibido {img.dtype}')
+    size = int(cfg.image_size)
+    h, w = img.shape[-3], img.shape[-2]
+    if (h, w) == (size, size):
+        return img
+    if h % size == 0 and w % size == 0 and h // size == w // size:
+        k = h // size
+        blocks = img.reshape(img.shape[:-3] + (size, k, size, k, 3)).astype(np.float32)
+        return np.rint(blocks.mean(axis=(-4, -2))).astype(np.uint8)
+    from il_data.image_utils import resize_rgb
+    if img.ndim == 3:
+        return resize_rgb(img, size, size)
+    return np.stack([resize_rgb(i, size, size) for i in img])
+
+
+def mirror_images(image: np.ndarray) -> np.ndarray:
+    """Refleja izquierda <-> derecha (eje de columnas), coherente con el
+    reflejo del LiDAR (``scan'[i] = scan[-i]``) y con ``w -> -w``."""
+    return np.ascontiguousarray(np.asarray(image)[..., ::-1, :])
+
+
+def observation_image(observation: Mapping, cfg: ContractConfig) -> np.ndarray:
+    """Imagen (S, S, 3) de una observación para un modelo con cámara."""
+    if 'image' not in observation or observation['image'] is None:
+        raise KeyError("Este modelo usa la cámara: la observación debe contener 'image' "
+                       '(RGB uint8, idealmente 128x128 como en il_data)')
+    img = prepare_images(observation['image'], cfg)
+    if img.ndim != 3:
+        raise ValueError('La observación debe contener una sola imagen (H, W, 3)')
+    return img
+
+
+def validate_dataset(data: Mapping[str, np.ndarray], cfg: ContractConfig,
+                     require_image: Optional[bool] = None) -> int:
+    """Comprueba claves y formas del dataset. Devuelve N.
+
+    ``image`` es opcional (contrato v2); con ``require_image=True`` se exige.
+    """
     missing = [k for k in REQUIRED_KEYS if k not in data]
     if missing:
         raise KeyError(f'Faltan claves en el dataset: {missing}')
@@ -115,4 +179,16 @@ def validate_dataset(data: Mapping[str, np.ndarray], cfg: ContractConfig) -> int
             raise ValueError(f'{key}: forma {data[key].shape}, esperada {shape}')
     if n == 0:
         raise ValueError('Dataset vacío')
+    if require_image and 'image' not in data:
+        raise KeyError("El modelo usa la cámara y el dataset no tiene 'image' (contrato v2)")
+    if 'image' in data:
+        img = data['image']
+        if img.ndim != 4 or img.shape[0] != n or img.shape[-1] != 3:
+            raise ValueError(f'image: forma {img.shape}, esperada ({n}, H, W, 3)')
+        if img.dtype != np.uint8:
+            raise ValueError(f'image debe ser uint8, recibido {img.dtype}')
     return n
+
+
+def contract_version_for(uses_image: bool) -> str:
+    return MULTIMODAL_CONTRACT_VERSION if uses_image else CONTRACT_VERSION

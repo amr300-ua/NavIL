@@ -11,6 +11,16 @@ Uso::
 
 La limpieza, la semilla y las fracciones del split se leen del checkpoint, así
 que el conjunto de test es exactamente el del entrenamiento.
+
+Comparación de modelos (ciclo 3), p. ej. MLP (LiDAR) frente a CNN (cámara +
+LiDAR) entrenados sobre los mismos datos v2::
+
+    ros2 run il_policy compare --models models/mlp_v2/best.pt models/cnn/best.pt \
+        --data data/nav2_runs_v2 --out models/comparativa
+
+Para cada modelo con cámara mide también cuánto empeora si se le quita la
+imagen (se sustituye por gris): si apenas cambia, la red no está usando la
+cámara.
 """
 
 import argparse
@@ -51,12 +61,23 @@ def _errors(v_true, w_true, v_pred, w_pred) -> dict:
     return m
 
 
+def _predict(policy: ILPolicy, data: dict, idx: np.ndarray, blank_image: bool = False):
+    image = None
+    if policy.uses_image:
+        if 'image' not in data:
+            raise KeyError("El modelo usa la cámara y los datos no tienen 'image' (v2)")
+        image = data['image'][idx]
+        if blank_image:
+            image = np.full_like(image, 128)
+    return policy.predict_batch(data['scan'][idx], data['goal'][idx], image)
+
+
 def compute_metrics(policy: ILPolicy, data: dict, indices: np.ndarray) -> dict:
     """Métricas en unidades físicas sobre ``indices``; ``near_obstacle`` repite
     las métricas solo con obstáculo a < 0.8 m por delante (donde se choca)."""
     scan = data['scan'][indices]
     v_true, w_true = data['v'][indices], data['w'][indices]
-    v_pred, w_pred = policy.predict_batch(scan, data['goal'][indices])
+    v_pred, w_pred = _predict(policy, data, indices)
     m = _errors(v_true, w_true, v_pred, w_pred)
     ang = scan_angles(policy.cfg.scan_size)
     front = sanitize_scan(scan, policy.cfg)[:, np.abs(ang) < math.radians(30)].min(axis=1)
@@ -68,6 +89,8 @@ def compute_metrics(policy: ILPolicy, data: dict, indices: np.ndarray) -> dict:
 
 def measure_latency(policy: ILPolicy, n: int = 500) -> dict:
     obs = {'scan': np.full(policy.cfg.scan_size, 3.0, np.float32), 'goal': [2.0, 0.3]}
+    if policy.uses_image:
+        obs['image'] = np.full((128, 128, 3), 128, np.uint8)  # tamaño de il_data
     for _ in range(20):
         policy.predict(obs)
     times = []
@@ -95,7 +118,7 @@ def make_plots(policy: ILPolicy, data: dict, idx: np.ndarray, out_dir: str,
     os.makedirs(out_dir, exist_ok=True)
     cfg = policy.cfg
     v, w = data['v'][idx], data['w'][idx]
-    vp, wp = policy.predict_batch(data['scan'][idx], data['goal'][idx])
+    vp, wp = _predict(policy, data, idx)
     files = []
 
     def save(fig, name):
@@ -181,8 +204,9 @@ def main(argv=None):
 
     policy = ILPolicy.load(args.model)
     train_args = merge_config(DEFAULTS, policy.meta.get('train_args') or {})
-    data, (tr, va, te), _ = prepare_splits(load_npz(args.data, policy.cfg), policy.cfg,
-                                           train_args)
+    data, (tr, va, te), _ = prepare_splits(
+        load_npz(args.data, policy.cfg, load_images=True if policy.uses_image else False),
+        policy.cfg, train_args)
     idx = (np.arange(len(data['v'])) if args.split == 'all'
            else {'train': tr, 'val': va, 'test': te}[args.split])
 
@@ -197,6 +221,78 @@ def main(argv=None):
         history = os.path.join(os.path.dirname(os.path.abspath(args.model)), 'history.csv')
         for f in make_plots(policy, data, idx, args.plots, history, args.dt):
             print(f'Gráfica: {f}')
+
+
+# -------------------------------------------------------------- comparación
+def compare_models(model_paths, data_paths, split='test', out_dir=None, verbose=True) -> list:
+    """Evalúa varios checkpoints sobre los mismos datos y devuelve una fila por
+    modelo. Cada uno reconstruye su split desde el checkpoint; si los episodios
+    de test no coinciden se avisa (la comparación no sería justa)."""
+    from il_policy.dataset import load_npz, prepare_splits
+    from il_policy.train import DEFAULTS, merge_config
+
+    rows, test_sets, cache = [], [], {}
+    for path in model_paths:
+        policy = ILPolicy.load(str(path))
+        args = merge_config(DEFAULTS, policy.meta.get('train_args') or {})
+        key = (policy.uses_image, policy.cfg.image_size)
+        if key not in cache:   # cargar los datos una vez por tipo de modelo
+            cache[key] = load_npz(data_paths, policy.cfg,
+                                  load_images=True if policy.uses_image else False)
+        data, (tr, va, te), _ = prepare_splits(cache[key], policy.cfg, args)
+        idx = {'train': tr, 'val': va, 'test': te}[split]
+        test_sets.append(frozenset(np.unique(data['episode_id'][idx]).tolist()))
+        m = compute_metrics(policy, data, idx)
+        m.update(measure_latency(policy, n=200))
+        mc = policy.model.config
+        row = {'modelo': str(path), 'arch': mc.get('arch', 'mlp'),
+               'camara': policy.uses_image, 'lidar': mc.get('use_lidar', True),
+               'parametros': int(sum(p.numel() for p in policy.model.parameters())),
+               'n_muestras': m['n_samples'], 'mae_v': m['mae_v'], 'mae_w': m['mae_w'],
+               'r2_v': m['r2_v'], 'r2_w': m['r2_w'], 'w_sign_acc': m['w_sign_acc'],
+               'near_mae_w': (m['near_obstacle'] or {}).get('mae_w'),
+               'latencia_ms': m['latency_ms_mean'],
+               'mae_w_sin_imagen': None, 'mae_v_sin_imagen': None}
+        if policy.uses_image:  # dependencia de la cámara
+            v, w = data['v'][idx], data['w'][idx]
+            vb, wb = _predict(policy, data, idx, blank_image=True)
+            row['mae_v_sin_imagen'] = float(np.mean(np.abs(v - vb)))
+            row['mae_w_sin_imagen'] = float(np.mean(np.abs(w - wb)))
+        rows.append(row)
+    same = all(t == test_sets[0] for t in test_sets)
+    if verbose:
+        if not same:
+            print('! Los modelos no se evalúan sobre los mismos episodios (distinta semilla, '
+                  'fracciones o limpieza): la comparación no es justa')
+        hdr = (f'{"modelo":38s} {"arch":5s} {"cám":4s} {"MAE v":>7s} {"MAE w":>7s} '
+               f'{"R² w":>6s} {"signo w":>7s} {"MAE w obst":>10s} {"w sin img":>9s} {"ms":>6s}')
+        print(hdr + '\n' + '-' * len(hdr))
+        for r in rows:
+            fmt = lambda x, f: (f'{x:{f}}' if x is not None and x == x else '-')  # noqa: E731
+            print(f'{r["modelo"][-38:]:38s} {r["arch"]:5s} {"sí" if r["camara"] else "no":4s} '
+                  f'{r["mae_v"]:7.4f} {r["mae_w"]:7.4f} {r["r2_w"]:6.3f} '
+                  f'{r["w_sign_acc"]:7.3f} {fmt(r["near_mae_w"], "10.4f"):>10s} '
+                  f'{fmt(r["mae_w_sin_imagen"], "9.4f"):>9s} {r["latencia_ms"]:6.2f}')
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, 'comparativa.json'), 'w') as f:
+            json.dump({'split': split, 'mismos_episodios': same, 'modelos': rows}, f, indent=2)
+        with open(os.path.join(out_dir, 'comparativa.csv'), 'w', newline='') as f:
+            wr = csv.DictWriter(f, fieldnames=rows[0].keys())
+            wr.writeheader()
+            wr.writerows(rows)
+    return rows
+
+
+def compare_main(argv=None):
+    p = argparse.ArgumentParser(description='Compara varios modelos sobre los mismos datos')
+    p.add_argument('--models', required=True, nargs='+', help='checkpoints .pt')
+    p.add_argument('--data', required=True, nargs='+',
+                   help='.npz v2 (con imagen) si algún modelo usa la cámara')
+    p.add_argument('--split', choices=['test', 'val', 'train'], default='test')
+    p.add_argument('--out', default=None, help='directorio para comparativa.json/.csv')
+    args = p.parse_args(argv)
+    compare_models(args.models, args.data, args.split, args.out)
 
 
 if __name__ == '__main__':

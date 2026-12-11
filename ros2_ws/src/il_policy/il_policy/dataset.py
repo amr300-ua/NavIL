@@ -15,7 +15,14 @@ Preparación antes de entrenar (sección ``data:`` de ``policy_mlp.yaml``):
 * **Muestras paradas.** Mientras Nav2 calcula el plan publica ``(0, 0)`` lejos
   del objetivo; si se dejan, la red aprende a quedarse quieta.
 * **Simetría (solo train).** Reflejar izquierda↔derecha da otra demostración
-  válida: ``scan'[i] = scan[-i mod 90]``, ángulo → −ángulo, ``w → −w``.
+  válida: ``scan'[i] = scan[-i mod 90]``, ángulo → −ángulo, ``w → −w`` y,
+  con cámara, la imagen volteada en horizontal. En la MLP se duplica el
+  conjunto de train; en los modelos con cámara se aplica al vuelo a la mitad
+  de cada lote (``random_mirror_batch``) para no duplicar las imágenes en RAM.
+
+Cámara (ciclo 3, contrato v2): si los ``.npz`` traen ``image`` (RGB 128×128 de
+il_data) se cargan reducidas a ``image_size`` (64 por defecto). No se pueden
+mezclar ficheros con y sin imagen.
 
 El split train/val/test se hace por episodios y ANTES de limpiar, así el
 reparto no depende de la limpieza y las variantes se comparan sobre los
@@ -40,8 +47,9 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
-from il_policy.contract import (ContractConfig, build_features, normalize_targets,
-                                sanitize_scan, scan_angles, validate_dataset)
+from il_policy.contract import (ContractConfig, build_features, mirror_images,
+                                normalize_targets, prepare_images, sanitize_scan,
+                                scan_angles, validate_dataset)
 
 PathLike = Union[str, os.PathLike]
 
@@ -84,12 +92,17 @@ def read_outcome(npz_path: PathLike) -> Optional[int]:
     return OUTCOME_TO_SUCCESS.get(str(outcome).lower())
 
 
-def load_npz(paths: Union[PathLike, List[PathLike]], cfg: ContractConfig) -> Dict[str, np.ndarray]:
+def load_npz(paths: Union[PathLike, List[PathLike]], cfg: ContractConfig,
+             load_images: Optional[bool] = None) -> Dict[str, np.ndarray]:
     """Carga uno o varios .npz (o directorios con .npz) y los concatena.
 
     Los ``episode_id`` se reindexan por fichero para que no colisionen.
     Añade ``success`` por muestra: 1 / 0 desde el informe de il_data o -1 si
     no se conoce (solo se usa el informe si el fichero tiene un único episodio).
+
+    ``load_images``: ``None`` carga ``image`` si los ficheros la traen,
+    ``False`` la ignora (ahorra memoria con la MLP) y ``True`` la exige.
+    Las imágenes se devuelven ya reducidas a ``cfg.image_size``.
     """
     if isinstance(paths, (str, os.PathLike)):
         paths = [paths]
@@ -100,17 +113,27 @@ def load_npz(paths: Union[PathLike, List[PathLike]], cfg: ContractConfig) -> Dic
         raise FileNotFoundError(f'No se encontraron .npz en {paths}')
 
     parts = {k: [] for k in CLAVES_DATASET + ('success',)}
+    with_image = []
     offset = 0
     for f in files:
         d = cargar_npz(f)
         validate_dataset(d, cfg)
+        with_image.append('image' in d)
+        if with_image[0] != with_image[-1]:
+            raise ValueError('Hay .npz con imagen (v2) y sin imagen (v1) mezclados: '
+                             'guárdalos en carpetas distintas')
+        if load_images is True and not with_image[-1]:
+            raise KeyError(f"{f} no tiene 'image': el modelo con cámara necesita el "
+                           'contrato v2 de il_data')
+        if with_image[-1] and load_images is not False:
+            parts.setdefault('image', []).append(prepare_images(d['image'], cfg))
         n = len(d['v'])
         _, ep = np.unique(d['episode_id'], return_inverse=True)
         flag = read_outcome(f) if ep.max() == 0 else None
         d['episode_id'] = ep.astype(np.int64) + offset
         d['success'] = np.full(n, -1 if flag is None else flag, np.int8)
         offset += int(ep.max()) + 1
-        for k in parts:
+        for k in CLAVES_DATASET + ('success',):
             parts[k].append(d[k])
     return {k: np.concatenate(v) for k, v in parts.items()}
 
@@ -176,7 +199,21 @@ def diagnostics(data: Mapping[str, np.ndarray], cfg: ContractConfig) -> dict:
         'cerca_obstaculo': float(np.mean(front < 0.8)),
         'rayos_tapados': np.flatnonzero(np.median(scan, axis=0) < 0.25).tolist(),
     }
+    if 'image' in data:
+        img = data['image']
+        bright = img.reshape(len(img), -1).mean(axis=1)
+        same = np.zeros(len(img), bool)
+        cont = data['episode_id'][1:] == data['episode_id'][:-1]
+        same[1:] = cont & np.all(img[1:] == img[:-1], axis=(1, 2, 3))
+        d['imagen_brillo_medio'] = float(bright.mean())
+        d['imagenes_oscuras'] = float(np.mean(bright < 10))
+        d['imagenes_repetidas'] = float(same.mean())
     avisos = []
+    if d.get('imagenes_oscuras', 0) > 0.05:
+        avisos.append('Más del 5% de imágenes casi negras: ¿la cámara publica en Gazebo?')
+    if d.get('imagenes_repetidas', 0) > 0.3:
+        avisos.append('Más del 30% de imágenes idénticas a la anterior: la cámara va más '
+                      'lenta que cmd_vel o se congela (revisa la sincronización de il_data)')
     if corr == corr and corr < 0:
         avisos.append('corr(ángulo objetivo, w) < 0: el signo del ángulo o de w no sigue '
                       'el contrato (positivo = izquierda)')
@@ -226,14 +263,45 @@ def mirror_indices(scan_size: int) -> np.ndarray:
     return (-np.arange(scan_size)) % scan_size
 
 
-def augment_with_mirror(data: Mapping[str, np.ndarray]) -> Dict[str, np.ndarray]:
-    """Original + copia reflejada izquierda↔derecha (episodios con id nuevo)."""
+def mirror_samples(data: Mapping[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    """Copia reflejada izquierda↔derecha de las muestras (mismos episode_id)."""
     m = dict(data)
     m['scan'] = data['scan'][:, mirror_indices(data['scan'].shape[1])]
     m['goal'] = data['goal'] * np.array([1.0, -1.0], np.float32)
     m['w'] = -data['w']
+    if 'image' in data:
+        m['image'] = mirror_images(data['image'])
+    return m
+
+
+def augment_with_mirror(data: Mapping[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    """Original + copia reflejada izquierda↔derecha (episodios con id nuevo)."""
+    m = mirror_samples(data)
     m['episode_id'] = data['episode_id'] + int(data['episode_id'].max()) + 1
     return {k: np.concatenate([data[k], m[k]]) for k in data}
+
+
+def random_mirror_batch(x: torch.Tensor, image: torch.Tensor, y: torch.Tensor,
+                        p: float = 0.5, generator: Optional[torch.Generator] = None):
+    """Simetría al vuelo sobre un lote YA normalizado (modelos con cámara).
+
+    Refleja una fracción ``p`` de las muestras: rayos ``i -> -i``, ángulo del
+    objetivo (última columna de ``x``) y ``w`` cambian de signo e imagen
+    volteada en horizontal. Devuelve tensores nuevos.
+    """
+    flip = torch.rand(len(x), generator=generator) < p
+    if not flip.any():
+        return x, image, y
+    n_scan = x.shape[1] - 2
+    idx = torch.from_numpy(mirror_indices(n_scan))
+    x, image, y = x.clone(), image.clone(), y.clone()
+    xf = x[flip]
+    xf[:, :n_scan] = xf[:, idx]
+    xf[:, -1] = -xf[:, -1]
+    x[flip] = xf
+    image[flip] = torch.flip(image[flip], dims=[2])   # (B, H, W, 3): eje de columnas
+    y[flip, 1] = -y[flip, 1]
+    return x, image, y
 
 
 # --------------------------------------------------------------------- split
@@ -283,18 +351,30 @@ def prepare_splits(data: Dict[str, np.ndarray], cfg: ContractConfig, cfg_dict: d
 
 
 class ILDataset(Dataset):
-    """Dataset de PyTorch con entradas y objetivos ya normalizados."""
+    """Dataset de PyTorch con entradas y objetivos ya normalizados.
 
-    def __init__(self, data: Dict[str, np.ndarray], indices: np.ndarray, cfg: ContractConfig):
+    Con ``use_image`` devuelve ``(x, imagen uint8 (S, S, 3), y)``; si no, ``(x, y)``.
+    """
+
+    def __init__(self, data: Dict[str, np.ndarray], indices: np.ndarray, cfg: ContractConfig,
+                 use_image: bool = False):
         x = build_features(data['scan'][indices], data['goal'][indices], cfg)
         self.x = torch.from_numpy(x)
         self.y = torch.from_numpy(normalize_targets(data['v'][indices], data['w'][indices], cfg))
+        self.image = None
+        if use_image:
+            if 'image' not in data:
+                raise KeyError("El modelo usa la cámara y los datos no tienen 'image'")
+            self.image = torch.from_numpy(
+                np.ascontiguousarray(prepare_images(data['image'][indices], cfg)))
 
     def __len__(self) -> int:
         return len(self.x)
 
     def __getitem__(self, i):
-        return self.x[i], self.y[i]
+        if self.image is None:
+            return self.x[i], self.y[i]
+        return self.x[i], self.image[i], self.y[i]
 
 
 # ------------------------------------------------------------------- CLI
