@@ -1,4 +1,3 @@
-
 # Escenarios para generar demostraciones con Nav2.
 # Las coordenadas estan expresadas en el marco "map".
 # Las orientaciones yaw estan expresadas en grados.
@@ -31,3 +30,36 @@ escenarios:
         y: -0.725
         yaw: 0.0
 
+  demostraciones:
+    descripcion: "30 objetivos repartidos por el almacen (holgura >= 0.7 m) para grabar demos"
+    waypoints:
+      - {x: -3.810, y: -0.725, yaw: -169.2}
+      - {x: -8.495, y: -0.274, yaw: 174.5}
+      - {x: -9.595, y: -5.074, yaw: -102.9}
+      - {x: -13.195, y: -0.024, yaw: 125.5}
+      - {x: -13.645, y: -9.774, yaw: -92.6}
+      - {x: -10.495, y: -16.574, yaw: -65.1}
+      - {x: -9.595, y: -21.824, yaw: -80.3}
+      - {x: -5.095, y: -23.424, yaw: -19.6}
+      - {x: 0.155, y: -21.674, yaw: 18.4}
+      - {x: 4.105, y: -18.924, yaw: 34.8}
+      - {x: 8.005, y: -16.174, yaw: 35.2}
+      - {x: 9.905, y: -21.024, yaw: -68.6}
+      - {x: 5.355, y: -23.474, yaw: -151.7}
+      - {x: 0.255, y: -16.174, yaw: 124.9}
+      - {x: -5.195, y: -14.874, yaw: 166.6}
+      - {x: -4.995, y: -9.274, yaw: 88.0}
+      - {x: -0.145, y: -5.424, yaw: 38.4}
+      - {x: 4.055, y: -9.674, yaw: -45.3}
+      - {x: 8.505, y: -7.024, yaw: 30.8}
+      - {x: 12.705, y: -10.024, yaw: -35.5}
+      - {x: 13.055, y: -3.074, yaw: 87.1}
+      - {x: 14.005, y: 3.826, yaw: 82.2}
+      - {x: 8.005, y: 3.276, yaw: -174.8}
+      - {x: 3.605, y: 7.326, yaw: 137.4}
+      - {x: -1.745, y: 7.276, yaw: -179.5}
+      - {x: 0.805, y: 2.476, yaw: -62.0}
+      - {x: 6.105, y: -2.424, yaw: -42.8}
+      - {x: 14.355, y: -17.324, yaw: -61.0}
+      - {x: 14.255, y: -23.824, yaw: -90.9}
+      - {x: -14.145, y: -23.124, yaw: 178.6}

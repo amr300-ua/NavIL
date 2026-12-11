@@ -1,6 +1,6 @@
-
 import argparse
 import math
+import time
 
 
 from action_msgs.msg import GoalStatus
@@ -29,6 +29,16 @@ class GoalSender(Node):
             '/navil/goal_pose',
             10
         )
+
+    def _wait_for_goal_subscribers(self, timeout_sec):
+        """Espera (como mucho timeout_sec) a que alguien escuche /navil/goal_pose."""
+        deadline = time.monotonic() + timeout_sec
+        while (self.goal_publisher.get_subscription_count() == 0
+               and time.monotonic() < deadline):
+            rclpy.spin_once(self, timeout_sec=0.1)
+        if self.goal_publisher.get_subscription_count() == 0:
+            self.get_logger().warn(
+                'Nadie escucha /navil/goal_pose; se publica igualmente.')
 
     def send_goal(self, x, y, yaw_deg):
         self.get_logger().info('Esperando al servidor de Nav2...')
@@ -70,12 +80,20 @@ class GoalSender(Node):
         self.get_logger().info('Objetivo aceptado por Nav2.')
 
         # Compartimos el objetivo con los módulos de datos y control.
+        # Un único mensaje se puede perder si el grabador (il_data) o el
+        # nodo de control aún no han descubierto este proceso, así que
+        # esperamos a que haya suscriptores y repetimos el objetivo cada
+        # segundo mientras dura la navegación.
+        self._wait_for_goal_subscribers(timeout_sec=3.0)
         self.goal_publisher.publish(pose)
         self.get_logger().info('Objetivo publicado en /navil/goal_pose.')
+        republish_timer = self.create_timer(
+            1.0, lambda: self.goal_publisher.publish(pose))
 
         # Esperamos el resultado de la navegación.
         result_future = goal_handle.get_result_async()
         rclpy.spin_until_future_complete(self, result_future)
+        self.destroy_timer(republish_timer)
 
         result = result_future.result()
 
