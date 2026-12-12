@@ -1,0 +1,30 @@
+{
+  "scenario": "manual",
+  "repetitions": 1,
+  "episodes_planned": 1,
+  "episodes_executed": 1,
+  "successes": 1,
+  "failures": 0,
+  "success_rate": 100.0,
+  "total_duration_sec": 77.238,
+  "mean_duration_sec": 77.238,
+  "episodes": [
+    {
+      "episode_id": "bc23fdd2_001",
+      "repetition": 1,
+      "waypoint_index": 1,
+      "goal": {
+        "x": -3.81,
+        "y": -0.725,
+        "yaw_deg": 0.0
+      },
+      "outcome": "success",
+      "duration_sec": 77.238
+    }
+  ],
+  "quality": {
+    "status": "ok",
+    "warnings": [],
+    "episodes_checked": 1
+  }
+}

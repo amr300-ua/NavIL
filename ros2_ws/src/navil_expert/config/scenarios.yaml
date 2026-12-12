@@ -63,3 +63,52 @@ escenarios:
       - {x: 14.355, y: -17.324, yaw: -61.0}
       - {x: 14.255, y: -23.824, yaw: -90.9}
       - {x: -14.145, y: -23.124, yaw: 178.6}
+
+  orientaciones:
+    descripcion: "Navegacion entre puntos conocidos con distintos giros"
+    waypoints:
+      - x: -3.810
+        y: -0.725
+        yaw: 90.0
+
+      - x: -1.372
+        y: 2.218
+        yaw: -90.0
+
+      - x: -3.810
+        y: -0.725
+        yaw: 180.0
+
+  ruta_ampliada:
+    descripcion: "Recorrido por cuatro posiciones del almacen"
+    waypoints:
+      - x: -3.810
+        y: -0.725
+        yaw: 0.0
+
+      - x: -4.831
+        y: -1.802
+        yaw: 0.0
+
+      - x: -8.869
+        y: 2.587
+        yaw: 0.0
+
+      - x: -1.372
+        y: 2.218
+        yaw: 0.0
+
+  pasillo_giro:
+    descripcion: "Recorrido de evaluacion con cambio de direccion"
+    waypoints:
+      - x: -3.927
+        y: -0.879
+        yaw: -165.0
+
+      - x: -11.383
+        y: -2.931
+        yaw: -94.0
+
+      - x: -12.560
+        y: -18.783
+        yaw: -94.0

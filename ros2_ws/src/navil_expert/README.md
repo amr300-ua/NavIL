@@ -123,9 +123,16 @@ ros2 run navil_expert trajectory_generator \
   --ros-args -p use_sim_time:=true
 ```
 
-Los escenarios incluidos son `ruta_validada` e `ida_vuelta`.
-La ruta `ruta_validada` se ha probado correctamente con Nav2.
-El escenario `ida_vuelta` requiere validación adicional.
+Los escenarios disponibles son:
+
+- `ruta_validada`: 2 objetivos, validado en Gazebo.
+- `ida_vuelta`: 3 objetivos, validado en Gazebo.
+- `orientaciones`: 3 objetivos con distintos giros, validado en Gazebo.
+- `ruta_ampliada`: 4 objetivos; ejecución parcial probada en Gazebo.
+
+Para cargar directamente el YAML del repositorio se utiliza
+`--scenarios-file src/navil_expert/config/scenarios.yaml`.
+
 
 ## 10. Interfaces ROS 2
 
@@ -206,7 +213,7 @@ El módulo de recopilación de datos deberá:
 - Utilizar los eventos de inicio y finalización para
   delimitar cada demostración.
 
-Esta integración está pendiente de validación conjunta.
+Se ha probado la integración básica con il_data: un episodio grabado y convertido a 577 muestras válidas, sin descartes. La generación del dataset definitivo sigue pendiente.
 
 ## 12. Pruebas realizadas
 
@@ -220,3 +227,176 @@ Se ha verificado:
 
 Todas estas pruebas se realizaron en el entorno
 universitario con ROS 2 Jazzy, Gazebo y TurtleBot 4.
+
+## 13. Mejoras del ciclo 3
+
+El generador incorpora las siguientes opciones:
+
+- `--repetitions N`: repetir los objetivos N veces.
+- `--goal-timeout SEGUNDOS`: limitar el tiempo por objetivo.
+- `--continue-on-failure`: continuar tras un fallo cuando Nav2
+  haya confirmado que el objetivo ha terminado.
+- `--scenarios-file RUTA`: cargar escenarios desde otro YAML.
+
+Cada episodio dispone de un identificador único y publica
+eventos de inicio, éxito o fallo.
+
+### Validaciones realizadas
+
+- Ejecución satisfactoria de ruta_validada, ida_vuelta y orientaciones.
+- Repeticiones automáticas con identificadores únicos.
+- Pruebas automáticas de escenarios, eventos y timeouts.
+- Integración básica con el grabador de il_data.
+
+### Validación real en Gazebo
+
+- `ruta_ampliada`: dos objetivos alcanzados, uno abortado y uno no ejecutado.
+- Punto C `(12.355, 2.934)`: alcanzado correctamente en una segunda ejecución.
+- `--continue-on-failure`: validado con cancelación por timeout y continuación exitosa.
+- Pendiente: completar los cuatro objetivos de `ruta_ampliada`.
+
+## 14. Mejoras del ciclo 4
+
+### Previsualizacion de escenarios
+
+El argumento `--dry-run` permite validar y mostrar todos los
+objetivos y repeticiones sin inicializar ROS 2 ni enviar
+objetivos a Nav2.
+
+Ejemplo:
+
+```bash
+ros2 run navil_expert trajectory_generator \
+  --scenario ruta_ampliada \
+  --repetitions 2 \
+  --dry-run
+```
+
+### Metricas de episodios
+
+Los eventos finales publicados en `/navil/episode_event`
+incorporan dos campos adicionales:
+
+- `outcome`: `success` o `failed`.
+- `duration_sec`: duracion del episodio en segundos de tiempo ROS.
+
+La duracion incluye la espera de Nav2 y la navegacion,
+no solamente el movimiento del robot.
+
+Los campos existentes se conservan para mantener la
+compatibilidad con los consumidores de los eventos.
+
+### Pruebas
+
+Se han añadido pruebas automatizadas del modo dry-run,
+las repeticiones y los eventos de exito y fallo.
+
+El paquete dispone de 41 pruebas contabilizadas, sin fallos
+y con una omitida.
+
+### Informes automaticos de ejecucion
+
+El argumento `--report-file` permite guardar los resultados de
+una ejecucion en un archivo JSON.
+
+Ejemplo:
+
+```bash
+ros2 run navil_expert trajectory_generator \
+  --scenario ruta_validada \
+  --report-file informes/ruta_validada.json \
+  --ros-args -p use_sim_time:=true
+```
+
+El informe incluye:
+
+- Escenario y numero de repeticiones.
+- Episodios planificados y ejecutados.
+- Numero de exitos y fallos.
+- Tasa de exito.
+- Duracion total y media en segundos de tiempo ROS.
+- Identificador, objetivo y resultado de cada episodio.
+
+Si la ruta se interrumpe, se guarda un informe parcial.
+El argumento `--report-file` no se utiliza con `--dry-run`.
+
+Las pruebas automatizadas verifican los informes de ejecuciones
+exitosas y fallidas sin requerir Gazebo.
+
+### Comparacion de informes
+
+La herramienta `compare_reports` permite comparar los resultados
+de dos o mas ejecuciones del experto.
+
+Uso:
+
+    ros2 run navil_expert compare_reports \
+      informes/ruta_1.json \
+      informes/ruta_2.json
+
+Para cada informe muestra:
+
+- Nombre del archivo y escenario.
+- Episodios ejecutados frente a planificados.
+- Tasa de exito en porcentaje.
+- Duracion media de los episodios en segundos.
+
+Si los informes pertenecen a escenarios diferentes o contienen
+distintas cantidades de episodios planificados, se muestra un aviso.
+
+La comparacion permite detectar diferencias de rendimiento
+entre ejecuciones y escenarios.
+
+Esta herramienta no necesita Gazebo ni Nav2 para analizar
+informes previamente generados.
+
+Se han añadido pruebas automatizadas de comparacion,
+validacion de argumentos y visualizacion de resultados.
+
+### Control de calidad de las demostraciones
+
+El modulo `quality.py` analiza automaticamente los informes
+generados por `trajectory_generator`.
+
+Comprueba:
+
+- Si se han ejecutado todos los episodios planificados.
+- Si existen episodios fallidos.
+- Si hay episodios con duraciones anormalmente cortas.
+- Si los contadores del informe son coherentes.
+
+Los informes JSON incorporan el campo `quality`, que contiene:
+
+- `status`: `ok` o `review`.
+- `warnings`: lista de avisos detectados.
+- `episodes_checked`: numero de episodios analizados.
+
+La duracion minima es de 2 segundos por defecto y puede
+configurarse al llamar a construir_informe().
+
+Los avisos no descartan automaticamente las demostraciones.
+Sirven para identificar ejecuciones que requieren revision.
+
+El control de calidad no sustituye la validacion de las
+muestras del dataset realizada por il_data.
+
+
+## 15. Integración real con il_data (diciembre de 2026)
+
+Se ha validado una demostración completa con Nav2 y TurtleBot 4 en Gazebo.
+
+- Episodio: `bc23fdd2_001`.
+- Resultado: `success`.
+- Duración de navegación: aproximadamente 77,24 segundos simulados.
+- Comandos de velocidad grabados: 2307.
+- Muestras NPZ generadas: 2306.
+- Muestra descartada: 1 (`missing_goal`).
+- Formato: `scan (N,90)`, `goal (N,2)`, `v`, `w`, `episode_id`.
+
+El dataset cumple el contrato estructural de `il_policy`.
+Se detectó un comando posterior al final del episodio, por lo que
+se recomienda filtrar temporalmente los datos para el entrenamiento
+definitivo.
+
+Las evidencias están en `evidencias/ciclo4/` y
+`evidencias/integracion/`.
