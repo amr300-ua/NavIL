@@ -25,6 +25,7 @@ OUTPUT_SIZE = 2  # (v, w)
 IMAGE_SOURCE_SIZE = 128  # lado de las imágenes que guarda il_data (v2)
 
 REQUIRED_KEYS = ('scan', 'goal', 'v', 'w', 'episode_id')
+GOAL_ENCODINGS = ('angle', 'sincos')
 
 
 @dataclass
@@ -37,6 +38,21 @@ class ContractConfig:
     v_max: float = 0.30
     w_max: float = 1.50
     image_size: int = 64     # lado de la imagen que ve la CNN (solo modelos con cámara)
+    # Ciclo 4: 'angle' = [dist, ángulo/π] (ciclos 1-3); 'sincos' = [dist, sin, cos],
+    # sin el salto de +1 a -1 cuando el objetivo queda justo detrás (±π).
+    goal_encoding: str = 'angle'
+
+    def __post_init__(self):
+        if self.goal_encoding not in GOAL_ENCODINGS:
+            raise ValueError(f'goal_encoding debe ser uno de {GOAL_ENCODINGS}')
+
+    @property
+    def goal_feature_size(self) -> int:
+        return 3 if self.goal_encoding == 'sincos' else 2
+
+    @property
+    def input_size(self) -> int:
+        return self.scan_size + self.goal_feature_size
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -85,18 +101,22 @@ def sanitize_goal(goal) -> np.ndarray:
 def build_features(scan, goal, cfg: ContractConfig) -> np.ndarray:
     """Convierte (scan, goal) en el vector normalizado de entrada a la red.
 
-    scan / max_range -> [0, 1]; dist / goal_max_dist -> [0, 1];
-    ángulo / pi -> [-1, 1]. Devuelve float32 de forma (..., 92).
+    scan / max_range -> [0, 1]; dist / goal_max_dist -> [0, 1]; y el ángulo
+    como ángulo / pi -> [-1, 1] (``angle``, 92 entradas) o como sin y cos
+    (``sincos``, 93 entradas). Devuelve float32 de forma (..., cfg.input_size).
     """
     s = sanitize_scan(scan, cfg) / cfg.scan_max_range
     g = sanitize_goal(goal)
     d = np.clip(g[..., 0:1] / cfg.goal_max_dist, 0.0, 1.0)
-    a = g[..., 1:2] / math.pi
+    if cfg.goal_encoding == 'sincos':
+        a = np.concatenate([np.sin(g[..., 1:2]), np.cos(g[..., 1:2])], axis=-1)
+    else:
+        a = g[..., 1:2] / math.pi
     return np.concatenate([s, d, a], axis=-1).astype(np.float32)
 
 
 def observation_to_features(observation: Mapping, cfg: ContractConfig) -> np.ndarray:
-    """Valida un diccionario de observación y devuelve el vector (92,)."""
+    """Valida un diccionario de observación y devuelve el vector (cfg.input_size,)."""
     for key in ('scan', 'goal'):
         if key not in observation:
             raise KeyError(f"La observación debe contener '{key}'")

@@ -24,9 +24,11 @@ cnn (ciclo 3):     cámara 64×64 → conv 32 → 64 → 96 → 128 (stride 2) �
 | `config/policy_mlp.yaml` | Límites, preparación de datos (`data:`), red y entrenamiento de la MLP |
 | `config/policy_cnn.yaml` | Lo mismo para la CNN con cámara (ciclo 3) |
 | `config/sweep.yaml` | Rejillas `hiperparametros`, `ablacion`, `modalidades` y `camara` |
-| `test/` | 35 tests con pytest (11 del ciclo 3 en `test_multimodal.py`) |
+| `il_policy/crossval.py` | Ciclo 4: validación cruzada por episodios de las variantes de `config/experimentos.yaml` (CLI `crossval`) |
+| `config/experimentos.yaml` | Variantes de los experimentos finales |
+| `test/` | 43 tests con pytest (11 del ciclo 3 en `test_multimodal.py`, 8 del ciclo 4 en `test_cycle4.py`) |
 
-Scripts en `ros2_ws/scripts/`: `record_demos.sh` (grabar el dataset), `train_policy.sh` (entrenar y evaluar la MLP), `train_policy_camera.sh` (ciclo 3: MLP frente a CNN con cámara) y `train_policy_dummy.sh` (prueba rápida con datos ficticios).
+Scripts en `ros2_ws/scripts/`: `record_demos.sh` (grabar el dataset), `train_policy.sh` (entrenar y evaluar la MLP), `train_policy_camera.sh` (ciclo 3: MLP frente a CNN con cámara) `experimentos_finales.sh` (ciclo 4: validación cruzada objetivo final vs subobjetivo) y `train_policy_dummy.sh` (prueba rápida con datos ficticios).
 
 ## Instalación (dentro del contenedor)
 
@@ -120,6 +122,55 @@ ros2 run il_policy sweep --data data/nav2_runs_v2 --out models/sweep_cam --confi
 | `cnn_camara` | cámara + objetivo | 0.019 | 0.145 | 0.08 | 0.371 | 0.173 | 1.3 ms |
 
 En los datos ficticios la cámara no trae información que no esté ya en el LiDAR (el experto solo mira el LiDAR), así que es de esperar que la CNN no gane a la MLP. Lo que demuestra esta tabla es que la tubería funciona de principio a fin. Aun así ya se ven dos cosas que habrá que comprobar con los datos reales: la CNN mejora un poco cerca de los obstáculos y depende mucho de la imagen (sin ella el error de `w` se multiplica por 3.6). **Hay que repetir la tabla con el dataset v2 real para la memoria**, y el integrante 4 debe validar en Gazebo el modelo elegido en bucle cerrado. La CNN tarda ~1.2 ms por predicción en CPU, de sobra para 20 Hz.
+
+## Ciclo 4: experimentos finales
+
+En el ciclo 3, con 29 demos, ningún modelo aprendía el giro (R² w ≈ 0.04). Hay tres causas, y cada una tiene un experimento:
+
+| Problema | Cambio | Dónde |
+|---|---|---|
+| Nav2 gira siguiendo su ruta, no hacia el objetivo final (que puede estar a 28 m tras una pared) | **Subobjetivo**: el `goal` es un punto de `/plan` a 1 m por delante del robot | il_data: `record_demos.sh` con `GOAL_SOURCE=plan`, `navil-bag-to-dataset --goal-source plan --lookahead 1.0` |
+| Con el objetivo justo detrás, `ángulo/π` salta de +1 a −1: la red ve dos casos opuestos para la misma situación | **`goal_encoding: sincos`**: entrada `[dist, sin, cos]` (93 valores) | `contract.py` |
+| Nav2 arranca a veces marcha atrás (3 % de las muestras), y ahí la relación ángulo → giro se invierte | **`data.drop_reverse: true`** | `dataset.py` |
+| Con 4 episodios de test las cifras cambian mucho según cuáles toquen | **Validación cruzada por episodios** (5 particiones: cada episodio se evalúa una vez) | `crossval.py` |
+
+### Ejecutar (no necesita Gazebo; solo los bags grabados con `/plan`)
+
+```bash
+# 1. Grabar (en el laboratorio, con Gazebo + Nav2): bags con /plan
+GOAL_SOURCE=plan BAGS=data/bags_plan OUT=data/nav2_runs_plan ./scripts/record_demos.sh
+
+# 2. Experimentos: convierte cada bag con objetivo final y con subobjetivo, y hace la validación cruzada
+./scripts/experimentos_finales.sh                 # ~1 h en CPU con la CNN
+SKIP_CNN=1 ./scripts/experimentos_finales.sh      # solo las MLP: unos minutos
+```
+
+Resultado en `models/final/`: `crossval_summary.csv` (una fila por dataset × variante), `crossval.png` (gráfica para la memoria) y, en cada subcarpeta, `crossval_folds.csv` con el detalle por partición. Las variantes están en `config/experimentos.yaml`:
+
+| variante | qué cambia |
+|---|---|
+| `mlp_ciclo3` | referencia: la MLP del ciclo 3 |
+| `mlp_sincos` | + ángulo en sin/cos |
+| `mlp_sincos_sin_atras` | + sin muestras marcha atrás |
+| `cnn_sincos_sin_atras` | la CNN con cámara con las dos mejoras |
+
+Cada variante se ejecuta con el objetivo final y con el subobjetivo, sobre los **mismos episodios**, porque los dos datasets salen de los mismos bags. Con el subobjetivo, la distancia se normaliza con `goal_max_dist = 2.0` (no tiene sentido dividir 1 m entre 20 m).
+
+Para leer la tabla: cada celda es el valor **agrupado** (todas las predicciones de test de las 5 particiones juntas) **± la desviación entre particiones**. `ref. MAE w` es el error de predecir siempre la media: un modelo útil tiene que quedar claramente por debajo. Si la diferencia entre dos variantes es menor que su desviación, no se puede decir que una sea mejor.
+
+### Modelo final para il_control
+
+Elige la mejor variante de la tabla y entrénala una vez con el split normal (o coge el `best.pt` de una partición):
+
+```bash
+ros2 run il_policy train --data data/final_plan --out models/final/mejor \
+     --goal-encoding sincos --drop-reverse --goal-max-dist 2.0
+```
+
+* **`sincos` no cambia nada en il_control**: `ILPolicy.predict` sigue recibiendo `goal = [dist, ángulo]` y hace la conversión por dentro.
+* **El subobjetivo sí**: il_control tiene que suscribirse a `/plan` y pasar como `goal` el punto a 1 m (el mismo `lookahead`), con `il_data.dataset_utils.punto_lookahead` y `calcular_objetivo_relativo`. Nav2 sigue planificando y la red sustituye solo al controlador local.
+
+Prueba sin ROS: `DUMMY=1 USE_SOURCE=1 EPOCHS=4 ./scripts/experimentos_finales.sh` (unos 3 min).
 
 ## Preparación de los datos (`data:` en `policy_mlp.yaml`)
 

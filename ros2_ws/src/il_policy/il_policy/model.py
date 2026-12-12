@@ -13,7 +13,7 @@
   navega con cámara + objetivo): sirve para medir qué aporta cada sensor.
 
 Todos los modelos tienen la misma firma ``forward(x, image=None)``: ``x`` es
-el vector normalizado (B, 92) y ``image`` el tensor ``uint8`` (B, S, S, 3)
+el vector normalizado (B, 92), o (B, 93) con ``goal_encoding: sincos``, y ``image`` el tensor ``uint8`` (B, S, S, 3)
 tal cual sale de ``contract.prepare_images``. La normalización de la imagen
 va dentro de la red, así es idéntica al entrenar y en el robot.
 """
@@ -101,10 +101,12 @@ class MultimodalPolicy(nn.Module):
     def __init__(self, image_size: int = 64, channels: Sequence[int] = (32, 64, 96, 128),
                  image_emb: int = 128, lidar_hidden: Sequence[int] = (128, 64),
                  head_hidden: Sequence[int] = (128, 64), use_lidar: bool = True,
-                 dropout: float = 0.1, output_size: int = OUTPUT_SIZE):
+                 dropout: float = 0.1, output_size: int = OUTPUT_SIZE,
+                 input_size: int = INPUT_SIZE, goal_size: int = GOAL_SIZE):
         super().__init__()
         self.config = {
             'arch': 'cnn', 'image_size': int(image_size),
+            'input_size': int(input_size), 'goal_size': int(goal_size),
             'channels': [int(c) for c in channels], 'image_emb': int(image_emb),
             'lidar_hidden': [int(h) for h in lidar_hidden],
             'head_hidden': [int(h) for h in head_hidden],
@@ -112,8 +114,9 @@ class MultimodalPolicy(nn.Module):
             'output_size': int(output_size),
         }
         self.use_lidar = bool(use_lidar)
+        self.goal_size = int(goal_size)
         self.encoder = ConvEncoder(channels, image_emb, dropout)
-        vec_in = INPUT_SIZE if self.use_lidar else GOAL_SIZE
+        vec_in = input_size if self.use_lidar else goal_size
         self.vector = _mlp([vec_in, *lidar_hidden], dropout)
         vec_out = lidar_hidden[-1] if lidar_hidden else vec_in
         self.head = nn.Sequential(_mlp([image_emb + vec_out, *head_hidden], dropout),
@@ -126,7 +129,7 @@ class MultimodalPolicy(nn.Module):
         if image is None:
             raise ValueError('MultimodalPolicy necesita la imagen de la cámara')
         img = image.permute(0, 3, 1, 2).float() * self.img_scale - 1.0  # (B, 3, S, S)
-        vec = x if self.use_lidar else x[:, -GOAL_SIZE:]
+        vec = x if self.use_lidar else x[:, -self.goal_size:]
         z = torch.cat([self.encoder(img), self.vector(vec)], dim=1)
         return torch.tanh(self.head(z))
 
@@ -152,6 +155,8 @@ def build_model(config: dict) -> nn.Module:
             use_lidar=config.get('use_lidar', True),
             dropout=config.get('dropout', 0.1),
             output_size=config.get('output_size', OUTPUT_SIZE),
+            input_size=config.get('input_size', INPUT_SIZE),
+            goal_size=config.get('goal_size', GOAL_SIZE),
         )
     raise ValueError(f'Arquitectura desconocida: {arch} (disponibles: {ARCHITECTURES})')
 

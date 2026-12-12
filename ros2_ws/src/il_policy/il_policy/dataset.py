@@ -68,6 +68,8 @@ class DataConfig:
     drop_idle: bool = True
     idle_eps: float = 0.01          # m/s y rad/s
     augment_mirror: bool = True
+    drop_reverse: bool = False      # ciclo 4: quitar muestras marcha atrás (v < -reverse_eps)
+    reverse_eps: float = 0.02       # m/s
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -243,6 +245,9 @@ def clean_dataset(data: Mapping[str, np.ndarray], cfg: ContractConfig, dcfg: Dat
     if dcfg.drop_idle:
         keep &= ~((np.abs(data['v']) < dcfg.idle_eps) & (np.abs(data['w']) < dcfg.idle_eps)
                   & (data['goal'][:, 0] > dcfg.goal_tol))
+    after_idle = int(keep.sum())
+    if dcfg.drop_reverse:
+        keep &= ~(data['v'] < -dcfg.reverse_eps)
     if not keep.any():
         raise ValueError('La limpieza elimina todas las muestras: revisa goal_tol / '
                          'collision_dist o usa --no-filter')
@@ -253,7 +258,8 @@ def clean_dataset(data: Mapping[str, np.ndarray], cfg: ContractConfig, dcfg: Dat
         'episodios_entrada': int(len(summary['episode_id'])),
         'episodios_descartados': int((~summary['keep']).sum()) if dcfg.filter_failed else 0,
         'motivos': {str(r): int(c) for r, c in zip(reasons, counts)},
-        'paradas_eliminadas': after_eps - int(keep.sum()),
+        'paradas_eliminadas': after_eps - after_idle,
+        'marcha_atras_eliminadas': after_idle - int(keep.sum()),
     }
     return select(data, keep), report
 
@@ -282,22 +288,25 @@ def augment_with_mirror(data: Mapping[str, np.ndarray]) -> Dict[str, np.ndarray]
 
 
 def random_mirror_batch(x: torch.Tensor, image: torch.Tensor, y: torch.Tensor,
-                        p: float = 0.5, generator: Optional[torch.Generator] = None):
+                        p: float = 0.5, generator: Optional[torch.Generator] = None,
+                        goal_encoding: str = 'angle'):
     """Simetría al vuelo sobre un lote YA normalizado (modelos con cámara).
 
     Refleja una fracción ``p`` de las muestras: rayos ``i -> -i``, ángulo del
-    objetivo (última columna de ``x``) y ``w`` cambian de signo e imagen
-    volteada en horizontal. Devuelve tensores nuevos.
+    objetivo y ``w`` cambian de signo e imagen volteada en horizontal. Con
+    ``angle`` el ángulo es la última columna de ``x``; con ``sincos`` cambia
+    de signo el seno (penúltima) y el coseno se queda igual.
     """
     flip = torch.rand(len(x), generator=generator) < p
     if not flip.any():
         return x, image, y
-    n_scan = x.shape[1] - 2
+    n_goal, sin_col = (3, -2) if goal_encoding == 'sincos' else (2, -1)
+    n_scan = x.shape[1] - n_goal
     idx = torch.from_numpy(mirror_indices(n_scan))
     x, image, y = x.clone(), image.clone(), y.clone()
     xf = x[flip]
     xf[:, :n_scan] = xf[:, idx]
-    xf[:, -1] = -xf[:, -1]
+    xf[:, sin_col] = -xf[:, sin_col]
     x[flip] = xf
     image[flip] = torch.flip(image[flip], dims=[2])   # (B, H, W, 3): eje de columnas
     y[flip, 1] = -y[flip, 1]
@@ -328,6 +337,30 @@ def split_by_episode(episode_id: np.ndarray, val_frac: float, test_frac: float,
     return idx(train_ep), idx(val_ep), idx(test_ep)
 
 
+def split_cv_fold(episode_id: np.ndarray, folds: int, fold: int, val_frac: float,
+                  seed: int = 42) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Validación cruzada por episodios (ciclo 4): los episodios, barajados con
+    ``seed``, se reparten en ``folds`` grupos; el grupo ``fold`` es el test y, de
+    los demás, una fracción ``val_frac`` (al menos 1 episodio) es validación.
+    Al recorrer todos los ``fold`` cada episodio se evalúa exactamente una vez."""
+    episodes = np.unique(episode_id)
+    if not 0 <= fold < folds:
+        raise ValueError(f'cv_fold debe estar en [0, {folds})')
+    if len(episodes) < folds + 2:
+        raise ValueError(f'Muy pocos episodios ({len(episodes)}) para {folds} particiones')
+    rng = np.random.default_rng(seed)
+    rng.shuffle(episodes)
+    groups = np.array_split(episodes, folds)
+    test_ep = groups[fold]
+    rest = np.concatenate([g for i, g in enumerate(groups) if i != fold])
+    n_val = max(1, int(round(len(rest) * val_frac)))
+    val_ep, train_ep = rest[:n_val], rest[n_val:]
+
+    def idx(eps):
+        return np.flatnonzero(np.isin(episode_id, eps))
+    return idx(train_ep), idx(val_ep), idx(test_ep)
+
+
 def prepare_splits(data: Dict[str, np.ndarray], cfg: ContractConfig, cfg_dict: dict):
     """Split por episodios + limpieza. Igual en ``train``, ``evaluate`` y ``sweep``.
 
@@ -335,11 +368,16 @@ def prepare_splits(data: Dict[str, np.ndarray], cfg: ContractConfig, cfg_dict: d
     """
     dcfg = DataConfig.from_dict(cfg_dict.get('data'))
     t = cfg_dict['training']
-    tr, va, te = split_by_episode(data['episode_id'], t['val_frac'], t['test_frac'], t['seed'])
+    if int(t.get('cv_folds') or 0) > 1:
+        tr, va, te = split_cv_fold(data['episode_id'], int(t['cv_folds']), int(t['cv_fold']),
+                                   t['val_frac'], t['seed'])
+    else:
+        tr, va, te = split_by_episode(data['episode_id'], t['val_frac'], t['test_frac'],
+                                      t['seed'])
     part = np.zeros(len(data['v']), np.int8)
     part[va], part[te] = 1, 2
     data = dict(data, _split=part)
-    if dcfg.filter_failed or dcfg.drop_idle:
+    if dcfg.filter_failed or dcfg.drop_idle or dcfg.drop_reverse:
         data, report = clean_dataset(data, cfg, dcfg)
     else:
         report = {'muestras_entrada': int(len(part)), 'muestras_salida': int(len(part))}
@@ -408,6 +446,8 @@ def main(argv=None):
     print(f'\n== Limpieza (goal_tol={dcfg.goal_tol} m, collision_dist={dcfg.collision_dist} m) ==')
     print(f'  episodios descartados: {report["episodios_descartados"]} {report["motivos"]}')
     print(f'  muestras paradas eliminadas: {report["paradas_eliminadas"]}')
+    if report.get('marcha_atras_eliminadas'):
+        print(f'  muestras marcha atrás eliminadas: {report["marcha_atras_eliminadas"]}')
     print(f'  muestras: {report["muestras_entrada"]} -> {report["muestras_salida"]}')
     avisos = '\n'.join(f'  ! {a}' for a in diag['avisos'])
     print('\n' + (avisos or 'Sin avisos.'))
