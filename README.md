@@ -29,6 +29,27 @@ El script compila el workspace, pasa los tests de los cuatro paquetes, ejecuta t
 
 Variables útiles: `SCENARIO=demostraciones` (ruta de grabación), `EVAL_SCENARIO=ruta_validada REPS=3` (evaluación en Gazebo), `INITIAL_POSE="0,0,0"`, `SKIP_CNN=1`, `EPOCHS=N`. Ver la cabecera de `ros2_ws/ejecutar.sh`.
 
+## Demostración en directo
+
+Dentro del contenedor, con un modelo ya entrenado (por defecto `models/final/best.pt`, o `models/ciclo2_mlp/best.pt` si no existe):
+
+```bash
+cd ~/ros2_ws
+./demo.sh             # Gazebo + AMCL + RViz; la red conduce la ruta sin Nav2 y muestra las métricas
+./demo.sh experto     # la misma ruta conducida por Nav2 (navil_expert), para comparar
+./demo.sh ligero      # plan B sin Gazebo: simulador ligero de il_control
+```
+
+Variables: `MODEL=ruta/best.pt`, `SCENARIO=ida_vuelta`, `REPS=3`, `INITIAL_POSE="x,y,yaw"`, `RVIZ=0`. `Ctrl+C` cierra todo; logs y métricas en `ros2_ws/resultados/demo/`.
+
+Para entrenar el modelo de la demo una sola vez, antes de la presentación:
+
+```bash
+./ejecutar.sh datos          # o ./ejecutar.sh completo si no hay demostraciones grabadas
+ros2 run il_policy train --data data/nav2_runs --out models/final --goal-encoding sincos --drop-reverse
+git add -f models/final/best.pt models/final/metrics.json   # .pt está en .gitignore
+```
+
 ## Arquitectura
 
 ```
@@ -81,6 +102,7 @@ NavIL/
 │   └── INSTRUCCIONES_ENTORNO.md   arranque manual paso a paso (Gazebo, AMCL, Nav2, RViz)
 └── ros2_ws/                   se monta en /home/developer/ros2_ws dentro del contenedor
     ├── ejecutar.sh            COMANDO ÚNICO
+    ├── demo.sh                demostración en directo (Gazebo + la red conduciendo)
     ├── maps/                  mapa del almacén (SLAM)
     ├── models/                modelos entrenados de cada ciclo (best.pt + métricas + gráficas)
     ├── evidencias/experto/    informes JSON de ejecuciones reales del experto
