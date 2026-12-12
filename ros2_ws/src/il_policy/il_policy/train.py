@@ -51,7 +51,7 @@ DEFAULTS = {
     'model': {'arch': 'mlp', 'hidden': [128, 128, 64], 'dropout': 0.0},
     'training': {'epochs': 60, 'batch_size': 256, 'lr': 1e-3, 'weight_decay': 1e-4,
                  'val_frac': 0.15, 'test_frac': 0.15, 'patience': 10,
-                 'seed': 42, 'device': 'cpu',
+                 'seed': 42, 'device': 'cpu', 'cv_folds': 0, 'cv_fold': 0,
                  'loss': 'mse', 'huber_delta': 0.1, 'w_loss_weight': 1.0},
 }
 
@@ -110,7 +110,7 @@ class WeightedLoss(nn.Module):
 
 
 def run_epoch(model, loader, loss_fn, device, optimizer=None, mirror_p=0.0,
-              generator=None) -> float:
+              generator=None, goal_encoding='angle') -> float:
     """Una pasada. Los lotes son ``(x, y)`` o ``(x, imagen, y)``. ``mirror_p`` > 0
     aplica la simetría al vuelo (solo en train de modelos con cámara)."""
     train = optimizer is not None
@@ -121,7 +121,8 @@ def run_epoch(model, loader, loss_fn, device, optimizer=None, mirror_p=0.0,
             if len(batch) == 3:
                 x, img, y = batch
                 if train and mirror_p > 0:
-                    x, img, y = random_mirror_batch(x, img, y, mirror_p, generator)
+                    x, img, y = random_mirror_batch(x, img, y, mirror_p, generator,
+                                                    goal_encoding)
                 img = img.to(device)
             else:
                 (x, y), img = batch, None
@@ -162,7 +163,9 @@ def train(data_paths, out_dir, cfg_dict, verbose=True) -> dict:
                         batch_size=256 if use_image else 4096)
 
     torch.manual_seed(tcfg['seed'])
-    model = build_model({**mcfg, 'image_size': contract.image_size}).to(device)
+    model = build_model({**mcfg, 'image_size': contract.image_size,
+                         'input_size': contract.input_size,
+                         'goal_size': contract.goal_feature_size}).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=tcfg['lr'], weight_decay=tcfg['weight_decay'])
     sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, factor=0.5, patience=3)
     loss_fn = WeightedLoss(tcfg['loss'], tcfg['huber_delta'], tcfg['w_loss_weight']).to(device)
@@ -170,7 +173,9 @@ def train(data_paths, out_dir, cfg_dict, verbose=True) -> dict:
     if verbose:
         if 'episodios_descartados' in data_report:
             print(f'Limpieza: {data_report["episodios_descartados"]} episodios descartados '
-                  f'{data_report["motivos"]}, {data_report["paradas_eliminadas"]} muestras '
+                  f'{data_report["motivos"]}, '
+                  f'{data_report.get("marcha_atras_eliminadas", 0)} marcha atrás, '
+                  f'{data_report["paradas_eliminadas"]} muestras '
                   'paradas eliminadas')
         print(f'Modelo: {mcfg.get("arch", "mlp")}'
               + (f' (cámara {contract.image_size}x{contract.image_size}'
@@ -185,7 +190,8 @@ def train(data_paths, out_dir, cfg_dict, verbose=True) -> dict:
     ckpt_path = os.path.join(out_dir, 'best.pt')
     best, bad, history = float('inf'), 0, []
     for epoch in range(1, tcfg['epochs'] + 1):
-        tl = run_epoch(model, train_dl, loss_fn, device, opt, mirror_p, gen)
+        tl = run_epoch(model, train_dl, loss_fn, device, opt, mirror_p, gen,
+                       contract.goal_encoding)
         vl = run_epoch(model, val_dl, loss_fn, device)
         sched.step(vl)
         history.append({'epoch': epoch, 'train_loss': tl, 'val_loss': vl,
@@ -255,6 +261,11 @@ def main(argv=None):
     p.add_argument('--lr', type=float)
     p.add_argument('--arch', choices=['mlp', 'cnn'], help='mlp (LiDAR) o cnn (cámara + LiDAR)')
     p.add_argument('--no-lidar', action='store_true', help='cnn: solo cámara + objetivo')
+    p.add_argument('--goal-encoding', choices=['angle', 'sincos'],
+                   help='ángulo del objetivo como ángulo/π (ciclos 1-3) o sin y cos (ciclo 4)')
+    p.add_argument('--drop-reverse', action='store_true', help='quitar muestras marcha atrás')
+    p.add_argument('--goal-max-dist', type=float,
+                   help='m para normalizar la distancia (≈2 con el subobjetivo de /plan)')
     p.add_argument('--image-size', type=int, help='cnn: lado de la imagen (64 por defecto)')
     p.add_argument('--hidden', type=int, nargs='+', help='p. ej. --hidden 128 128 64')
     p.add_argument('--dropout', type=float)
@@ -277,6 +288,12 @@ def main(argv=None):
         cfg['model']['arch'] = args.arch
     if args.no_lidar:
         cfg['model']['use_lidar'] = False
+    if args.goal_encoding:
+        cfg['contract']['goal_encoding'] = args.goal_encoding
+    if args.drop_reverse:
+        cfg['data']['drop_reverse'] = True
+    if args.goal_max_dist:
+        cfg['contract']['goal_max_dist'] = args.goal_max_dist
     if args.image_size:
         cfg['contract']['image_size'] = args.image_size
     if args.hidden:

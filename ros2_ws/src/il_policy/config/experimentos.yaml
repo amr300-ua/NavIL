@@ -1,0 +1,28 @@
+# Experimentos finales (ciclo 4): `ros2 run il_policy crossval --data ... --out ...`
+# Cada variante = fichero base (policy_mlp.yaml / policy_cnn.yaml) + cambios
+# "seccion.clave: valor". Todas se evalúan con validación cruzada por episodios
+# sobre los MISMOS particiones (misma semilla), así que son comparables.
+
+folds: 5
+
+variantes:
+  # Referencia: la MLP del ciclo 3 tal cual (ángulo/π, con marcha atrás)
+  mlp_ciclo3:
+    base: policy_mlp.yaml
+
+  # Mejora 1: ángulo como sin y cos (sin el salto en ±π)
+  mlp_sincos:
+    base: policy_mlp.yaml
+    contract.goal_encoding: sincos
+
+  # Mejora 2: además sin las muestras marcha atrás
+  mlp_sincos_sin_atras:
+    base: policy_mlp.yaml
+    contract.goal_encoding: sincos
+    data.drop_reverse: true
+
+  # La CNN del ciclo 3 con las mismas mejoras (tarda ~10x más que la MLP)
+  cnn_sincos_sin_atras:
+    base: policy_cnn.yaml
+    contract.goal_encoding: sincos
+    data.drop_reverse: true

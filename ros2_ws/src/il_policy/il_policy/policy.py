@@ -47,8 +47,9 @@ class ILPolicy:
                   arch: str = 'mlp') -> 'ILPolicy':
         torch.manual_seed(seed)
         cfg = cfg or ContractConfig()
-        model = MLPPolicy() if arch == 'mlp' else build_model(
-            {'arch': arch, 'image_size': cfg.image_size})
+        model = build_model({'arch': arch, 'image_size': cfg.image_size,
+                             'input_size': cfg.input_size,
+                             'goal_size': cfg.goal_feature_size})
         return cls(model, cfg)
 
     # -------------------------------------------------------------- inferencia

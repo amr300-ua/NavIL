@@ -7,7 +7,7 @@ package_name = 'il_policy'
 
 setup(
     name=package_name,
-    version='0.3.0',
+    version='0.4.0',
     packages=find_packages(exclude=("test", "test.*")),
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
@@ -29,6 +29,7 @@ setup(
             'inspect_dataset = il_policy.dataset:main',
             'sweep = il_policy.train:sweep_main',
             'compare = il_policy.evaluate:compare_main',
+            'crossval = il_policy.crossval:main',
         ],
     },
 )

@@ -20,8 +20,7 @@ set -m   # el grabador en segundo plano debe recibir SIGINT (como Ctrl+C) para c
 SCENARIO=${SCENARIO:-ruta_validada} #valor por defecto
 SCENARIOS_FILE=${SCENARIOS_FILE:-src/navil_expert/config/scenarios.yaml}
 BAGS=${BAGS:-data/prueba_bags}
-OUT=${OUT:-data/nav2_runs}   
-GOAL_SOURCE=${GOAL_SOURCE:-goal}               # goal | plan (subobjetivo sobre /plan)         
+OUT=${OUT:-data/nav2_runs}            
 START_ID=${START_ID:-1}                        # episode_id del primer objetivo
 GOAL_TIMEOUT=${GOAL_TIMEOUT:-900}              # s máximos por objetivo
 CMD_VEL_TYPE=${CMD_VEL_TYPE:-twist-stamped}    # twist | twist-stamped (ros2 topic info /cmd_vel_nav)
@@ -72,7 +71,7 @@ for i in "${!GOALS[@]}"; do
   sleep 1
   stop_recorder "$rec_pid"; rec_pid=
 
-  if ros2 run il_data navil-bag-to-dataset "$BAGS/$name" "$OUT/$name.npz" --outcome "$outcome" --goal-source "$GOAL_SOURCE"\
+  if ros2 run il_data navil-bag-to-dataset "$BAGS/$name" "$OUT/$name.npz" --outcome "$outcome" \
        > "$BAGS/logs/$name.convert.log" 2>&1; then
     echo "[$name] $outcome — $(grep -o 'Dataset guardado: [0-9]* muestras' "$BAGS/logs/$name.convert.log")"
     [[ $outcome == success ]] && ok=$((ok + 1)) || fail=$((fail + 1))
