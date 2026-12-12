@@ -178,10 +178,10 @@ def main(args=None):
     )
 
     parser.add_argument(
-            '--repetitions',
-            type=int,
-            default=1,
-            help='Numero de veces que se ejecuta el escenario.'
+        '--repetitions',
+        type=int,
+        default=1,
+        help='Numero de veces que se ejecuta el escenario.'
     )
 
     parser.add_argument(

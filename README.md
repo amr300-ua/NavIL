@@ -66,7 +66,7 @@ Interfaces entre módulos: `/navil/goal_pose` (`geometry_msgs/PoseStamped`), `/n
 | 3 | Cámara RGB: MLP vs CNN multimodal vs CNN solo cámara sobre el mismo test | `scripts/03_comparar_camara.sh` | `models/ciclo3_camara/` |
 | 4 | Validación cruzada por episodios: objetivo final vs subobjetivo sobre `/plan`, codificación del ángulo | `scripts/04_experimentos_finales.sh` | se genera en `resultados/` |
 
-Las evidencias de navegación real del experto (ciclo 4) están en `ros2_ws/evidencias/experto/`.
+Las evidencias de ejecuciones reales del experto en Gazebo están en `ros2_ws/evidencias/experto/` (`navegacion_nav2/` e `integracion_il_data/`).
 
 ## Estructura del repositorio
 

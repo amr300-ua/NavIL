@@ -398,5 +398,8 @@ Se detectó un comando posterior al final del episodio, por lo que
 se recomienda filtrar temporalmente los datos para el entrenamiento
 definitivo.
 
-Las evidencias están en `ros2_ws/evidencias/experto/ciclo4/` y
-`ros2_ws/evidencias/experto/integracion/`.
+Las evidencias están en `ros2_ws/evidencias/experto/`:
+
+- `navegacion_nav2/ruta_ampliada.json`: recorrido por cuatro posiciones del almacén.
+- `navegacion_nav2/continuar_tras_fallo.json`: un objetivo falla y el generador continúa con el siguiente.
+- `integracion_il_data/informe_episodio.json` y `episodio.metadata.json`: demostración completa grabada y convertida por `il_data`.
