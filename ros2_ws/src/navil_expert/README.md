@@ -42,7 +42,7 @@ navil_expert/
 - Python 3 con PyYAML.
 
 Las instrucciones para recuperar el entorno Docker universitario
-se encuentran en `INSTRUCCIONES_ENTORNO.md`, en la raíz del proyecto.
+se encuentran en `docs/INSTRUCCIONES_ENTORNO.md`, en la raíz del proyecto.
 
 ## 5. Compilación
 
@@ -398,5 +398,5 @@ Se detectó un comando posterior al final del episodio, por lo que
 se recomienda filtrar temporalmente los datos para el entrenamiento
 definitivo.
 
-Las evidencias están en `evidencias/ciclo4/` y
-`evidencias/integracion/`.
+Las evidencias están en `ros2_ws/evidencias/experto/ciclo4/` y
+`ros2_ws/evidencias/experto/integracion/`.

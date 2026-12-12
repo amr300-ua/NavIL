@@ -2,12 +2,12 @@
 # Prueba rápida sin simulador: genera datos ficticios, entrena la MLP, la evalúa y
 # hace una demo de inferencia. Ejecutar desde ros2_ws/:
 #
-#   ./scripts/train_policy_dummy.sh            # con el paquete instalado (colcon)
-#   USE_SOURCE=1 ./scripts/train_policy_dummy.sh   # sin compilar, desde src/
+#   ./scripts/00_prueba_datos_ficticios.sh            # con el paquete instalado (colcon)
+#   USE_SOURCE=1 ./scripts/00_prueba_datos_ficticios.sh   # sin compilar, desde src/
 set -euo pipefail
 
 DATA=${DATA:-data/dummy.npz}
-OUT=${OUT:-models/mlp_dummy}
+OUT=${OUT:-models/ciclo1_mlp_ficticio}
 EPISODES=${EPISODES:-200}
 
 if [[ "${USE_SOURCE:-0}" == "1" ]]; then

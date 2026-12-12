@@ -40,6 +40,8 @@ def _setup(context):
             launch_arguments={**common, 'scenario': lc('scenario'),
                               'controller': lc('controller'),
                               'repetitions': lc('repetitions'),
+                              'output_dir': lc('output_dir'),
+                              'run_tag': lc('run_tag'),
                               'expert_uses_nav2': 'false'}.items()))
     else:
         actions.append(IncludeLaunchDescription(
@@ -52,6 +54,6 @@ def _setup(context):
 def generate_launch_description():
     args = [('mode', 'expert'), ('policy_type', 'mock_reactive'), ('model_path', ''),
             ('runner', 'false'), ('scenario', 'mock_cruce'), ('controller', 'policy'),
-            ('repetitions', '1')]
+            ('repetitions', '1'), ('output_dir', '~/navil_results'), ('run_tag', '')]
     return LaunchDescription([DeclareLaunchArgument(n, default_value=d) for n, d in args]
                              + [OpaqueFunction(function=_setup)])

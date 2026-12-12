@@ -43,6 +43,8 @@ def _setup(context):
         runner_params['scenarios_file'] = lc('scenarios_file')
     if lc('run_tag'):
         runner_params['run_tag'] = lc('run_tag')
+    if lc('initial_pose'):
+        runner_params['initial_pose'] = lc('initial_pose')
     runner = Node(package='il_control', executable='episode_runner', name='episode_runner',
                   output='screen', emulate_tty=True, parameters=[runner_params])
     return [
@@ -71,6 +73,7 @@ def generate_launch_description():
         ('model_path', '', 'Checkpoint .pt de il_policy'),
         ('output_dir', '~/navil_results', ''),
         ('run_tag', '', 'Subcarpeta de resultados (vacío = automático)'),
+        ('initial_pose', '', '"x,y,yaw_deg" en map para AMCL; vacío = no se publica'),
         ('use_sim_time', 'true', ''),
         ('use_stamped', '', 'true=TwistStamped, false=Twist; vacío = YAML'),
         ('expert_uses_nav2', 'true', 'false = experto mock sin acción NavigateToPose'),

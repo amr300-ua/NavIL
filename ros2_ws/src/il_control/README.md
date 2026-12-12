@@ -63,7 +63,7 @@ ros2 launch il_control mock_test.launch.py runner:=true scenario:=mock_cruce con
 
 ## Uso con Gazebo (ciclo 2)
 
-**1. Simulación y localización.** Hay que seguir `INSTRUCCIONES_ENTORNO.md` de Lucas, terminales 1 y 2: Gazebo y `localization.launch.py` con `warehouse.yaml`. **Nav2 solo hace falta para `controller:=expert`.** AMCL necesita la pose inicial: se puede dar con *2D Pose Estimate* en RViz o pasándola al runner con `-p initial_pose:="x,y,yaw"`. Si el robot arranca en la base de carga, conviene desacoplarlo primero:
+**1. Simulación y localización.** Hay que seguir `docs/INSTRUCCIONES_ENTORNO.md` de Lucas, terminales 1 y 2: Gazebo y `localization.launch.py` con `warehouse.yaml`. **Nav2 solo hace falta para `controller:=expert`.** AMCL necesita la pose inicial: se puede dar con *2D Pose Estimate* en RViz o pasándola al runner con `-p initial_pose:="x,y,yaw"`. Si el robot arranca en la base de carga, conviene desacoplarlo primero:
 
 ```bash
 ros2 action send_goal /undock irobot_create_msgs/action/Undock {}
@@ -72,14 +72,14 @@ ros2 action send_goal /undock irobot_create_msgs/action/Undock {}
 **2. Checkpoint del modelo.** Mientras no haya un modelo entrenado con datos reales, sirve uno de prueba de Elena, generado con su script desde su rama:
 
 ```bash
-USE_SOURCE=1 ./scripts/train_policy_dummy.sh          # -> models/mlp_dummy/best.pt
+USE_SOURCE=1 ./scripts/00_prueba_datos_ficticios.sh          # -> models/ciclo1_mlp_ficticio/best.pt
 ```
 
 **3. Episodios con la política:**
 
 ```bash
 ros2 launch il_control closed_loop.launch.py scenario:=ruta_validada repetitions:=5 \
-     policy_type:=il_policy model_path:=$HOME/ros2_ws/models/mlp_dummy/best.pt
+     policy_type:=il_policy model_path:=$HOME/ros2_ws/models/ciclo1_mlp_ficticio/best.pt
 ```
 
 **4. Las mismas rutas con Nav2** (necesita Nav2 lanzado y su salida remapeada a `/cmd_vel_expert`):

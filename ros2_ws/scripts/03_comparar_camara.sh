@@ -8,14 +8,14 @@
 # y deja la tabla en $OUT/comparativa/comparativa.{json,csv} y gráficas por modelo.
 #
 # Uso, desde ros2_ws/ con el workspace compilado y cargado:
-#   ./scripts/train_policy_camera.sh                         # data/nav2_runs_v2 -> models/ciclo3
-#   DATA=data/otra_carpeta OUT=models/otra ./scripts/train_policy_camera.sh
-#   ONLY_CAMERA=0 ./scripts/train_policy_camera.sh           # sin la variante solo-cámara
-#   DUMMY=1 USE_SOURCE=1 ./scripts/train_policy_camera.sh    # prueba sin simulador ni colcon
+#   ./scripts/03_comparar_camara.sh                         # data/nav2_runs_v2 -> models/ciclo3_camara
+#   DATA=data/otra_carpeta OUT=models/otra ./scripts/03_comparar_camara.sh
+#   ONLY_CAMERA=0 ./scripts/03_comparar_camara.sh           # sin la variante solo-cámara
+#   DUMMY=1 USE_SOURCE=1 ./scripts/03_comparar_camara.sh    # prueba sin simulador ni colcon
 set -euo pipefail
 
 DATA=${DATA:-data/nav2_runs_v2}
-OUT=${OUT:-models/ciclo3}
+OUT=${OUT:-models/ciclo3_camara}
 ONLY_CAMERA=${ONLY_CAMERA:-1}
 EPOCHS=${EPOCHS:-}
 
@@ -39,14 +39,14 @@ EXTRA=()
 [[ -n "$EPOCHS" ]] && EXTRA+=(--epochs "$EPOCHS")
 
 if [[ "${DUMMY:-0}" == "1" ]]; then
-  DATA=data/dummy_camera
+  DATA=${DUMMY_DATA:-data/dummy_camera}
   echo "== 0 Datos ficticios con cámara en $DATA =="
   mkdir -p "$DATA"
   MAKE --out "$DATA/dummy.npz" --episodes "${EPISODES:-80}" --camera
 fi
 
 ls "$DATA"/*.npz >/dev/null 2>&1 || {
-  echo "No hay .npz en $DATA. Graba con scripts/record_demos.sh (il_data genera v2 con cámara)"; exit 1; }
+  echo "No hay .npz en $DATA. Graba con scripts/01_grabar_demos.sh (il_data genera v2 con cámara)"; exit 1; }
 mkdir -p "$OUT"
 
 echo "== 1/5 Control de calidad (incluye cámara: imágenes negras o congeladas) =="
@@ -75,4 +75,4 @@ for m in "${MODELS[@]}"; do
        --plots "$(dirname "$m")/plots" > /dev/null
 done
 COMPARE --models "${MODELS[@]}" --data "$DATA" --out "$OUT/comparativa"
-echo "Modelos en $OUT. Para conducir con la CNN: policy_type:=il_policy model_path:=\$HOME/ros2_ws/$OUT/cnn/best.pt"
+echo "Modelos en $OUT. Para conducir con la CNN: policy_type:=il_policy model_path:=$(realpath "$OUT")/cnn/best.pt"

@@ -6,7 +6,7 @@
 
 ## 1. Qué está guardado y qué no
 
-- **En GitHub**, rama `feature/il-expert`: paquete `ros2_ws/src/navil_expert/`, mapa `ros2_ws/maps/warehouse.yaml` y `warehouse.pgm`, y código que se haya confirmado y subido.
+- **En GitHub**, rama `main`: paquete `ros2_ws/src/navil_expert/`, mapa `ros2_ws/maps/warehouse.yaml` y `warehouse.pgm`, y código que se haya confirmado y subido.
 - **No queda guardado en GitHub**: contenedor e imagen Docker, sesiones de Gazebo/Nav2/RViz, cambios realizados *dentro* del contenedor fuera del volumen compartido, instalaciones puntuales en el contenedor y archivos sin commit.
 - La imagen utilizada en la universidad se llamaba **`robotica_inteligente_grado:latest`**, con ROS 2 Jazzy y los paquetes de simulación. Si la universidad también la elimina, habrá que recuperarla a través del entorno/material de la asignatura; **este repositorio por sí solo no la reconstruye necesariamente**. No utilizar el `docker/compose.yaml` del repositorio sin revisarlo: se creó inicialmente para otro entorno (WSL).
 
@@ -16,11 +16,11 @@ En una terminal de Ubuntu:
 
 ```bash
 # Si la carpeta NavIL aún no existe:
-git clone --branch feature/il-expert https://github.com/amr300-ua/NavIL.git ~/NavIL
+git clone --branch main https://github.com/amr300-ua/NavIL.git ~/NavIL
 
 # Si ya existe, no la clones de nuevo; actualízala:
 cd ~/NavIL
-git switch feature/il-expert
+git switch main
 git pull --ff-only
 
 # Verificar la rama y la presencia del mapa:
@@ -224,9 +224,9 @@ Si hay cambios válidos en archivos del proyecto, añadirlos expresamente, crear
 
 ```bash
 # EJEMPLO: sustituir la ruta por los archivos que de verdad hayan cambiado.
-git add INSTRUCCIONES_ENTORNO.md
+git add docs/INSTRUCCIONES_ENTORNO.md
 git commit -m "Documentar recuperacion del entorno ROS 2 y Nav2"
-git -c credential.helper= push origin feature/il-expert
+git -c credential.helper= push origin main
 git status -sb
 ```
 

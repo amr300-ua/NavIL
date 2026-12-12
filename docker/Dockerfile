@@ -86,14 +86,14 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # ============================================================================
-# 6. Instalación completa de la pila de Manipulación Industrial (UR3e + MoveIt2)
+# 6. Instalación de RKO-LIO
 # ============================================================================
 RUN apt-get update && apt-get install -y \
     ros-jazzy-rko-lio \
     && rm -rf /var/lib/apt/lists/*
 
 # ============================================================================
-# 7. Instalación de RKO-LIO
+# 7. Pila de Manipulación Industrial (UR3e + MoveIt2)
 # ============================================================================
 RUN apt-get update && apt-get install -y \
     ros-jazzy-ur \
@@ -104,11 +104,10 @@ RUN apt-get update && apt-get install -y \
 # Inicializar rosdep
 RUN rosdep init && rosdep update
 
-# PyTorch (CPU) para el módulo il_policy
+# PyTorch (CPU) para il_policy / il_control y matplotlib para las gráficas
 RUN pip3 install --no-cache-dir --break-system-packages \
-    torch --index-url https://download.pytorch.org/whl/cpu
-    
-RUN apt-get update && apt-get install -y python3-pytest
+    torch --index-url https://download.pytorch.org/whl/cpu \
+    && pip3 install --no-cache-dir --break-system-packages matplotlib pyyaml
 
 # ============================================================================
 # 8. Creación de Usuario No-Root (CORREGIDO PARA UBUNTU 24.04)
@@ -138,7 +137,8 @@ RUN echo "source /opt/ros/jazzy/setup.bash" >> /home/$USERNAME/.bashrc \
     && echo "export TURTLEBOT4_MODEL=standard" >> /home/$USERNAME/.bashrc \
     && echo "export GZ_VERSION=harmonic" >> /home/$USERNAME/.bashrc \
     && echo "if [ -f /home/$USERNAME/ros2_ws/install/setup.bash ]; then source /home/$USERNAME/ros2_ws/install/setup.bash; fi" >> /home/$USERNAME/.bashrc \
-    && echo "export QT_X11_NO_MITSHM=1" >> /home/$USERNAME/.bashrc
+    && echo "export QT_X11_NO_MITSHM=1" >> /home/$USERNAME/.bashrc \
+    && echo "export ROS_DOMAIN_ID=2" >> /home/$USERNAME/.bashrc
 
 # Establecer el directorio de trabajo por defecto en el workspace
 WORKDIR /home/$USERNAME/ros2_ws

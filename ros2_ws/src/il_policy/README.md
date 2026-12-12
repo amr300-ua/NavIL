@@ -28,7 +28,7 @@ cnn (ciclo 3):     cámara 64×64 → conv 32 → 64 → 96 → 128 (stride 2) �
 | `config/experimentos.yaml` | Variantes de los experimentos finales |
 | `test/` | 43 tests con pytest (11 del ciclo 3 en `test_multimodal.py`, 8 del ciclo 4 en `test_cycle4.py`) |
 
-Scripts en `ros2_ws/scripts/`: `record_demos.sh` (grabar el dataset), `train_policy.sh` (entrenar y evaluar la MLP), `train_policy_camera.sh` (ciclo 3: MLP frente a CNN con cámara) `experimentos_finales.sh` (ciclo 4: validación cruzada objetivo final vs subobjetivo) y `train_policy_dummy.sh` (prueba rápida con datos ficticios).
+Scripts en `ros2_ws/scripts/`: `01_grabar_demos.sh` (grabar el dataset), `02_entrenar_mlp.sh` (entrenar y evaluar la MLP), `03_comparar_camara.sh` (ciclo 3: MLP frente a CNN con cámara) `04_experimentos_finales.sh` (ciclo 4: validación cruzada objetivo final vs subobjetivo) y `00_prueba_datos_ficticios.sh` (prueba rápida con datos ficticios).
 
 ## Instalación (dentro del contenedor)
 
@@ -45,10 +45,10 @@ source install/setup.bash
 
 ### 1. Grabar demostraciones
 
-Con Gazebo, localización, Nav2 y RViz en marcha y la pose inicial dada (ver `INSTRUCCIONES_ENTORNO.md`):
+Con Gazebo, localización, Nav2 y RViz en marcha y la pose inicial dada (ver `docs/INSTRUCCIONES_ENTORNO.md`):
 
 ```bash
-./scripts/record_demos.sh
+./scripts/01_grabar_demos.sh
 ```
 
 Recorre los objetivos del escenario `demostraciones` de `navil_expert/config/scenarios.yaml`. Cada objetivo es un episodio: `navil-record` graba, `goal_sender` manda el objetivo a Nav2 y `navil-bag-to-dataset` lo convierte en `data/nav2_runs/episodio_XXX.npz` y `episodio_XXX.metadata.json`, este último con `outcome` `success` o `failed`. Si se interrumpe, al relanzarlo continúa donde lo dejó.
@@ -58,16 +58,16 @@ Variables: `SCENARIO`, `START_ID`, `GOAL_TIMEOUT` y `CMD_VEL_TYPE`. Esta última
 ### 2. Entrenar y evaluar
 
 ```bash
-./scripts/train_policy.sh                 # QC → train → test + gráficas  (models/mlp/)
-SWEEP=1 ABLATION=1 ./scripts/train_policy.sh
+./scripts/02_entrenar_mlp.sh                 # QC → train → test + gráficas  (models/ciclo2_mlp/)
+SWEEP=1 ABLATION=1 ./scripts/02_entrenar_mlp.sh
 ```
 
 Paso a paso:
 
 ```bash
 ros2 run il_policy inspect_dataset --data data/nav2_runs
-ros2 run il_policy train    --data data/nav2_runs --out models/mlp
-ros2 run il_policy evaluate --model models/mlp/best.pt --data data/nav2_runs --plots models/mlp/plots
+ros2 run il_policy train    --data data/nav2_runs --out models/ciclo2_mlp
+ros2 run il_policy evaluate --model models/ciclo2_mlp/best.pt --data data/nav2_runs --plots models/ciclo2_mlp/plots
 ros2 run il_policy sweep    --data data/nav2_runs --out models/sweep --grid hiperparametros
 ```
 
@@ -75,7 +75,7 @@ ros2 run il_policy sweep    --data data/nav2_runs --out models/sweep --grid hipe
 
 ```bash
 ros2 launch il_control closed_loop.launch.py scenario:=ruta_validada repetitions:=5 \
-     policy_type:=il_policy model_path:=$HOME/ros2_ws/models/mlp/best.pt
+     policy_type:=il_policy model_path:=$HOME/ros2_ws/models/ciclo2_mlp/best.pt
 ```
 
 ## Ciclo 3: modelo mejorado con cámara
@@ -95,8 +95,8 @@ Desde el ciclo 3, `il_data` guarda también la cámara (`/oakd/rgb/preview/image
 Los `.npz` v2 van en su propia carpeta: no se pueden mezclar con v1 (`load_npz` da error). El script entrena tres modelos sobre los **mismos episodios de test** y los compara:
 
 ```bash
-DATA=data/nav2_runs_v2 ./scripts/train_policy_camera.sh      # -> models/ciclo3/{mlp_v2,cnn,cnn_camara,comparativa}
-DUMMY=1 USE_SOURCE=1 ./scripts/train_policy_camera.sh        # prueba sin simulador (cámara ficticia)
+DATA=data/nav2_runs_v2 ./scripts/03_comparar_camara.sh      # -> models/ciclo3_camara/{mlp_v2,cnn,cnn_camara,comparativa}
+DUMMY=1 USE_SOURCE=1 ./scripts/03_comparar_camara.sh        # prueba sin simulador (cámara ficticia)
 ```
 
 Paso a paso:
@@ -104,10 +104,10 @@ Paso a paso:
 ```bash
 CFG=install/il_policy/share/il_policy/config
 ros2 run il_policy inspect_dataset --data data/nav2_runs_v2 --config $CFG/policy_cnn.yaml
-ros2 run il_policy train --data data/nav2_runs_v2 --out models/ciclo3/mlp_v2                       # ignora la imagen
-ros2 run il_policy train --data data/nav2_runs_v2 --out models/ciclo3/cnn --config $CFG/policy_cnn.yaml
-ros2 run il_policy train --data data/nav2_runs_v2 --out models/ciclo3/cnn_camara --config $CFG/policy_cnn.yaml --no-lidar
-ros2 run il_policy compare --models models/ciclo3/*/best.pt --data data/nav2_runs_v2 --out models/ciclo3/comparativa
+ros2 run il_policy train --data data/nav2_runs_v2 --out models/ciclo3_camara/mlp_v2                       # ignora la imagen
+ros2 run il_policy train --data data/nav2_runs_v2 --out models/ciclo3_camara/cnn --config $CFG/policy_cnn.yaml
+ros2 run il_policy train --data data/nav2_runs_v2 --out models/ciclo3_camara/cnn_camara --config $CFG/policy_cnn.yaml --no-lidar
+ros2 run il_policy compare --models models/ciclo3_camara/*/best.pt --data data/nav2_runs_v2 --out models/ciclo3_camara/comparativa
 ros2 run il_policy sweep --data data/nav2_runs_v2 --out models/sweep_cam --config $CFG/policy_cnn.yaml --grid camara
 ```
 
@@ -129,7 +129,7 @@ En el ciclo 3, con 29 demos, ningún modelo aprendía el giro (R² w ≈ 0.04). 
 
 | Problema | Cambio | Dónde |
 |---|---|---|
-| Nav2 gira siguiendo su ruta, no hacia el objetivo final (que puede estar a 28 m tras una pared) | **Subobjetivo**: el `goal` es un punto de `/plan` a 1 m por delante del robot | il_data: `record_demos.sh` con `GOAL_SOURCE=plan`, `navil-bag-to-dataset --goal-source plan --lookahead 1.0` |
+| Nav2 gira siguiendo su ruta, no hacia el objetivo final (que puede estar a 28 m tras una pared) | **Subobjetivo**: el `goal` es un punto de `/plan` a 1 m por delante del robot | il_data: `01_grabar_demos.sh` con `GOAL_SOURCE=plan`, `navil-bag-to-dataset --goal-source plan --lookahead 1.0` |
 | Con el objetivo justo detrás, `ángulo/π` salta de +1 a −1: la red ve dos casos opuestos para la misma situación | **`goal_encoding: sincos`**: entrada `[dist, sin, cos]` (93 valores) | `contract.py` |
 | Nav2 arranca a veces marcha atrás (3 % de las muestras), y ahí la relación ángulo → giro se invierte | **`data.drop_reverse: true`** | `dataset.py` |
 | Con 4 episodios de test las cifras cambian mucho según cuáles toquen | **Validación cruzada por episodios** (5 particiones: cada episodio se evalúa una vez) | `crossval.py` |
@@ -138,14 +138,14 @@ En el ciclo 3, con 29 demos, ningún modelo aprendía el giro (R² w ≈ 0.04). 
 
 ```bash
 # 1. Grabar (en el laboratorio, con Gazebo + Nav2): bags con /plan
-GOAL_SOURCE=plan BAGS=data/bags_plan OUT=data/nav2_runs_plan ./scripts/record_demos.sh
+GOAL_SOURCE=plan BAGS=data/bags OUT=data/nav2_runs_plan ./scripts/01_grabar_demos.sh
 
 # 2. Experimentos: convierte cada bag con objetivo final y con subobjetivo, y hace la validación cruzada
-./scripts/experimentos_finales.sh                 # ~1 h en CPU con la CNN
-SKIP_CNN=1 ./scripts/experimentos_finales.sh      # solo las MLP: unos minutos
+./scripts/04_experimentos_finales.sh                 # ~1 h en CPU con la CNN
+SKIP_CNN=1 ./scripts/04_experimentos_finales.sh      # solo las MLP: unos minutos
 ```
 
-Resultado en `models/final/`: `crossval_summary.csv` (una fila por dataset × variante), `crossval.png` (gráfica para la memoria) y, en cada subcarpeta, `crossval_folds.csv` con el detalle por partición. Las variantes están en `config/experimentos.yaml`:
+Resultado en `models/ciclo4_final/`: `crossval_summary.csv` (una fila por dataset × variante), `crossval.png` (gráfica para la memoria) y, en cada subcarpeta, `crossval_folds.csv` con el detalle por partición. Las variantes están en `config/experimentos.yaml`:
 
 | variante | qué cambia |
 |---|---|
@@ -163,14 +163,14 @@ Para leer la tabla: cada celda es el valor **agrupado** (todas las predicciones 
 Elige la mejor variante de la tabla y entrénala una vez con el split normal (o coge el `best.pt` de una partición):
 
 ```bash
-ros2 run il_policy train --data data/final_plan --out models/final/mejor \
+ros2 run il_policy train --data data/final_plan --out models/ciclo4_final/mejor \
      --goal-encoding sincos --drop-reverse --goal-max-dist 2.0
 ```
 
 * **`sincos` no cambia nada en il_control**: `ILPolicy.predict` sigue recibiendo `goal = [dist, ángulo]` y hace la conversión por dentro.
 * **El subobjetivo sí**: il_control tiene que suscribirse a `/plan` y pasar como `goal` el punto a 1 m (el mismo `lookahead`), con `il_data.dataset_utils.punto_lookahead` y `calcular_objetivo_relativo`. Nav2 sigue planificando y la red sustituye solo al controlador local.
 
-Prueba sin ROS: `DUMMY=1 USE_SOURCE=1 EPOCHS=4 ./scripts/experimentos_finales.sh` (unos 3 min).
+Prueba sin ROS: `DUMMY=1 USE_SOURCE=1 EPOCHS=4 ./scripts/04_experimentos_finales.sh` (unos 3 min).
 
 ## Preparación de los datos (`data:` en `policy_mlp.yaml`)
 
@@ -203,7 +203,7 @@ Cada `.npz` de `il_data` trae estas claves:
 ```python
 from il_policy.policy import ILPolicy
 
-policy = ILPolicy.load('models/mlp/best.pt')   # o ILPolicy.untrained() sin modelo
+policy = ILPolicy.load('models/ciclo2_mlp/best.pt')   # o ILPolicy.untrained() sin modelo
 v, w = policy.predict({'scan': scan_90, 'goal': [dist, ang]})
 ```
 
@@ -211,7 +211,7 @@ v, w = policy.predict({'scan': scan_90, 'goal': [dist, ang]})
 * La salida va recortada a `v_max = 0.30 m/s` y `w_max = 1.5 rad/s` y nunca es NaN. La seguridad (parada por obstáculo, watchdogs, selector experto/política) está en `il_control`.
 * Lanza `ValueError`/`KeyError` si la observación no cumple el contrato.
 
-**Modelos con cámara (ciclo 3).** Se cargan igual (`ILPolicy.load('models/ciclo3/cnn/best.pt')`) y `policy.uses_image` vale `True`. En ese caso la observación debe llevar además la imagen, con el **mismo preprocesado que il_data**:
+**Modelos con cámara (ciclo 3).** Se cargan igual (`ILPolicy.load('models/ciclo3_camara/cnn/best.pt')`) y `policy.uses_image` vale `True`. En ese caso la observación debe llevar además la imagen, con el **mismo preprocesado que il_data**:
 
 ```python
 from il_policy.policy import image_from_msg      # usa il_data.image_utils.decode_rgb_image
@@ -225,7 +225,7 @@ Si falta `'image'`, `predict` lanza `KeyError`: hay que publicar velocidad 0, ig
 ## Prueba sin simulador
 
 ```bash
-USE_SOURCE=1 ./scripts/train_policy_dummy.sh
+USE_SOURCE=1 ./scripts/00_prueba_datos_ficticios.sh
 python3 -m pytest src/il_policy/test
 ```
 

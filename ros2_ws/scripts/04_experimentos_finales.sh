@@ -8,15 +8,15 @@
 #   4. tabla y gráfica conjunta en $OUT/crossval_summary.{csv,json} y crossval.png
 #
 # Uso, desde ros2_ws/ con el workspace compilado y cargado (no hace falta Gazebo):
-#   ./scripts/experimentos_finales.sh                          # bags de data/bags_plan
-#   BAGS=data/otra_carpeta ./scripts/experimentos_finales.sh
-#   SKIP_CNN=1 ./scripts/experimentos_finales.sh               # solo MLP (minutos en vez de ~1 h)
-#   ONLY="mlp_ciclo3 mlp_sincos" EPOCHS=20 ./scripts/experimentos_finales.sh
-#   DUMMY=1 USE_SOURCE=1 ./scripts/experimentos_finales.sh     # prueba sin ROS con datos ficticios
+#   ./scripts/04_experimentos_finales.sh                          # bags de data/bags
+#   BAGS=data/otra_carpeta ./scripts/04_experimentos_finales.sh
+#   SKIP_CNN=1 ./scripts/04_experimentos_finales.sh               # solo MLP (minutos en vez de ~1 h)
+#   ONLY="mlp_ciclo3 mlp_sincos" EPOCHS=20 ./scripts/04_experimentos_finales.sh
+#   DUMMY=1 USE_SOURCE=1 ./scripts/04_experimentos_finales.sh     # prueba sin ROS con datos ficticios
 set -euo pipefail
 
-BAGS=${BAGS:-data/bags_plan}
-OUT=${OUT:-models/final}
+BAGS=${BAGS:-data/bags}
+OUT=${OUT:-models/ciclo4_final}
 FOLDS=${FOLDS:-5}
 LOOKAHEAD=${LOOKAHEAD:-1.0}
 PLAN_GOAL_MAX_DIST=${PLAN_GOAL_MAX_DIST:-2.0}   # normalización de la distancia al subobjetivo
@@ -50,7 +50,7 @@ if [[ "${DUMMY:-0}" == "1" ]]; then
   cp -f "$DATA_GOAL/dummy.npz" "$DATA_PLAN/dummy.npz"
 else
   ls -d "$BAGS"/episodio_* >/dev/null 2>&1 || {
-    echo "No hay bags en $BAGS. Graba con: GOAL_SOURCE=plan BAGS=$BAGS ./scripts/record_demos.sh"; exit 1; }
+    echo "No hay bags en $BAGS. Graba con: BAGS=$BAGS ./scripts/01_grabar_demos.sh"; exit 1; }
   mkdir -p "$DATA_GOAL" "$DATA_PLAN" "$BAGS/logs"
   for bag in "$BAGS"/episodio_*; do
     [[ -d "$bag" ]] || continue

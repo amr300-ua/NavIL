@@ -10,8 +10,9 @@
 # dada con "2D Pose Estimate", y el workspace compilado y cargado (source).
 #
 # Uso, desde ros2_ws/:
-#   ./scripts/record_demos.sh                                  # escenario "demostraciones"
-#   SCENARIO=ruta_validada START_ID=100 ./scripts/record_demos.sh
+#   ./scripts/01_grabar_demos.sh                                  # escenario "ruta_validada" (3 objetivos, prueba)
+#   SCENARIO=demostraciones ./scripts/01_grabar_demos.sh          # dataset completo (30 objetivos)
+#   SCENARIO=ruta_validada START_ID=100 ./scripts/01_grabar_demos.sh
 #
 # Si se corta (Ctrl+C), al relanzarlo se saltan los episodios ya convertidos.
 set -uo pipefail
@@ -19,10 +20,11 @@ set -m   # el grabador en segundo plano debe recibir SIGINT (como Ctrl+C) para c
 
 SCENARIO=${SCENARIO:-ruta_validada} #valor por defecto
 SCENARIOS_FILE=${SCENARIOS_FILE:-src/navil_expert/config/scenarios.yaml}
-BAGS=${BAGS:-data/prueba_bags}
-OUT=${OUT:-data/nav2_runs}            
+BAGS=${BAGS:-data/bags}
+OUT=${OUT:-data/nav2_runs}
 START_ID=${START_ID:-1}                        # episode_id del primer objetivo
 GOAL_TIMEOUT=${GOAL_TIMEOUT:-900}              # s máximos por objetivo
+GOAL_SOURCE=${GOAL_SOURCE:-goal}                # goal = objetivo final | plan = subobjetivo sobre /plan
 CMD_VEL_TYPE=${CMD_VEL_TYPE:-twist-stamped}    # twist | twist-stamped (ros2 topic info /cmd_vel_nav)
 SIM=(--ros-args -p use_sim_time:=true)
 
@@ -72,7 +74,7 @@ for i in "${!GOALS[@]}"; do
   stop_recorder "$rec_pid"; rec_pid=
 
   if ros2 run il_data navil-bag-to-dataset "$BAGS/$name" "$OUT/$name.npz" --outcome "$outcome" \
-       > "$BAGS/logs/$name.convert.log" 2>&1; then
+       --goal-source "$GOAL_SOURCE" > "$BAGS/logs/$name.convert.log" 2>&1; then
     echo "[$name] $outcome — $(grep -o 'Dataset guardado: [0-9]* muestras' "$BAGS/logs/$name.convert.log")"
     [[ $outcome == success ]] && ok=$((ok + 1)) || fail=$((fail + 1))
   else

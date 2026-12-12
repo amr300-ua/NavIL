@@ -1,0 +1,12 @@
+# Ajustes para Windows + WSL2 (WSLg). Se usa junto a compose.yaml:
+#   docker compose -f docker/compose.yaml -f docker/compose.wsl.yaml up -d --build
+services:
+  robotica:
+    environment:
+      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY}
+      - XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
+      - NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute,display
+    volumes:
+      - /mnt/wslg:/mnt/wslg
+      - /usr/lib/wsl/lib:/usr/lib/wsl/lib:ro
+    gpus: all

@@ -116,7 +116,7 @@ ros2 run il_data navil-bag-to-dataset bags/ejecucion data/ejecucion/
 
 ### Recogida automatizada de Lucas y comparación v1/v2
 
-El `ros2_ws/scripts/record_demos.sh` del ZIP de Lucas graba un rosbag por
+El `ros2_ws/scripts/01_grabar_demos.sh` del ZIP de Lucas graba un rosbag por
 waypoint usando `goal_sender`; al convertir, el conversor detecta la cámara y
 genera v2 por defecto. Ese script pasa un ID y un resultado, pero no pasa el
 nombre del escenario al grabador. Para que el informe pueda filtrar escenarios,
@@ -133,8 +133,8 @@ AMCL y Nav2 activos:
 
 ```bash
 cd ~/ros2_ws
-./scripts/record_demos.sh
-SCENARIO=ida_vuelta START_ID=100 ./scripts/record_demos.sh
+./scripts/01_grabar_demos.sh
+SCENARIO=ida_vuelta START_ID=100 ./scripts/01_grabar_demos.sh
 ```
 
 El script de Lucas puede borrar el rosbag previo del mismo ID si no encuentra
@@ -146,7 +146,7 @@ imagen desactivada y guarda el resultado en otro directorio:
 
 ```bash
 ros2 run il_data navil-bag-to-dataset \
-  data/prueba_bags/episodio_001 \
+  data/bags/episodio_001 \
   data/ciclo4/v1/episodio_001.npz \
   --image-topic off --outcome success
 ```

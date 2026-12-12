@@ -1,3 +1,12 @@
+# Contenedor NavIL para Linux con X11 (puestos del laboratorio).
+# Lo normal es usar ./docker/lanzar_contenedor.sh, que hace esto mismo.
+#
+#   xhost +local:docker
+#   docker compose -f docker/compose.yaml up -d --build
+#   docker exec -it --user developer navil-robotica bash
+#
+# En Windows/WSL2 añade el fichero de WSL:
+#   docker compose -f docker/compose.yaml -f docker/compose.wsl.yaml up -d --build
 services:
   robotica:
     build:
@@ -5,30 +14,21 @@ services:
       dockerfile: Dockerfile
     image: navil-ros2:jazzy
     container_name: navil-robotica
-
+    user: developer
     stdin_open: true
     tty: true
-
     environment:
-      - DISPLAY=${DISPLAY}
-      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY}
-      - XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
+      - DISPLAY=${DISPLAY:-:0}
       - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=2
       - NVIDIA_VISIBLE_DEVICES=all
-      - NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute,display
-
+      - NVIDIA_DRIVER_CAPABILITIES=all
     volumes:
       - ../ros2_ws:/home/developer/ros2_ws
-      - /mnt/wslg:/mnt/wslg
-      - /tmp/.X11-unix:/tmp/.X11-unix:ro
-      - /usr/lib/wsl/lib:/usr/lib/wsl/lib:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
     devices:
       - /dev/dri:/dev/dri
     working_dir: /home/developer/ros2_ws
-
     network_mode: host
     ipc: host
-
-    gpus: all
-
     command: sleep infinity
