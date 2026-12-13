@@ -25,6 +25,7 @@ El script compila el workspace, pasa los tests de los cuatro paquetes, ejecuta t
 | `rapido` (por defecto) | `./ejecutar.sh` | Contenedor | ~5-10 min | Compilación + tests + ciclos 1-4 con datos sintéticos + bucle cerrado en el simulador ligero de `il_control` |
 | `datos` | `./ejecutar.sh datos` | Demos en `data/nav2_runs` | ~15-60 min | Entrena y evalúa (MLP, CNN con cámara, validación cruzada) con demostraciones reales ya grabadas |
 | `completo` | `./ejecutar.sh completo` | Contenedor con pantalla (Gazebo) | ~1-2 h | Lanza Gazebo + AMCL + Nav2, graba las demos del experto, entrena y hace que la política conduzca el robot en Gazebo |
+| `evaluacion` | `./ejecutar.sh evaluacion` | Contenedor con pantalla (Gazebo) | ~1-2 h | Evaluación comparativa en bucle cerrado: Nav2 vs MLP vs CNN multimodal en `pasillo_giro`, `obstaculos` y `no_visto`, con tabla y gráficas |
 | `tests` | `./ejecutar.sh tests` | Contenedor | ~1 min | Solo compilación y tests |
 
 Variables útiles: `SCENARIO=demostraciones` (ruta de grabación), `EVAL_SCENARIO=ruta_validada REPS=3` (evaluación en Gazebo), `INITIAL_POSE="0,0,0"`, `SKIP_CNN=1`, `EPOCHS=N`. Ver la cabecera de `ros2_ws/ejecutar.sh`.
@@ -84,7 +85,7 @@ Interfaces entre módulos: `/navil/goal_pose` (`geometry_msgs/PoseStamped`), `/n
 |---|---|---|---|
 | 1 | MLP con datos sintéticos (tubería de extremo a extremo) | `scripts/00_prueba_datos_ficticios.sh` | `models/ciclo1_mlp_ficticio/` |
 | 2 | Demostraciones reales de Nav2 (29 episodios) y MLP LiDAR + objetivo; bucle cerrado con métricas | `scripts/01_grabar_demos.sh`, `scripts/02_entrenar_mlp.sh` | `models/ciclo2_mlp/` |
-| 3 | Cámara RGB: MLP vs CNN multimodal vs CNN solo cámara sobre el mismo test | `scripts/03_comparar_camara.sh` | `models/ciclo3_camara/` |
+| 3 | Cámara RGB: MLP vs CNN multimodal vs CNN solo cámara sobre el mismo test; evaluación comparativa en bucle cerrado (Nav2 vs MLP vs multimodal) en 3 escenarios | `scripts/03_comparar_camara.sh`, `scripts/05_evaluacion_bucle_cerrado.sh` | `models/ciclo3_camara/` (+ `resultados/evaluacion/`) |
 | 4 | Validación cruzada por episodios: objetivo final vs subobjetivo sobre `/plan`, codificación del ángulo | `scripts/04_experimentos_finales.sh` | se genera en `resultados/` |
 
 Las evidencias de ejecuciones reales del experto en Gazebo están en `ros2_ws/evidencias/experto/` (`navegacion_nav2/` e `integracion_il_data/`).
@@ -139,6 +140,9 @@ SCENARIO=demostraciones ./scripts/01_grabar_demos.sh    # con Gazebo + AMCL + Na
 # La política conduce en Gazebo (sin Nav2 lanzado)
 ros2 launch il_control closed_loop.launch.py scenario:=ruta_validada repetitions:=3 \
      policy_type:=il_policy model_path:=$HOME/ros2_ws/models/ciclo2_mlp/best.pt initial_pose:="0,0,0"
+
+# Ciclo 3: comparativa en bucle cerrado (lanza Gazebo + AMCL + Nav2 por su cuenta)
+REPS=5 ./scripts/05_evaluacion_bucle_cerrado.sh             # -> resultados/evaluacion
 
 python3 scripts/resumen_resultados.py resultados/rapido --models models   # tablas en RESUMEN.md
 ```

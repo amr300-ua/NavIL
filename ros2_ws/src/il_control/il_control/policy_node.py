@@ -8,8 +8,13 @@
   ejecutarse en *modo sombra* mientras conduce Nav2 (para medir MAE online).
 * Diagnóstico en tópicos privados (``~/inference_time_ms``, ``~/goal_reached``,
   ``~/observation``), para poder lanzar varias instancias (p. ej. experto mock).
-* Si faltan datos (sin LiDAR reciente, sin objetivo o sin TF) no publica nada:
-  el watchdog del mux lo detecta como ``cmd_timeout`` y para el robot.
+* Modelos con cámara (ciclo 3, ``ILPolicy.uses_image``): se suscribe a la
+  cámara y decodifica la última imagen en cada ciclo con
+  ``il_data.image_utils.decode_rgb_image``, la misma función que generó el
+  dataset (RGB uint8 128x128). Solo se decodifica a la frecuencia de control.
+* Si faltan datos (sin LiDAR o imagen recientes, sin objetivo o sin TF) no
+  publica nada: el watchdog del mux lo detecta como ``cmd_timeout`` y para el
+  robot.
 """
 
 import time
@@ -46,6 +51,8 @@ class PolicyNode(Node):
         p('lidar_yaw_offset', 0.0)
         p('scan_reduction', 'interp')
         p('scan_timeout', 0.5)
+        p('camera_topic', '/oakd/rgb/preview/image_raw')
+        p('camera_timeout', 0.5)
         p('goal_tolerance', 0.25)
         p('publish_observation', False)
         g = lambda n: self.get_parameter(n).value  # noqa: E731
@@ -65,6 +72,13 @@ class PolicyNode(Node):
         if ptype not in POLICY_TYPES:
             raise ValueError(f"policy_type '{ptype}' no válido: {POLICY_TYPES}")
         self.policy = make_policy(ptype, g('model_path'), g('device'))
+        self.camera_timeout = float(g('camera_timeout'))
+        self.image_msg = None
+        self.image_t = None
+        self._decode_image = None
+        if self.policy.uses_image:
+            from il_data.image_utils import decode_rgb_image  # mismo código que el dataset
+            self._decode_image = decode_rgb_image
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -79,6 +93,10 @@ class PolicyNode(Node):
                                  qos_profile_sensor_data)
         self.create_subscription(PoseStamped, g('goal_topic'), self._on_goal,
                                  QoSProfile(depth=1))
+        if self.policy.uses_image:
+            from sensor_msgs.msg import Image
+            self.create_subscription(Image, g('camera_topic'), self._on_image,
+                                     qos_profile_sensor_data)
         self.cmd_pub = self.create_publisher(twist_type(self.stamped), g('output_topic'), 10)
         self.lat_pub = self.create_publisher(Float32, '~/inference_time_ms', 10)
         self.reached_pub = self.create_publisher(Bool, '~/goal_reached', 10)
@@ -90,7 +108,8 @@ class PolicyNode(Node):
             f'Política: {self.policy.describe()} | {rate:.1f} Hz | '
             f"salida {g('output_topic')} ({'TwistStamped' if self.stamped else 'Twist'}) | "
             f'scan -> {self.policy.scan_size} sectores ({self.reduction}) | '
-            f"objetivo {g('goal_topic')}")
+            f"objetivo {g('goal_topic')}"
+            + (f" | cámara {g('camera_topic')}" if self.policy.uses_image else ''))
 
     # ---------------------------------------------------------------- entradas
     def _on_scan(self, msg: LaserScan):
@@ -103,6 +122,10 @@ class PolicyNode(Node):
                 self.get_logger().info(
                     f"Yaw de '{msg.header.frame_id}' respecto a '{self.base_frame}': "
                     f'{self.lidar_yaw:+.3f} rad (desde TF)')
+
+    def _on_image(self, msg):
+        # Solo se guarda: decodificar aquí costaría CPU a la frecuencia de la cámara
+        self.image_msg, self.image_t = msg, now_s(self)
 
     def _on_goal(self, msg: PoseStamped):
         self.goal = msg
@@ -133,6 +156,11 @@ class PolicyNode(Node):
         if self.goal is None:
             log.info('Esperando objetivo...', throttle_duration_sec=5.0)
             return
+        if self.policy.uses_image and (self.image_msg is None
+                                       or now_s(self) - self.image_t > self.camera_timeout):
+            log.warn('Sin imagen reciente de la cámara: no se publica comando',
+                     throttle_duration_sec=2.0)
+            return
         if not self._lidar_tf_ok:
             log.warn('Sin TF del LiDAR todavía; usando lidar_yaw_offset',
                      throttle_duration_sec=5.0)
@@ -158,6 +186,8 @@ class PolicyNode(Node):
                 self.reduction)
             obs = {'scan': scan90, 'goal': [goal[0], goal[1]]}
             t0 = time.perf_counter()
+            if self.policy.uses_image:
+                obs['image'] = self._decode_image(self.image_msg)
             v, w = self.policy.predict(obs)
             self.lat_pub.publish(Float32(data=(time.perf_counter() - t0) * 1e3))
         except Exception as e:  # el robot nunca debe quedarse con el último comando

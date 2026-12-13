@@ -17,6 +17,7 @@ class PolicyBackend:
     """Interfaz mínima. ``scan_size`` y ``max_range`` definen el preprocesado."""
 
     name = 'base'
+    uses_image = False          # True si el modelo necesita la cámara (contrato v2)
     scan_size = 90
     max_range = 12.0
     v_max = 0.30
@@ -132,13 +133,16 @@ class ILPolicyBackend(PolicyBackend):
         self.scan_size = int(cfg.scan_size)
         self.max_range = float(cfg.scan_max_range)
         self.v_max, self.w_max = float(cfg.v_max), float(cfg.w_max)
+        self.uses_image = bool(getattr(self._policy, 'uses_image', False))
         self.model_path = model_path or '<sin entrenar>'
 
     def predict(self, observation: Mapping) -> Tuple[float, float]:
         return self._policy.predict(observation)
 
     def describe(self) -> str:
-        return f'il_policy ({self.model_path})'
+        cam = ' + cámara' if self.uses_image else ''
+        return (f'il_policy ({self.model_path}) | LiDAR{cam} | '
+                f'v_max {self.v_max:.2f} m/s, w_max {self.w_max:.2f} rad/s')
 
 
 def make_policy(policy_type: str, model_path: str = '', device: str = 'cpu') -> PolicyBackend:

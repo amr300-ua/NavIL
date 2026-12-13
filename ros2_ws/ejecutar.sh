@@ -14,6 +14,10 @@
 #   completo  (CON Gazebo, ~1-2 h) lanza Gazebo + AMCL + Nav2, graba las
 #             demostraciones del experto, entrena los modelos y evalúa la
 #             política aprendida conduciendo el TurtleBot 4 en Gazebo.
+#   evaluacion  (CON Gazebo, ~1-2 h) ciclo 3 de il_control: Nav2 vs MLP vs
+#             CNN multimodal en bucle cerrado en pasillo_giro, obstaculos y
+#             no_visto, con los modelos ya entrenados de models/. Tabla y
+#             gráficas en resultados/evaluacion/ (scripts/05_evaluacion_bucle_cerrado.sh).
 #   tests     solo compila y pasa los tests.
 #
 #   Resultados en resultados/<modo>/ y resumen en resultados/<modo>/RESUMEN.md
@@ -24,6 +28,10 @@
 #   INITIAL_POSE="0,0,0"     pose inicial del robot en el mapa (x,y,yaw_grados)
 #   SKIP_CNN=1               omite las CNN en los experimentos finales (más rápido)
 #   EPOCHS=N                 limita las épocas de entrenamiento
+#
+# Variables opcionales (evaluacion): REPS=5, ESCENARIOS="pasillo_giro obstaculos
+#   no_visto", CONTROLADORES="nav2 mlp multimodal", MODELO_MLP=..., MODELO_MULTIMODAL=...,
+#   START_MODE=teleport|goal (ver la cabecera de scripts/05_evaluacion_bucle_cerrado.sh)
 # =============================================================================
 set -uo pipefail
 
@@ -45,9 +53,9 @@ ejecutar_paso() {  # ejecutar_paso "nombre" comando... (no aborta si falla)
 }
 
 case "$MODO" in
-  rapido|datos|completo|tests) ;;
+  rapido|datos|completo|evaluacion|tests) ;;
   -h|--help|help) sed -n 2,30p "$0"; exit 0 ;;
-  *) error "Modo desconocido: $MODO (rapido | datos | completo | tests)"; exit 2 ;;
+  *) error "Modo desconocido: $MODO (rapido | datos | completo | evaluacion | tests)"; exit 2 ;;
 esac
 mkdir -p "$RES"
 exec > >(tee "$RES/ejecucion.log") 2>&1
@@ -62,7 +70,8 @@ if [[ -f /opt/ros/jazzy/setup.bash ]]; then
   set +u; source /opt/ros/jazzy/setup.bash; set -u
   CON_ROS=1
 else
-  [[ "$MODO" == completo ]] && { error "El modo completo necesita ROS 2 Jazzy (contenedor)"; exit 1; }
+  [[ "$MODO" == completo || "$MODO" == evaluacion ]] && {
+    error "El modo $MODO necesita ROS 2 Jazzy (contenedor)"; exit 1; }
   aviso "ROS 2 no encontrado: se ejecuta desde src/ sin colcon y sin bucle cerrado"
 fi
 
@@ -255,6 +264,15 @@ if [[ "$MODO" == completo ]]; then
   fi
   paso "Parando la simulación"
   parar_todo
+fi
+
+# -----------------------------------------------------------------------------
+# 6b. Modo evaluacion: comparativa en bucle cerrado en Gazebo (ciclo 3, il_control)
+# -----------------------------------------------------------------------------
+if [[ "$MODO" == evaluacion ]]; then
+  paso "Evaluación comparativa en bucle cerrado: Nav2 vs MLP vs CNN multimodal (Gazebo)"
+  ejecutar_paso "evaluación comparativa" env OUT="$RES" INITIAL_POSE="$INITIAL_POSE" \
+      ./scripts/05_evaluacion_bucle_cerrado.sh
 fi
 
 # -----------------------------------------------------------------------------

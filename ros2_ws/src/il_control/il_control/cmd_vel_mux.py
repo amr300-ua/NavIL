@@ -153,7 +153,7 @@ class CmdVelMux(Node):
                 self.get_logger().warn(msg)
             else:
                 self.get_logger().info(msg)
-                
+
             self.counts[res.reason] = self.counts.get(res.reason, 0) + 1
             self.reason = res.reason
         self.out_pub.publish(make_cmd(res.v, res.w, self.out_stamped,

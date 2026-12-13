@@ -45,14 +45,19 @@ def _setup(context):
             params[node][prm] = _as_bool(lc('use_stamped'))
     sim_time = _as_bool(lc('use_sim_time'))
     params_file = lc('params_file')
-    return [
+    nodes = [
         Node(package='il_control', executable='policy_node', name='il_policy_node',
              output='screen', emulate_tty=True,
              parameters=[params_file, params['il_policy_node'], {'use_sim_time': sim_time}]),
-        Node(package='il_control', executable='cmd_vel_mux', name='cmd_vel_mux',
-             output='screen', emulate_tty=True,
-             parameters=[params_file, params['cmd_vel_mux'], {'use_sim_time': sim_time}]),
     ]
+    # Sin mux cuando Nav2 publica directamente en /cmd_vel (evaluación del
+    # experto sin remapeo): la política sigue corriendo en sombra.
+    if _as_bool(lc('with_mux')):
+        nodes.append(Node(package='il_control', executable='cmd_vel_mux', name='cmd_vel_mux',
+                          output='screen', emulate_tty=True,
+                          parameters=[params_file, params['cmd_vel_mux'],
+                                      {'use_sim_time': sim_time}]))
+    return nodes
 
 
 def generate_launch_description():
@@ -63,6 +68,8 @@ def generate_launch_description():
         DeclareLaunchArgument('use_sim_time', default_value='true',
                               description='true con Gazebo, false con fake_sim'),
         DeclareLaunchArgument('mode', default_value='', description='expert | policy | stop'),
+        DeclareLaunchArgument('with_mux', default_value='true',
+                              description='false = solo il_policy_node (política en sombra)'),
         DeclareLaunchArgument('policy_type', default_value='',
                               description='mock_reactive | mock_goal | zero | il_policy'),
         DeclareLaunchArgument('model_path', default_value=''),

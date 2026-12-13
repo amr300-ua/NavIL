@@ -42,7 +42,10 @@ def _setup(context):
                               'repetitions': lc('repetitions'),
                               'output_dir': lc('output_dir'),
                               'run_tag': lc('run_tag'),
-                              'expert_uses_nav2': 'false'}.items()))
+                              'expert_uses_nav2': 'false',
+                              # el experto mock publica donde lo haría Nav2 tras el remapeo
+                              'expert_cmd_topic': '/cmd_vel_expert',
+                              'label': lc('label')}.items()))
     else:
         actions.append(IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(share, 'launch',
@@ -54,6 +57,7 @@ def _setup(context):
 def generate_launch_description():
     args = [('mode', 'expert'), ('policy_type', 'mock_reactive'), ('model_path', ''),
             ('runner', 'false'), ('scenario', 'mock_cruce'), ('controller', 'policy'),
-            ('repetitions', '1'), ('output_dir', '~/navil_results'), ('run_tag', '')]
+            ('repetitions', '1'), ('output_dir', '~/navil_results'), ('run_tag', ''),
+            ('label', '')]
     return LaunchDescription([DeclareLaunchArgument(n, default_value=d) for n, d in args]
                              + [OpaqueFunction(function=_setup)])

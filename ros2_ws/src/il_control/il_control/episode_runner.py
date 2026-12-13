@@ -18,6 +18,17 @@ recuperaciones y decidiría él el éxito o el fallo. Este runner:
   Create 3 en ``/hazard_detection`` o ``/il_control/sim_collision`` del stub)
   o aborto de Nav2.
 * Escribe ``episodes.csv`` y ``summary.json`` en ``output_dir/<run_tag>/``.
+* Ciclo 3:
+  - ``start_mode:=teleport``: el primer waypoint es la pose de salida; antes
+    de cada repetición coloca allí el robot en Gazebo y reinicia AMCL, así
+    todas las repeticiones empiezan igual. ``warmup_legs:=N`` (modo normal):
+    los N primeros tramos de cada repetición se recorren pero no se evalúan.
+  - Obstáculos del escenario: se añaden a Gazebo al empezar y se quitan al
+    terminar (``gz_tools``).
+  - Con ``controller:=expert`` compara en cada ciclo la salida de la política
+    (``/cmd_vel_policy``, ejecutándose en sombra) con la de Nav2
+    (``/cmd_vel_nav``, la misma etiqueta del dataset): MAE/RMSE en bucle cerrado
+    sobre los estados que visita el experto.
 
     ros2 run il_control episode_runner --ros-args -p scenario:=ruta_validada \\
         -p controller:=policy -p repetitions:=5 -p use_sim_time:=true
@@ -41,11 +52,13 @@ from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Bool, Float32, String
 from tf2_ros import Buffer, TransformListener
 
-from il_control.episodes import (ABORTED, EpisodeLimits, EpisodeTracker, load_scenarios,
+from il_control import gz_tools
+from il_control.episodes import (ABORTED, EpisodeLimits, EpisodeTracker, load_scenario_specs,
                                  ResultsWriter, SUCCESS, waypoints_from_flat)
-from il_control.ros_utils import lookup_planar, now_s
+from il_control.ros_utils import cmd_to_vw, lookup_planar, now_s, twist_type
 
 CONTROLLERS = ('policy', 'expert')
+START_MODES = ('goal', 'teleport')
 
 
 def parse_floats(text: str):
@@ -95,15 +108,40 @@ class EpisodeRunner(Node):
         p('start_delay', 2.0)
         p('pause_between', 2.0)
         p('ready_timeout', 60.0)
+        # --- ciclo 3
+        p('start_mode', 'goal')       # goal | teleport (1er waypoint = pose de salida)
+        p('warmup_legs', 0)           # tramos iniciales de cada repetición sin evaluar
+        p('settle_time', 4.0)         # s tras teletransportar (AMCL converge)
+        p('spawn_obstacles', True)
+        p('gz_world', 'warehouse')
+        p('robot_model', 'turtlebot4')
+        p('map_to_world', '0,0,0')    # "dx,dy,dyaw_grados" de map a world de Gazebo
+        p('policy_cmd_topic', '/cmd_vel_policy')
+        p('policy_cmd_stamped', True)
+        p('expert_cmd_topic', '/cmd_vel_nav')   # salida del controller de Nav2 (= dataset)
+        p('expert_cmd_stamped', True)
+        p('shadow_max_age', 0.15)     # s entre comando experto y de política para emparejar
         g = lambda n: self.get_parameter(n).value  # noqa: E731
 
         self.controller = g('controller')
         if self.controller not in CONTROLLERS:
             raise ValueError(f"controller '{self.controller}' no válido: {CONTROLLERS}")
         self.scenario = g('scenario') or 'manual'
-        self.waypoints = self._load_waypoints(g('scenario'), g('scenarios_file'),
-                                              g('waypoints'))
+        self.waypoints, self.obstacles = self._load_waypoints(
+            g('scenario'), g('scenarios_file'), g('waypoints'))
         self.repetitions = max(1, int(g('repetitions')))
+        self.start_mode = g('start_mode')
+        if self.start_mode not in START_MODES:
+            raise ValueError(f"start_mode '{self.start_mode}' no válido: {START_MODES}")
+        if self.start_mode == 'teleport' and len(self.waypoints) < 2:
+            raise ValueError('start_mode:=teleport necesita al menos 2 waypoints '
+                             '(salida + objetivo)')
+        self.warmup = max(0, int(g('warmup_legs')))
+        self.settle = float(g('settle_time'))
+        self.spawn = bool(g('spawn_obstacles')) and bool(self.obstacles)
+        self.gz_world, self.robot_model = g('gz_world'), g('robot_model')
+        self.map_to_world = gz_tools.parse_pose(g('map_to_world'))
+        self.shadow_max_age = float(g('shadow_max_age'))
         self.limits = EpisodeLimits(g('goal_tolerance'), g('timeout_base'),
                                     g('timeout_per_meter'), g('stuck_window'),
                                     g('stuck_distance'))
@@ -122,8 +160,11 @@ class EpisodeRunner(Node):
                                                   else 'unknown')
         self.writer = ResultsWriter(os.path.join(os.path.expanduser(g('output_dir')), tag), {
             'run_id': self.run_id, 'run_tag': tag, 'controller': self.controller,
-            'policy': self.policy_label, 'scenario': self.scenario,
-            'waypoints': self.waypoints, 'repetitions': self.repetitions,
+            'policy': self.policy_label, 'policy_label': self.policy_label,
+            'scenario': self.scenario, 'waypoints': self.waypoints,
+            'repetitions': self.repetitions, 'start_mode': self.start_mode,
+            'warmup_legs': self.warmup,
+            'obstacles': [vars(o) for o in self.obstacles],
             'limits': vars(self.limits), 'started': stamp})
 
         # --- comunicaciones
@@ -142,10 +183,15 @@ class EpisodeRunner(Node):
         self.mux_client = self.create_client(SetParameters, f"{g('mux_node')}/set_parameters")
         use_nav2 = self.controller == 'expert' and bool(g('expert_uses_nav2'))
         self.nav2 = self._setup_nav2(g('nav2_action')) if use_nav2 else None
+        self._expert_cmd = None
+        if self.controller == 'expert':  # política en sombra frente al experto
+            self.create_subscription(twist_type(g('expert_cmd_stamped')), g('expert_cmd_topic'),
+                                     self._on_expert_cmd, 10)
+            self.create_subscription(twist_type(g('policy_cmd_stamped')), g('policy_cmd_topic'),
+                                     self._on_policy_cmd, 10)
 
         # --- estado
-        self.queue = [(rep, i, wp) for rep in range(1, self.repetitions + 1)
-                      for i, wp in enumerate(self.waypoints, start=1)]
+        self.queue = self._build_queue()
         self.k = 0
         self.tracker = None
         self.state = 'init'
@@ -155,6 +201,8 @@ class EpisodeRunner(Node):
         self._last_hazard = -math.inf
         self.nav2_goal_handle = None
         self.nav2_outcome = None
+        self._teleported_rep = None
+        self._obstacles_up = False
         self.done = Future()
 
         init = parse_floats(g('initial_pose'))
@@ -170,16 +218,35 @@ class EpisodeRunner(Node):
     # -------------------------------------------------------------- utilidades
     def _load_waypoints(self, scenario, scenarios_file, flat):
         if flat:
-            return waypoints_from_flat(parse_floats(flat))
+            return waypoints_from_flat(parse_floats(flat)), []
         if not scenario:
             raise ValueError('Indica scenario o waypoints')
-        path = scenarios_file or os.path.join(
-            get_package_share_directory('il_control'), 'config', 'scenarios.yaml')
-        scenarios = load_scenarios(path)
+        paths = ([f for f in scenarios_file.replace(';', ',').split(',') if f.strip()]
+                 if scenarios_file
+                 else gz_tools.default_scenario_files(get_package_share_directory))
+        scenarios = load_scenario_specs(paths)
         if scenario not in scenarios:
-            raise ValueError(f"Escenario '{scenario}' no está en {path}. "
-                             f'Disponibles: {", ".join(scenarios)}')
-        return scenarios[scenario]
+            raise ValueError(f"Escenario '{scenario}' no está en {paths}. "
+                             f'Disponibles: {", ".join(sorted(scenarios))}')
+        sc = scenarios[scenario]
+        return sc.waypoints, sc.obstacles
+
+    def _build_queue(self):
+        """Lista de tramos: dicts con rep, idx (1..N), wp, evaluated y teleport."""
+        q = []
+        for rep in range(1, self.repetitions + 1):
+            wps = self.waypoints
+            start = None
+            if self.start_mode == 'teleport':
+                start, wps = wps[0], wps[1:]
+            for i, wp in enumerate(wps, start=1):
+                q.append({'rep': rep, 'idx': i, 'wp': wp,
+                          'evaluated': i > self.warmup,
+                          'teleport': start if i == 1 else None})
+        return q
+
+    def _legs_per_rep(self):
+        return len(self.waypoints) - (1 if self.start_mode == 'teleport' else 0)
 
     def _setup_hazards(self, topic):
         """Bumper del Create 3 (solo si irobot_create_msgs está instalado)."""
@@ -208,7 +275,7 @@ class EpisodeRunner(Node):
     def _event(self, name, rep, idx, wp, **extra):
         data = {'event': name, 'episode_id': f'{self.run_id}_{self.k + 1:03d}',
                 'scenario': self.scenario, 'waypoint_index': idx,
-                'waypoint_total': len(self.waypoints), 'stamp': now_s(self),
+                'waypoint_total': self._legs_per_rep(), 'stamp': now_s(self),
                 'goal': {'x': wp[0], 'y': wp[1], 'yaw_deg': wp[2]},
                 'controller': self.controller, 'repetition': rep, 'source': 'il_control'}
         data.update(extra)
@@ -239,6 +306,18 @@ class EpisodeRunner(Node):
         if self.tracker is not None:
             self.tracker.add_latency(msg.data)
 
+    def _on_expert_cmd(self, msg):
+        v, w = cmd_to_vw(msg)
+        self._expert_cmd = (v, w, now_s(self))
+
+    def _on_policy_cmd(self, msg):
+        if self.tracker is None or self._expert_cmd is None:
+            return
+        ve, we, te = self._expert_cmd
+        if now_s(self) - te <= self.shadow_max_age:
+            v, w = cmd_to_vw(msg)
+            self.tracker.add_shadow(v, w, ve, we)
+
     def _on_status(self, msg: String):
         try:
             self.transitions = json.loads(msg.data).get('transitions', {})
@@ -262,6 +341,16 @@ class EpisodeRunner(Node):
             self.state_t = t
         handler = getattr(self, f'_st_{self.state}')
         handler(t, t - self.state_t)
+
+    def _publish_initial_pose(self, x, y, yaw):
+        msg = PoseWithCovarianceStamped()
+        msg.header.frame_id, msg.header.stamp = self.frames[0], self.get_clock().now().to_msg()
+        msg.pose.pose.position.x, msg.pose.pose.position.y = float(x), float(y)
+        o = msg.pose.pose.orientation
+        o.x, o.y, o.z, o.w = _yaw_quat(math.radians(yaw))
+        msg.pose.covariance[0] = msg.pose.covariance[7] = 0.05
+        msg.pose.covariance[35] = 0.02
+        self.init_pub.publish(msg)
 
     def _st_init(self, t, dt):
         if self.initial_pose:
@@ -291,15 +380,51 @@ class EpisodeRunner(Node):
         if self.nav2 is not None and not self.nav2.server_is_ready():
             missing.append('Nav2')
         if not missing and dt >= self.start_delay:
-            self._goto('start')
+            self._goto('obstacles' if self.spawn else 'start')
         elif dt > self.ready_timeout:
             self.get_logger().fatal(f'Sin {", ".join(missing)} tras {self.ready_timeout:.0f} s')
             self._finish()
         elif missing:
             self.get_logger().info(f'Esperando: {", ".join(missing)}', throttle_duration_sec=5.0)
 
+    def _st_obstacles(self, t, dt):
+        res = gz_tools.spawn_obstacles(self.gz_world, self.scenario, self.obstacles,
+                                       self.map_to_world)
+        for name, ok, out in res:
+            if ok:
+                self.get_logger().info(f'Obstáculo {name} añadido a Gazebo')
+            else:
+                self.get_logger().error(f'No se pudo añadir {name}: {out}')
+        self._obstacles_up = any(ok for _, ok, _ in res)
+        self._goto('start')
+
+    def _st_teleport(self, t, dt):
+        e = self.queue[self.k]
+        x, y, yaw = e['teleport']
+        self._set_mux('stop')
+        ok, out = gz_tools.teleport(self.gz_world, self.robot_model, (x, y, yaw),
+                                    self.map_to_world)
+        if ok:
+            self.get_logger().info(f"Rep {e['rep']}: robot colocado en ({x:.2f}, {y:.2f}, "
+                                   f'{yaw:.0f} grados)')
+        else:
+            self.get_logger().error(f'No se pudo teletransportar el robot: {out}. '
+                                    'La repetición empieza donde esté.')
+        self._publish_initial_pose(x, y, yaw)
+        self._teleported_rep = e['rep']
+        self._goto('settle')
+
+    def _st_settle(self, t, dt):
+        if dt >= self.settle:
+            self._goto('start')
+
     def _st_start(self, t, dt):
-        rep, idx, wp = self.queue[self.k]
+        e0 = self.queue[self.k]
+        if e0['teleport'] is not None and self._teleported_rep != e0['rep']:
+            self._goto('teleport')
+            return
+        e = self.queue[self.k]
+        rep, idx, wp = e['rep'], e['idx'], e['wp']
         pose = self._pose(self.frames[0], self.frames[2])
         if pose is None:
             return
@@ -357,22 +482,29 @@ class EpisodeRunner(Node):
             self._end_episode(outcome)
 
     def _end_episode(self, outcome):
-        rep, idx, wp = self.queue[self.k]
+        e = self.queue[self.k]
+        rep, idx, wp = e['rep'], e['idx'], e['wp']
         if self.nav2_goal_handle is not None and outcome != SUCCESS:
             self.nav2_goal_handle.cancel_goal_async()
         self.nav2_goal_handle = None
         self._set_mux('stop')
         self.tracker.estop_events = self._estops() - self._estop_snapshot
         res = self.tracker.result(
-            outcome, episode_id=f'{self.run_id}_{self.k + 1:03d}', run_id=self.run_id,
+            outcome, evaluated=e['evaluated'], episode_id=f'{self.run_id}_{self.k + 1:03d}',
+            run_id=self.run_id,
             scenario=self.scenario, controller=self.controller, policy=self.policy_label,
-            repetition=rep, waypoint_index=idx, waypoint_total=len(self.waypoints))
+            repetition=rep, waypoint_index=idx, waypoint_total=self._legs_per_rep())
         self.writer.add(res)
         ev = 'episode_success' if res.success else 'episode_failed'
         self._event(ev, rep, idx, wp, outcome=outcome, metrics=res.to_row())
         msg = (f'Episodio {res.episode_id}: {outcome} | {res.time_s:.1f} s | '
                f'{res.path_length_m:.2f} m | colisiones {res.collisions} | '
                f'e-stops {res.estop_events} | d_final {res.final_dist_m:.2f} m')
+        if not res.evaluated:
+            msg += ' [aproximación, no se evalúa]'
+        if res.shadow_samples:
+            msg += (f' | sombra MAE v {res.shadow_mae_v:.3f} w {res.shadow_mae_w:.3f} '
+                    f'({res.shadow_samples} muestras)')
         if res.success:
             self.get_logger().info(msg)
         else:
@@ -394,6 +526,12 @@ class EpisodeRunner(Node):
 
     def _finish(self):
         self._set_mux('stop')
+        if self._obstacles_up:
+            for name, ok, out in gz_tools.remove_obstacles(self.gz_world, self.scenario,
+                                                           len(self.obstacles)):
+                if not ok:
+                    self.get_logger().warn(f'No se pudo quitar {name}: {out}')
+            self._obstacles_up = False
         s = self.writer.write_summary()['summary']
         self.get_logger().info(
             f"FIN {self.run_id}: éxito {s['successes']}/{s['episodes']} | "

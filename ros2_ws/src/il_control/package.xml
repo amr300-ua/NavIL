@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>il_control</name>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
   <description>
     Módulo 4 — Integración ROS 2 y evaluación: nodo de inferencia de la política
     aprendida, selector exclusivo Nav2/política y capa de seguridad (límites,
@@ -24,7 +24,9 @@
   <exec_depend>python3-yaml</exec_depend>
   <!-- Opcionales (import perezoso): nav2_msgs para controller:=expert e
        irobot_create_msgs para el bumper (/hazard_detection). Ambos vienen
-       con la instalación de TurtleBot 4 / Nav2. -->
+       con la instalación de TurtleBot 4 / Nav2. Con un modelo con cámara
+       hacen falta il_data (decodificación de la imagen) e il_policy; gz_tools
+       usa la CLI "gz" de Gazebo Harmonic. matplotlib (gráficas) es opcional. -->
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>python3-numpy</exec_depend>

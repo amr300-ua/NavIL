@@ -17,6 +17,8 @@ il_policy_node:
     lidar_yaw_offset: 0.0          # solo si use_lidar_tf=false o no hay TF
     scan_reduction: interp         # interp = idéntico a il_data | min
     scan_timeout: 0.5              # s
+    camera_topic: /oakd/rgb/preview/image_raw   # solo modelos con cámara (ciclo 3)
+    camera_timeout: 0.5            # s
     goal_tolerance: 0.25           # m (igual que el xy_goal_tolerance típico de Nav2)
     publish_observation: false     # /il_control/observation (depuración/evaluación)
 
@@ -36,7 +38,7 @@ cmd_vel_mux:
     publish_rate: 20.0             # Hz, salida a frecuencia fija
     proximity_check_expert: true   # la misma capa de seguridad para Nav2 y la red
     # --- capa de seguridad ---
-    v_max: 0.30                    # m/s (= v_max del contrato de il_policy)
+    v_max: 0.45                    # m/s (= v_max del contrato de los modelos con demos reales)
     v_min: -0.10                   # m/s
     w_max: 1.50                    # rad/s
     max_lin_accel: 1.0             # m/s^2

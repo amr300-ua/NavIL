@@ -7,8 +7,8 @@ package_name = 'il_control'
 
 setup(
     name=package_name,
-    version='0.2.0',
-    packages=find_packages(exclude=("test", "test.*")),
+    version='0.3.0',
+    packages=find_packages(exclude=('test', 'test.*')),
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
@@ -27,6 +27,8 @@ setup(
             'cmd_vel_mux = il_control.cmd_vel_mux:main',
             'fake_sim = il_control.fake_sim:main',
             'episode_runner = il_control.episode_runner:main',
+            'gz_tools = il_control.gz_tools:main',
+            'evaluation_report = il_control.report:main',
         ],
     },
 )

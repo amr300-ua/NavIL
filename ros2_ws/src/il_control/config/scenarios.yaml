@@ -1,27 +1,48 @@
-# Escenarios de evaluación en bucle cerrado (formato de navil_expert).
+# Escenarios de evaluación propios de il_control (formato de navil_expert).
 # Coordenadas en el marco "map" (m) y yaw en grados.
 #
-# Los del almacén son los de ros2_ws/src/navil_expert/config/scenarios.yaml
-# (Lucas). Si se cambian allí, copiarlos aquí o pasar
-#   -p scenarios_file:=<ruta a su scenarios.yaml>
-# Pendiente (ciclo 3): definir con el equipo "pasillo_giro", "obstaculos"
-# y "no_visto" sobre el mapa del almacén.
+# El runner carga PRIMERO ros2_ws/src/navil_expert/config/scenarios.yaml
+# (ruta_validada, ida_vuelta, demostraciones, orientaciones, ruta_ampliada,
+# pasillo_giro...) y DESPUÉS este fichero. Aquí solo van los escenarios que
+# no son de Lucas: los de evaluación con obstáculos y no vistos, y los del
+# simulador ligero.
+#
+# Convención de evaluación (05_evaluacion_bucle_cerrado.sh): el PRIMER
+# waypoint es la pose de salida. Con start_mode:=teleport el robot se coloca
+# allí; con start_mode:=drive se llega conduciendo y ese tramo no se evalúa
+# (warmup_legs:=1). Los tramos evaluados son del 1º al 2º waypoint, etc.
+#
+# Las tres pruebas del plan del ciclo 3:
+#   1. pasillo_giro (navil_expert)  seguimiento de ruta simple
+#   2. obstaculos                   la misma ruta con obstáculos que no están
+#                                   en el mapa ni en las demostraciones
+#   3. no_visto                     trayectos que no aparecen en las demos
+#
+# Los obstáculos y la ruta no_visto se han elegido sobre maps/warehouse.pgm
+# comprobando la holgura con la transformada de distancia del mapa: todos los
+# tramos tienen visión directa (holgura >= 0.45 m a la línea recta) y los
+# obstáculos dejan >= 1.9 m libres a cada lado.
 
 escenarios:
 
-  # ----------------------------------------------------- almacén (Gazebo)
-  ruta_validada:
-    descripcion: "Recorrido entre dos puntos del almacen (validado con Nav2)"
+  obstaculos:
+    descripcion: "pasillo_giro con dos obstaculos en el pasillo largo (no estan en el mapa)"
     waypoints:
-      - {x: -3.810, y: -0.725, yaw: 0.0}
-      - {x: -1.372, y: 2.218, yaw: 0.0}
+      - {x: -3.927, y: -0.879, yaw: 180.0}    # salida (= pasillo_giro)
+      - {x: -11.383, y: -2.931, yaw: -90.0}
+      - {x: -12.560, y: -18.783, yaw: -90.0}
+    obstaculos:
+      # Sobre la línea recta del tramo 2->3: obliga a desviarse
+      - {x: -11.79, y: -8.50, tipo: cilindro, tam: 0.25, alto: 0.5}
+      # 0.4 m a la izquierda de la línea: hay que pasar por la derecha
+      - {x: -12.55, y: -13.50, tipo: caja, tam: 0.25, alto: 0.5}
 
-  ida_vuelta:
-    descripcion: "Recorrido entre dos puntos y regreso al primero"
+  no_visto:
+    descripcion: "Trayectos origen-destino que no aparecen en el escenario demostraciones"
     waypoints:
-      - {x: -3.810, y: -0.725, yaw: 0.0}
-      - {x: -1.372, y: 2.218, yaw: 0.0}
-      - {x: -3.810, y: -0.725, yaw: 0.0}
+      - {x: 2.5, y: -1.0, yaw: 0.0}           # salida
+      - {x: 10.5, y: -1.0, yaw: -90.0}        # este por y = -1
+      - {x: 11.0, y: -9.0, yaw: -90.0}        # sur por el pasillo derecho
 
   # ----------------------------------------- mundo del stub (fake_sim)
   mock_cruce:

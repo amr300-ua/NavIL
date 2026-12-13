@@ -16,7 +16,7 @@ SCENARIOS = os.path.join(HERE, '..', 'config', 'scenarios.yaml')
 
 def test_load_scenarios_navil_expert_format(tmp_path):
     sc = E.load_scenarios(SCENARIOS)
-    assert sc['ruta_validada'] == [(-3.81, -0.725, 0.0), (-1.372, 2.218, 0.0)]
+    assert sc['mock_cruce'] == [(3.0, 0.0, 0.0), (-3.0, 0.5, 180.0)]
     # Formato largo de Lucas (listas de dicts en varias líneas)
     f = tmp_path / 's.yaml'
     f.write_text('escenarios:\n  a:\n    waypoints:\n      - x: 1\n        y: 2\n')

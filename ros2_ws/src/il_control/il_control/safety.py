@@ -42,7 +42,7 @@ SAFETY_STOPS = {ESTOP_FRONT, ESTOP_REAR, NO_SCAN, NO_CMD, INVALID_CMD, MODE_STOP
 
 @dataclass
 class SafetyConfig:
-    v_max: float = 0.30           # m/s (igual que il_policy.ContractConfig)
+    v_max: float = 0.45           # m/s (v_max de los modelos entrenados con Nav2)
     v_min: float = -0.10          # m/s (marcha atrás limitada)
     w_max: float = 1.50           # rad/s
     max_lin_accel: float = 1.0    # m/s^2   (<= 0 desactiva la rampa)

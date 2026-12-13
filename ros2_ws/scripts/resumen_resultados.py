@@ -128,7 +128,8 @@ def seccion_bucle_cerrado(raiz: Path):
         if 'summary' not in d:
             continue
         s, m = d['summary'], d.get('meta', {})
-        filas.append([f.parent.name, m.get('controller', '-'), m.get('policy_label', '-'),
+        filas.append([f.parent.name, m.get('controller', '-'),
+                      m.get('policy_label') or m.get('policy', '-'),
                       s.get('episodes'), fmt(s.get('success_rate'), 2),
                       s.get('collisions_total'), s.get('estop_events_total'),
                       fmt(s.get('time_s_mean_success'), 1),
@@ -144,6 +145,18 @@ def seccion_bucle_cerrado(raiz: Path):
                      'Eficiencia', 'Inferencia (ms)'], filas))
 
 
+def seccion_comparativa_bucle_cerrado(raiz: Path):
+    """Tabla de il_control evaluation_report (ciclo 3), si existe."""
+    for f in sorted(raiz.rglob('comparativa_bucle_cerrado.md')):
+        cuerpo = f.read_text(encoding='utf-8').split('\n', 2)[-1].strip()
+        graficas = [p.name for p in sorted(f.parent.glob('*.png'))]
+        extra = (f"\n\nGráficas en `{rel(f.parent, raiz)}`: {', '.join(graficas)}"
+                 if graficas else '')
+        return ('## Comparativa en bucle cerrado: Nav2 vs políticas aprendidas (ciclo 3)\n\n'
+                + cuerpo + extra)
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -156,7 +169,7 @@ def main():
     extra = [p.resolve() for p in a.models if p.exists()]
     secciones = [seccion_tests(raiz), seccion_eval(raiz, extra),
                  seccion_comparativa(raiz, extra), seccion_crossval(raiz, extra),
-                 seccion_bucle_cerrado(raiz)]
+                 seccion_comparativa_bucle_cerrado(raiz), seccion_bucle_cerrado(raiz)]
     cuerpo = '\n\n'.join(s for s in secciones if s) or '_No se encontraron métricas._'
     salida = raiz / 'RESUMEN.md'
     salida.write_text(f'# {a.titulo}\n\nCarpeta: `{raiz}`\n\n{cuerpo}\n', encoding='utf-8')

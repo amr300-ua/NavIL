@@ -26,7 +26,7 @@ def test_passthrough_and_clamp():
     r = run(f, 0.2, 0.5)
     assert (r.v, r.w, r.reason) == (0.2, 0.5, S.OK)
     r = run(f, 1.0, -9.0)
-    assert (r.v, r.w, r.reason) == (0.30, -1.50, S.CLAMPED)
+    assert (r.v, r.w, r.reason) == (0.45, -1.50, S.CLAMPED)
     assert run(f, -1.0, 0.0).v == -0.10
 
 

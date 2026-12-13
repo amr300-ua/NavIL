@@ -2,7 +2,9 @@
 
 * Carga de escenarios con el **mismo formato YAML que navil_expert**
   (``escenarios: <nombre>: waypoints: [{x, y, yaw(grados)}]``), así Nav2 y
-  la política se evalúan exactamente sobre las mismas rutas.
+  la política se evalúan exactamente sobre las mismas rutas. Se pueden
+  combinar varios ficheros (el de navil_expert y el de il_control) y un
+  escenario puede declarar ``obstaculos`` que se añaden a Gazebo.
 * ``EpisodeTracker`` acumula las métricas de un episodio y decide cuándo
   termina: éxito, timeout, atasco o colisión.
 * Resumen agregado y escritura a CSV/JSON para la memoria.
@@ -27,21 +29,60 @@ ABORTED = 'aborted'          # Nav2 aborta/rechaza (solo modo experto)
 OUTCOMES = (SUCCESS, TIMEOUT, STUCK, COLLISION, ABORTED)
 
 
-def load_scenarios(path: str) -> Dict[str, List[Waypoint]]:
-    """Lee un scenarios.yaml con el formato de navil_expert."""
+@dataclass
+class Obstacle:
+    """Obstáculo estático que se añade a Gazebo (marco map)."""
+    x: float
+    y: float
+    shape: str = 'cilindro'   # cilindro | caja
+    size: float = 0.25        # radio (cilindro) o medio lado (caja), m
+    height: float = 0.5       # m
+
+
+@dataclass
+class Scenario:
+    name: str
+    waypoints: List[Waypoint]
+    description: str = ''
+    obstacles: List[Obstacle] = field(default_factory=list)
+    source: str = ''
+
+
+def _read_scenarios(path: str) -> Dict[str, Scenario]:
     import yaml  # PyYAML viene con ROS 2
     with open(path, 'r', encoding='utf-8') as f:
         data = yaml.safe_load(f) or {}
     out = {}
     for name, sc in (data.get('escenarios') or {}).items():
+        sc = sc or {}
         wps = [(float(p['x']), float(p['y']), float(p.get('yaw', 0.0)))
-               for p in (sc or {}).get('waypoints', [])]
+               for p in sc.get('waypoints', [])]
         if not wps:
             raise ValueError(f"El escenario '{name}' no tiene waypoints")
-        out[name] = wps
+        obstacles = []
+        for o in sc.get('obstaculos', []) or []:
+            shape = str(o.get('tipo', 'cilindro'))
+            if shape not in ('cilindro', 'caja'):
+                raise ValueError(f"Obstáculo de '{name}': tipo '{shape}' no válido")
+            obstacles.append(Obstacle(float(o['x']), float(o['y']), shape,
+                                      float(o.get('tam', 0.25)), float(o.get('alto', 0.5))))
+        out[name] = Scenario(name, wps, str(sc.get('descripcion', '')), obstacles, path)
     if not out:
         raise ValueError(f'{path} no contiene escenarios')
     return out
+
+
+def load_scenario_specs(paths: Sequence[str]) -> Dict[str, Scenario]:
+    """Combina varios scenarios.yaml; si un nombre se repite, gana el último."""
+    out: Dict[str, Scenario] = {}
+    for path in paths:
+        out.update(_read_scenarios(path))
+    return out
+
+
+def load_scenarios(path: str) -> Dict[str, List[Waypoint]]:
+    """Lee un scenarios.yaml con el formato de navil_expert (solo waypoints)."""
+    return {n: s.waypoints for n, s in _read_scenarios(path).items()}
 
 
 def waypoints_from_flat(values: Sequence[float]) -> List[Waypoint]:
@@ -76,6 +117,7 @@ class EpisodeResult:
     goal_x: float
     goal_y: float
     straight_dist_m: float
+    evaluated: bool                 # False en tramos de aproximación (warmup)
     outcome: str
     success: bool
     time_s: float
@@ -89,6 +131,13 @@ class EpisodeResult:
     inference_ms_mean: float
     inference_ms_p95: float
     inference_hz: float             # 1000 / media; capacidad, no frecuencia real
+    # Error de la política frente al experto ejecutándose en sombra (solo
+    # controller=expert): la red predice sobre los estados que visita Nav2.
+    shadow_samples: int
+    shadow_mae_v: float
+    shadow_mae_w: float
+    shadow_rmse_v: float
+    shadow_rmse_w: float
 
     def to_row(self) -> dict:
         d = asdict(self)
@@ -120,6 +169,7 @@ class EpisodeTracker:
         self.min_obstacle = math.inf
         self.latencies: List[float] = []
         self.estop_events = 0
+        self.shadow: List[Tuple[float, float, float, float]] = []  # (vp, wp, ve, we)
 
     # --------------------------------------------------------------- entradas
     def update_odom(self, x: float, y: float) -> None:
@@ -152,6 +202,11 @@ class EpisodeTracker:
         if math.isfinite(ms):
             self.latencies.append(ms)
 
+    def add_shadow(self, v_pol: float, w_pol: float, v_exp: float, w_exp: float) -> None:
+        vals = (v_pol, w_pol, v_exp, w_exp)
+        if all(math.isfinite(x) for x in vals):
+            self.shadow.append(vals)
+
     # --------------------------------------------------------------- decisión
     def check(self, t: float, stop_on_collision: bool = True,
               use_distance_success: bool = True) -> Optional[str]:
@@ -170,7 +225,19 @@ class EpisodeTracker:
                 return STUCK
         return None
 
-    def result(self, outcome: str, **meta) -> EpisodeResult:
+    def shadow_errors(self) -> dict:
+        sh = np.asarray(self.shadow, dtype=float).reshape(-1, 4)
+        if not len(sh):
+            return {'shadow_samples': 0, 'shadow_mae_v': math.nan, 'shadow_mae_w': math.nan,
+                    'shadow_rmse_v': math.nan, 'shadow_rmse_w': math.nan}
+        ev, ew = sh[:, 0] - sh[:, 2], sh[:, 1] - sh[:, 3]
+        return {'shadow_samples': int(len(sh)),
+                'shadow_mae_v': float(np.abs(ev).mean()),
+                'shadow_mae_w': float(np.abs(ew).mean()),
+                'shadow_rmse_v': float(np.sqrt((ev ** 2).mean())),
+                'shadow_rmse_w': float(np.sqrt((ew ** 2).mean()))}
+
+    def result(self, outcome: str, evaluated: bool = True, **meta) -> EpisodeResult:
         elapsed = self.last_time - self.start_time
         lat = np.asarray(self.latencies, dtype=float)
         mean_lat = float(lat.mean()) if lat.size else math.nan
@@ -190,12 +257,14 @@ class EpisodeTracker:
             inference_ms_mean=mean_lat,
             inference_ms_p95=float(np.percentile(lat, 95)) if lat.size else math.nan,
             inference_hz=1000.0 / mean_lat if lat.size and mean_lat > 0 else math.nan,
-            **meta)
+            evaluated=evaluated, **self.shadow_errors(), **meta)
 
 
 def summarize(results: Sequence[EpisodeResult]) -> dict:
-    """Métricas agregadas. Tiempo y longitud solo sobre episodios con éxito
-    (en los fallidos no son comparables)."""
+    """Métricas agregadas. Solo cuentan los tramos evaluados (no los de
+    aproximación). Tiempo y longitud solo sobre episodios con éxito (en los
+    fallidos no son comparables). El MAE en sombra se pondera por muestras."""
+    results = [r for r in results if r.evaluated]
     n = len(results)
     ok = [r for r in results if r.success]
 
@@ -225,7 +294,24 @@ def summarize(results: Sequence[EpisodeResult]) -> dict:
         'inference_ms_mean': mean([r.inference_ms_mean for r in results]),
         'inference_ms_p95_max': (max((r.inference_ms_p95 for r in results
                                       if math.isfinite(r.inference_ms_p95)), default=None)),
+        **_shadow_summary(results),
     }
+
+
+def _shadow_summary(results: Sequence[EpisodeResult]) -> dict:
+    rs = [r for r in results if r.shadow_samples > 0]
+    n = sum(r.shadow_samples for r in rs)
+    if not n:
+        return {'shadow_samples': 0, 'shadow_mae_v': None, 'shadow_mae_w': None,
+                'shadow_rmse_v': None, 'shadow_rmse_w': None}
+
+    def wmean(f):
+        return round(sum(f(r) * r.shadow_samples for r in rs) / n, 4)
+    return {'shadow_samples': n,
+            'shadow_mae_v': wmean(lambda r: r.shadow_mae_v),
+            'shadow_mae_w': wmean(lambda r: r.shadow_mae_w),
+            'shadow_rmse_v': round(math.sqrt(wmean(lambda r: r.shadow_rmse_v ** 2)), 4),
+            'shadow_rmse_w': round(math.sqrt(wmean(lambda r: r.shadow_rmse_w ** 2)), 4)}
 
 
 class ResultsWriter:
