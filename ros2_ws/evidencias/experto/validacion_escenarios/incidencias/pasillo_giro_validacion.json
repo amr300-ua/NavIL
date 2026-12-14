@@ -1,0 +1,45 @@
+{
+  "scenario": "pasillo_giro",
+  "repetitions": 1,
+  "episodes_planned": 3,
+  "episodes_executed": 2,
+  "successes": 1,
+  "failures": 1,
+  "success_rate": 50.0,
+  "total_duration_sec": 56.247,
+  "mean_duration_sec": 28.123,
+  "episodes": [
+    {
+      "episode_id": "068b1a4b_001",
+      "repetition": 1,
+      "waypoint_index": 1,
+      "goal": {
+        "x": 4.738,
+        "y": -0.144,
+        "yaw_deg": 74.9
+      },
+      "outcome": "success",
+      "duration_sec": 36.066
+    },
+    {
+      "episode_id": "068b1a4b_002",
+      "repetition": 1,
+      "waypoint_index": 2,
+      "goal": {
+        "x": 6.388,
+        "y": 5.956,
+        "yaw_deg": -175.0
+      },
+      "outcome": "failed",
+      "duration_sec": 20.181
+    }
+  ],
+  "quality": {
+    "status": "review",
+    "warnings": [
+      "Ejecucion incompleta: 2/3 episodios.",
+      "Se han producido 1 episodios fallidos."
+    ],
+    "episodes_checked": 2
+  }
+}

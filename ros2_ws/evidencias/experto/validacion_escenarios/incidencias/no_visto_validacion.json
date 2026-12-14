@@ -1,0 +1,33 @@
+{
+  "scenario": "no_visto",
+  "repetitions": 1,
+  "episodes_planned": 3,
+  "episodes_executed": 1,
+  "successes": 0,
+  "failures": 1,
+  "success_rate": 0.0,
+  "total_duration_sec": 105.735,
+  "mean_duration_sec": 105.735,
+  "episodes": [
+    {
+      "episode_id": "7f046a38_001",
+      "repetition": 1,
+      "waypoint_index": 1,
+      "goal": {
+        "x": 7.088,
+        "y": 21.656,
+        "yaw_deg": -1.3
+      },
+      "outcome": "failed",
+      "duration_sec": 105.735
+    }
+  ],
+  "quality": {
+    "status": "review",
+    "warnings": [
+      "Ejecucion incompleta: 1/3 episodios.",
+      "Se han producido 1 episodios fallidos."
+    ],
+    "episodes_checked": 1
+  }
+}

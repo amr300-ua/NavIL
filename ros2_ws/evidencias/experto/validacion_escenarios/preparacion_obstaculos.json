@@ -1,0 +1,30 @@
+{
+  "scenario": "manual",
+  "repetitions": 1,
+  "episodes_planned": 1,
+  "episodes_executed": 1,
+  "successes": 1,
+  "failures": 0,
+  "success_rate": 100.0,
+  "total_duration_sec": 71.052,
+  "mean_duration_sec": 71.052,
+  "episodes": [
+    {
+      "episode_id": "a363cd1b_001",
+      "repetition": 1,
+      "waypoint_index": 1,
+      "goal": {
+        "x": 4.738,
+        "y": -0.144,
+        "yaw_deg": 74.9
+      },
+      "outcome": "success",
+      "duration_sec": 71.052
+    }
+  ],
+  "quality": {
+    "status": "ok",
+    "warnings": [],
+    "episodes_checked": 1
+  }
+}
