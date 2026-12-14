@@ -215,8 +215,12 @@ def main() -> None:
             if args.plan_topic != "off":
                 especificaciones.append((args.plan_topic, PathMsg, 10))
 
+            # Varios nodos publican /tf_static (robot_state_publisher, LiDAR,
+            # cámara...) y todos entregan su mensaje a la vez al suscribirse.
+            # Con depth=1 solo sobrevive el último y se puede perder la TF del
+            # LiDAR (missing_lidar_tf). tf2 usa 100 por este mismo motivo.
             qos_tf_static = QoSProfile(
-                depth=1,
+                depth=100,
                 reliability=ReliabilityPolicy.RELIABLE,
                 durability=DurabilityPolicy.TRANSIENT_LOCAL,
             )

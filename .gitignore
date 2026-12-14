@@ -9,11 +9,7 @@ build/
 install/
 log/
 # Datos y modelos (no se suben)
-data/
-models/
-*.npz
-*.pt
-*.pth
+
 navil_results/
 # Editor
 .vscode/

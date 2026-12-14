@@ -90,7 +90,7 @@ Después de entrar en el contenedor:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-export ROS_DOMAIN_ID=2
+export ROS_DOMAIN_ID=9
 cd ~/ros2_ws
 colcon build --symlink-install
 source ~/ros2_ws/install/setup.bash
@@ -114,7 +114,7 @@ En **cada nueva terminal Docker** utilizada para lanzar procesos, ejecutar prime
 ```bash
 source /opt/ros/jazzy/setup.bash
 source ~/ros2_ws/install/setup.bash
-export ROS_DOMAIN_ID=2
+export ROS_DOMAIN_ID=9
 ```
 
 Si el código cambió después de la compilación, volver a ejecutar `colcon build --packages-select navil_expert --symlink-install` y cargar de nuevo `source ~/ros2_ws/install/setup.bash`.
