@@ -403,3 +403,17 @@ Las evidencias están en `ros2_ws/evidencias/experto/`:
 - `navegacion_nav2/ruta_ampliada.json`: recorrido por cuatro posiciones del almacén.
 - `navegacion_nav2/continuar_tras_fallo.json`: un objetivo falla y el generador continúa con el siguiente.
 - `integracion_il_data/informe_episodio.json` y `episodio.metadata.json`: demostración completa grabada y convertida por `il_data`.
+
+## Validación final de escenarios
+
+Se han completado los escenarios pasillo_giro, no_visto
+y obstaculos, con 9 de 9 objetivos alcanzados según Nav2
+en las ejecuciones finales.
+
+Las pruebas automáticas del paquete obtuvieron 40 tests
+superados, 1 omitido y ningún fallo.
+
+Los informes JSON, las incidencias, los resultados de los
+tests y las limitaciones experimentales están disponibles en:
+
+[Validación experimental](../../evidencias/experto/validacion_escenarios/README.md)
