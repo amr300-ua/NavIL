@@ -1,7 +1,7 @@
 image: warehouse.pgm
 mode: trinary
 resolution: 0.050
-origin: [-17.095, -27.324, 0]
+origin: [-21.112, -30.444, 0]
 negate: 0
 occupied_thresh: 0.65
 free_thresh: 0.196
