@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "run_id": "a640a179",
+    "run_tag": "nav2_obstaculos",
+    "controller": "expert",
+    "policy": "nav2",
+    "policy_label": "nav2",
+    "scenario": "obstaculos",
+    "waypoints": [
+      [
+        4.738,
+        -0.144,
+        74.9
+      ],
+      [
+        6.388,
+        5.956,
+        -175.0
+      ],
+      [
+        -7.862,
+        4.706,
+        -175.0
+      ]
+    ],
+    "repetitions": 3,
+    "start_mode": "teleport",
+    "warmup_legs": 0,
+    "obstacles": [
+      {
+        "x": 1.4,
+        "y": 5.52,
+        "shape": "cilindro",
+        "size": 0.25,
+        "height": 0.5
+      },
+      {
+        "x": -3.27,
+        "y": 4.71,
+        "shape": "caja",
+        "size": 0.25,
+        "height": 0.5
+      }
+    ],
+    "limits": {
+      "goal_tolerance": 0.25,
+      "timeout_base": 30.0,
+      "timeout_per_meter": 10.0,
+      "stuck_window": 15.0,
+      "stuck_distance": 0.1
+    },
+    "started": "20261215_151954"
+  },
+  "summary": {
+    "episodes": 6,
+    "successes": 6,
+    "success_rate": 1.0,
+    "outcomes": {
+      "success": 6,
+      "timeout": 0,
+      "stuck": 0,
+      "collision": 0,
+      "aborted": 0
+    },
+    "collisions_total": 0,
+    "episodes_with_collision": 0,
+    "estop_events_total": 0,
+    "time_s_mean_success": 42.1505,
+    "time_s_std_success": 15.0538,
+    "path_length_m_mean_success": 10.7186,
+    "path_efficiency_mean_success": 0.944,
+    "min_obstacle_dist_m_min": 0.4882,
+    "inference_ms_mean": 1.0561,
+    "inference_ms_p95_max": 2.3627533435821535,
+    "shadow_samples": 5052,
+    "shadow_mae_v": 0.0372,
+    "shadow_mae_w": 0.1101,
+    "shadow_rmse_v": 0.0616,
+    "shadow_rmse_w": 0.1755
+  }
+}

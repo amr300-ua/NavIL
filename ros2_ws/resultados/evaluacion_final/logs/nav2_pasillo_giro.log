@@ -1,0 +1,41 @@
+[INFO] [launch]: All log files can be found below /home/developer/.ros/log/2026-12-15-15-13-46-818210-LLIBRE4-13-94589
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [policy_node-1]: process started with pid [94593]
+[INFO] [episode_runner-2]: process started with pid [94594]
+[episode_runner-2] [0m[INFO] [1797347628.919783997] [episode_runner]: Runner 964e0714: expert | escenario pasillo_giro | 3 objetivos x 3 repeticiones -> /home/developer/ros2_ws/resultados/evaluacion_final/runs/nav2_pasillo_giro[0m
+[policy_node-1] [0m[INFO] [1797347629.782939889] [il_policy_node]: Política: il_policy (/home/developer/ros2_ws/models/ciclo4_rectas_giros/mlp/best.pt) | LiDAR | v_max 0.45 m/s, w_max 1.50 rad/s | 20.0 Hz | salida /cmd_vel_policy (TwistStamped) | scan -> 90 sectores (interp) | objetivo /navil/goal_pose[0m
+[policy_node-1] [33m[WARN] [1797347629.787110866] [il_policy_node]: Sin LiDAR reciente: no se publica comando[0m
+[policy_node-1] [0m[INFO] [1797347629.794919280] [il_policy_node]: Yaw de 'turtlebot4/rplidar_link/rplidar' respecto a 'base_link': +1.571 rad (desde TF)[0m
+[policy_node-1] [0m[INFO] [1797347629.842919673] [il_policy_node]: Esperando objetivo...[0m
+[episode_runner-2] [0m[INFO] [1797347632.984008388] [episode_runner]: Rep 1: robot colocado en (4.74, -0.14, 75 grados)[0m
+[policy_node-1] [0m[INFO] [1797347634.903834067] [il_policy_node]: Esperando objetivo...[0m
+[episode_runner-2] [0m[INFO] [1797347638.079662478] [episode_runner]: [1/6] rep 1 objetivo 1: (6.39, 5.96) a 6.34 m, timeout 93 s[0m
+[policy_node-1] [0m[INFO] [1797347638.079895830] [il_policy_node]: Nuevo objetivo (6.39, 5.96) en 'map'[0m
+[policy_node-1] [0m[INFO] [1797347669.091396698] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-2] [0m[INFO] [1797347672.418829787] [episode_runner]: Episodio 964e0714_001: success | 26.4 s | 6.38 m | colisiones 0 | e-stops 0 | d_final 0.08 m | sombra MAE v 0.027 w 0.112 (527 muestras)[0m
+[episode_runner-2] [0m[INFO] [1797347675.216188776] [episode_runner]: [2/6] rep 1 objetivo 2: (-7.86, 4.71) a 14.22 m, timeout 172 s[0m
+[policy_node-1] [0m[INFO] [1797347675.216619020] [il_policy_node]: Nuevo objetivo (-7.86, 4.71) en 'map'[0m
+[policy_node-1] [0m[INFO] [1797347749.138766510] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-2] [0m[INFO] [1797347749.336805263] [episode_runner]: Episodio 964e0714_002: success | 57.2 s | 14.79 m | colisiones 0 | e-stops 0 | d_final 0.21 m | sombra MAE v 0.043 w 0.106 (1143 muestras)[0m
+[episode_runner-2] [0m[INFO] [1797347752.646161892] [episode_runner]: Rep 2: robot colocado en (4.74, -0.14, 75 grados)[0m
+[episode_runner-2] [0m[INFO] [1797347757.779944031] [episode_runner]: [3/6] rep 2 objetivo 1: (6.39, 5.96) a 6.33 m, timeout 93 s[0m
+[policy_node-1] [0m[INFO] [1797347757.781742357] [il_policy_node]: Nuevo objetivo (6.39, 5.96) en 'map'[0m
+[policy_node-1] [0m[INFO] [1797347789.762421531] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-2] [0m[INFO] [1797347793.084116370] [episode_runner]: Episodio 964e0714_003: success | 26.8 s | 6.56 m | colisiones 0 | e-stops 0 | d_final 0.05 m | sombra MAE v 0.036 w 0.104 (535 muestras)[0m
+[episode_runner-2] [0m[INFO] [1797347795.794571284] [episode_runner]: [4/6] rep 2 objetivo 2: (-7.86, 4.71) a 14.24 m, timeout 172 s[0m
+[policy_node-1] [0m[INFO] [1797347795.794714341] [il_policy_node]: Nuevo objetivo (-7.86, 4.71) en 'map'[0m
+[policy_node-1] [0m[INFO] [1797347870.973159267] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-2] [0m[INFO] [1797347871.157990313] [episode_runner]: Episodio 964e0714_004: success | 57.0 s | 14.75 m | colisiones 0 | e-stops 0 | d_final 0.21 m | sombra MAE v 0.033 w 0.108 (1139 muestras)[0m
+[episode_runner-2] [0m[INFO] [1797347874.386895974] [episode_runner]: Rep 3: robot colocado en (4.74, -0.14, 75 grados)[0m
+[policy_node-1] [0m[INFO] [1797347879.670235830] [il_policy_node]: Nuevo objetivo (6.39, 5.96) en 'map'[0m
+[episode_runner-2] [0m[INFO] [1797347879.671195455] [episode_runner]: [5/6] rep 3 objetivo 1: (6.39, 5.96) a 6.32 m, timeout 93 s[0m
+[policy_node-1] [0m[INFO] [1797347911.694571509] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[episode_runner-2] [0m[INFO] [1797347915.146381057] [episode_runner]: Episodio 964e0714_005: success | 26.6 s | 6.45 m | colisiones 0 | e-stops 0 | d_final 0.11 m | sombra MAE v 0.029 w 0.110 (531 muestras)[0m
+[policy_node-1] [0m[INFO] [1797347917.769161783] [il_policy_node]: Nuevo objetivo (-7.86, 4.71) en 'map'[0m
+[episode_runner-2] [0m[INFO] [1797347917.769350257] [episode_runner]: [6/6] rep 3 objetivo 2: (-7.86, 4.71) a 14.23 m, timeout 172 s[0m
+[policy_node-1] [0m[INFO] [1797347992.300064147] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-2] [0m[INFO] [1797347992.301424617] [episode_runner]: Episodio 964e0714_006: success | 57.2 s | 14.79 m | colisiones 0 | e-stops 0 | d_final 0.24 m | sombra MAE v 0.038 w 0.110 (1143 muestras)[0m
+[episode_runner-2] [0m[INFO] [1797347992.302851447] [episode_runner]: FIN 964e0714: éxito 6/6 | colisiones 0 | resultados en /home/developer/ros2_ws/resultados/evaluacion_final/runs/nav2_pasillo_giro[0m
+[INFO] [episode_runner-2]: process has finished cleanly [pid 94594]
+[INFO] [policy_node-1]: sending signal 'SIGINT' to process[policy_node-1]
+[INFO] [policy_node-1]: process has finished cleanly [pid 94593]

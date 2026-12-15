@@ -1,0 +1,7 @@
+episode_id,run_id,scenario,controller,policy,repetition,waypoint_index,waypoint_total,start_x,start_y,goal_x,goal_y,straight_dist_m,evaluated,outcome,success,time_s,path_length_m,path_efficiency,final_dist_m,collisions,estop_events,min_obstacle_dist_m,mean_v,inference_ms_mean,inference_ms_p95,inference_hz,shadow_samples,shadow_mae_v,shadow_mae_w,shadow_rmse_v,shadow_rmse_w
+442ab7ba_001,442ab7ba,pasillo_giro,policy,mlp_lidar,1,1,2,4.7189,-0.1455,6.388,5.956,6.3257,True,success,True,20.7,6.2055,0.9829,0.2261,0,0,1.7752,0.2998,1.0164,2.0008,983.8794,0,,,,
+442ab7ba_002,442ab7ba,pasillo_giro,policy,mlp_lidar,1,2,2,6.2903,5.8052,-7.862,4.706,14.195,True,success,True,50.4,14.5345,0.9605,0.2349,0,0,1.6682,0.2884,0.9856,1.7012,1014.6474,0,,,,
+442ab7ba_003,442ab7ba,pasillo_giro,policy,mlp_lidar,2,1,2,4.7356,-0.1312,6.388,5.956,6.3075,True,success,True,20.601,6.1555,0.9844,0.2479,0,0,1.8193,0.2988,0.9894,1.7658,1010.6894,0,,,,
+442ab7ba_004,442ab7ba,pasillo_giro,policy,mlp_lidar,2,2,2,6.2707,5.8386,-7.862,4.706,14.178,True,success,True,50.799,14.5766,0.9568,0.2311,0,0,1.677,0.2869,1.0079,1.8401,992.205,0,,,,
+442ab7ba_005,442ab7ba,pasillo_giro,policy,mlp_lidar,3,1,2,4.7466,-0.1542,6.388,5.956,6.3268,True,success,True,20.4,6.0975,0.9976,0.2438,0,0,1.9056,0.2989,0.9743,1.8066,1026.335,0,,,,
+442ab7ba_006,442ab7ba,pasillo_giro,policy,mlp_lidar,3,2,2,6.2547,5.8456,-7.862,4.706,14.1626,True,success,True,50.301,14.4451,0.9639,0.2383,0,0,1.7822,0.2872,1.0005,1.7206,999.474,0,,,,

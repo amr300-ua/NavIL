@@ -1,0 +1,7 @@
+episode_id,run_id,scenario,controller,policy,repetition,waypoint_index,waypoint_total,start_x,start_y,goal_x,goal_y,straight_dist_m,evaluated,outcome,success,time_s,path_length_m,path_efficiency,final_dist_m,collisions,estop_events,min_obstacle_dist_m,mean_v,inference_ms_mean,inference_ms_p95,inference_hz,shadow_samples,shadow_mae_v,shadow_mae_w,shadow_rmse_v,shadow_rmse_w
+6529c0b5_001,6529c0b5,pasillo_giro,policy,cnn_lidar_camara,1,1,2,4.7245,-0.1353,6.388,5.956,6.3143,True,success,True,20.601,6.1723,0.9828,0.2479,0,0,1.5169,0.2996,11.4514,17.5868,87.3257,0,,,,
+6529c0b5_002,6529c0b5,pasillo_giro,policy,cnn_lidar_camara,1,2,2,6.4507,5.8022,-7.862,4.706,14.3546,True,success,True,51.099,14.7891,0.955,0.231,0,0,1.613,0.2894,12.3807,19.9814,80.7708,0,,,,
+6529c0b5_003,6529c0b5,pasillo_giro,policy,cnn_lidar_camara,2,1,2,4.7338,-0.1268,6.388,5.956,6.3037,True,success,True,20.799,6.2431,0.9737,0.2249,0,0,1.6657,0.3002,11.015,18.194,90.7853,0,,,,
+6529c0b5_004,6529c0b5,pasillo_giro,policy,cnn_lidar_camara,2,2,2,6.3911,5.8213,-7.862,4.706,14.2966,True,success,True,50.7,14.6486,0.9591,0.2474,0,0,1.617,0.2889,11.9636,19.3859,83.587,0,,,,
+6529c0b5_005,6529c0b5,pasillo_giro,policy,cnn_lidar_camara,3,1,2,4.7381,-0.1211,6.388,5.956,6.2971,True,success,True,21.3,6.3434,0.9553,0.2371,0,0,1.6225,0.2978,11.2561,18.8496,88.841,0,,,,
+6529c0b5_006,6529c0b5,pasillo_giro,policy,cnn_lidar_camara,3,2,2,6.4615,5.8342,-7.862,4.706,14.3679,True,success,True,50.601,14.7378,0.9593,0.2306,0,0,1.6251,0.2913,12.6079,22.6019,79.3156,0,,,,

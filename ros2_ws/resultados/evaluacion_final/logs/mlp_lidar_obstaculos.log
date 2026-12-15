@@ -1,0 +1,100 @@
+[INFO] [launch]: All log files can be found below /home/developer/.ros/log/2026-12-15-15-35-30-418753-LLIBRE4-13-139888
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [policy_node-1]: process started with pid [139902]
+[INFO] [cmd_vel_mux-2]: process started with pid [139903]
+[INFO] [episode_runner-3]: process started with pid [139904]
+[cmd_vel_mux-2] [0m[INFO] [1797348931.358342094] [cmd_vel_mux]: Mux activo | modo=stop | experto=/cmd_vel_expert | política=/cmd_vel_policy -> /cmd_vel (TwistStamped)[0m
+[episode_runner-3] [0m[INFO] [1797348931.408956903] [episode_runner]: Runner ff4e315e: policy | escenario obstaculos | 3 objetivos x 3 repeticiones -> /home/developer/ros2_ws/resultados/evaluacion_final/runs/mlp_lidar_obstaculos[0m
+[cmd_vel_mux-2] [33m[WARN] [1797348932.363515094] [cmd_vel_mux]: [stop] seguridad: None -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797348932.689727194] [episode_runner]: Esperando: TF map<-base_link, suscriptor del objetivo (il_policy_node)[0m
+[policy_node-1] [0m[INFO] [1797348933.019715921] [il_policy_node]: Política: il_policy (/home/developer/ros2_ws/models/ciclo4_rectas_giros/mlp/best.pt) | LiDAR | v_max 0.45 m/s, w_max 1.50 rad/s | 20.0 Hz | salida /cmd_vel_policy (TwistStamped) | scan -> 90 sectores (interp) | objetivo /navil/goal_pose[0m
+[policy_node-1] [33m[WARN] [1797348933.025448511] [il_policy_node]: Sin LiDAR reciente: no se publica comando[0m
+[policy_node-1] [0m[INFO] [1797348933.270818577] [il_policy_node]: Yaw de 'turtlebot4/rplidar_link/rplidar' respecto a 'base_link': +1.571 rad (desde TF)[0m
+[policy_node-1] [0m[INFO] [1797348933.296199503] [il_policy_node]: Esperando objetivo...[0m
+[cmd_vel_mux-2] [0m[INFO] [1797348933.370453238] [cmd_vel_mux]: TF del LiDAR: yaw=+1.571 rad, offset=(-0.040, 0.000) m[0m
+[episode_runner-3] [0m[INFO] [1797348935.640945083] [episode_runner]: Obstáculo navil_obstaculos_obst_1 añadido a Gazebo[0m
+[episode_runner-3] [0m[INFO] [1797348935.642180159] [episode_runner]: Obstáculo navil_obstaculos_obst_2 añadido a Gazebo[0m
+[episode_runner-3] [0m[INFO] [1797348936.177729394] [episode_runner]: Rep 1: robot colocado en (4.74, -0.14, 75 grados)[0m
+[policy_node-1] [0m[INFO] [1797348938.350555875] [il_policy_node]: Esperando objetivo...[0m
+[episode_runner-3] [0m[INFO] [1797348941.024998502] [episode_runner]: [1/6] rep 1 objetivo 1: (6.39, 5.96) a 6.32 m, timeout 93 s[0m
+[cmd_vel_mux-2] [33m[WARN] [1797348941.026501474] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-1] [0m[INFO] [1797348941.029085955] [il_policy_node]: Nuevo objetivo (6.39, 5.96) en 'map'[0m
+[cmd_vel_mux-2] [33m[WARN] [1797348941.095328665] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-2] [0m[INFO] [1797348941.147293529] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-1] [0m[INFO] [1797348967.179303252] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-3] [0m[INFO] [1797348967.247714983] [episode_runner]: Episodio ff4e315e_001: success | 20.4 s | 6.13 m | colisiones 0 | e-stops 0 | d_final 0.22 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797348967.248619733] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[cmd_vel_mux-2] [33m[WARN] [1797348967.318312265] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797348969.760727425] [episode_runner]: [2/6] rep 1 objetivo 2: (-7.86, 4.71) a 14.24 m, timeout 172 s[0m
+[cmd_vel_mux-2] [33m[WARN] [1797348969.761041504] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-1] [0m[INFO] [1797348969.761610380] [il_policy_node]: Nuevo objetivo (-7.86, 4.71) en 'map'[0m
+[cmd_vel_mux-2] [33m[WARN] [1797348969.815202837] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-2] [0m[INFO] [1797348969.875006748] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[cmd_vel_mux-2] [0m[INFO] [1797348989.581104627] [cmd_vel_mux]: [policy] seguridad: ok -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797348999.881606392] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [0m[INFO] [1797348999.994819790] [cmd_vel_mux]: [policy] seguridad: estop_front -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349000.781669694] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349001.211415913] [cmd_vel_mux]: [policy] seguridad: estop_front -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349001.776410326] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349002.364152844] [cmd_vel_mux]: [policy] seguridad: estop_front -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349002.721215205] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349003.419069674] [cmd_vel_mux]: [policy] seguridad: estop_front -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349003.666237422] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349004.338732534] [cmd_vel_mux]: [policy] seguridad: estop_front -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349004.589421386] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349005.367102479] [cmd_vel_mux]: [policy] seguridad: estop_front -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349005.637873024] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349006.337351548] [cmd_vel_mux]: [policy] seguridad: estop_front -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349006.615815618] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349007.365075546] [cmd_vel_mux]: [policy] seguridad: estop_front -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349007.553485844] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349008.303991197] [cmd_vel_mux]: [policy] seguridad: estop_front -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349008.499469142] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349009.343915827] [cmd_vel_mux]: [policy] seguridad: estop_front -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349009.466518743] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349009.659140006] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-3] [33m[WARN] [1797349009.659552395] [episode_runner]: Episodio ff4e315e_002: stuck | 31.5 s | 4.28 m | colisiones 0 | e-stops 10 | d_final 10.05 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349009.719636833] [cmd_vel_mux]: [stop] seguridad: estop_front -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797349012.806292506] [episode_runner]: Rep 2: robot colocado en (4.74, -0.14, 75 grados)[0m
+[episode_runner-3] [0m[INFO] [1797349017.780035729] [episode_runner]: [3/6] rep 2 objetivo 1: (6.39, 5.96) a 6.32 m, timeout 93 s[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349017.780046549] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-1] [0m[INFO] [1797349017.785434488] [il_policy_node]: Nuevo objetivo (6.39, 5.96) en 'map'[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349017.846297775] [cmd_vel_mux]: [policy] seguridad: mode_stop -> ok[0m
+[policy_node-1] [0m[INFO] [1797349045.294407646] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[episode_runner-3] [0m[INFO] [1797349045.297605840] [episode_runner]: Episodio ff4e315e_003: success | 21.4 s | 6.40 m | colisiones 0 | e-stops 0 | d_final 0.25 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349045.297715510] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349045.344824551] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797349047.782029391] [episode_runner]: [4/6] rep 2 objetivo 2: (-7.86, 4.71) a 14.27 m, timeout 173 s[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349047.782209103] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-1] [0m[INFO] [1797349047.783657923] [il_policy_node]: Nuevo objetivo (-7.86, 4.71) en 'map'[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349047.843307561] [cmd_vel_mux]: [policy] seguridad: mode_stop -> ok[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349066.439960664] [cmd_vel_mux]: [policy] seguridad: ok -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349072.762171407] [cmd_vel_mux]: [policy] seguridad: slowdown -> estop_front[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349086.604916269] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-3] [33m[WARN] [1797349086.609694354] [episode_runner]: Episodio ff4e315e_004: stuck | 30.2 s | 4.08 m | colisiones 0 | e-stops 1 | d_final 10.03 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349086.667705005] [cmd_vel_mux]: [stop] seguridad: estop_front -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797349089.872537618] [episode_runner]: Rep 3: robot colocado en (4.74, -0.14, 75 grados)[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349094.749645607] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-1] [0m[INFO] [1797349094.750330287] [il_policy_node]: Nuevo objetivo (6.39, 5.96) en 'map'[0m
+[episode_runner-3] [0m[INFO] [1797349094.750568997] [episode_runner]: [5/6] rep 3 objetivo 1: (6.39, 5.96) a 6.30 m, timeout 93 s[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349094.814670877] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349094.863633049] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-1] [0m[INFO] [1797349120.766560312] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-3] [0m[INFO] [1797349120.833915120] [episode_runner]: Episodio ff4e315e_005: success | 20.4 s | 6.13 m | colisiones 0 | e-stops 0 | d_final 0.23 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349120.834112021] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349120.900596966] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797349123.259378590] [episode_runner]: [6/6] rep 3 objetivo 2: (-7.86, 4.71) a 14.28 m, timeout 173 s[0m
+[policy_node-1] [0m[INFO] [1797349123.259422826] [il_policy_node]: Nuevo objetivo (-7.86, 4.71) en 'map'[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349123.259522621] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349123.323699980] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349123.389112518] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349143.896403522] [cmd_vel_mux]: [policy] seguridad: ok -> slowdown[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349164.822397424] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-3] [33m[WARN] [1797349164.822790428] [episode_runner]: Episodio ff4e315e_006: stuck | 32.3 s | 4.43 m | colisiones 0 | e-stops 0 | d_final 9.97 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349164.883133455] [cmd_vel_mux]: [stop] seguridad: slowdown -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797349165.572752491] [episode_runner]: FIN ff4e315e: éxito 3/6 | colisiones 0 | resultados en /home/developer/ros2_ws/resultados/evaluacion_final/runs/mlp_lidar_obstaculos[0m
+[INFO] [episode_runner-3]: process has finished cleanly [pid 139904]
+[INFO] [cmd_vel_mux-2]: sending signal 'SIGINT' to process[cmd_vel_mux-2]
+[INFO] [policy_node-1]: sending signal 'SIGINT' to process[policy_node-1]
+[INFO] [cmd_vel_mux-2]: process has finished cleanly [pid 139903]
+[INFO] [policy_node-1]: process has finished cleanly [pid 139902]

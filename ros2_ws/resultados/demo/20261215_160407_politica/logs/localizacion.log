@@ -1,0 +1,92 @@
+[INFO] [launch]: All log files can be found below /home/developer/.ros/log/2026-12-15-16-04-28-154584-LLIBRE4-13-285014
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [map_server-1]: process started with pid [285033]
+[INFO] [amcl-2]: process started with pid [285034]
+[INFO] [lifecycle_manager-3]: process started with pid [285035]
+[lifecycle_manager-3] [INFO] [1797350668.375403891] [lifecycle_manager_localization]: Creating
+[lifecycle_manager-3] [INFO] [1797350668.381357226] [lifecycle_manager_localization]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[amcl-2] [INFO] [1797350668.387952950] [amcl]: 
+[amcl-2] 	amcl lifecycle node launched. 
+[amcl-2] 	Waiting on external lifecycle transitions to activate
+[amcl-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[amcl-2] [INFO] [1797350668.388502216] [amcl]: Creating
+[map_server-1] [INFO] [1797350668.391517058] [map_server]: 
+[map_server-1] 	map_server lifecycle node launched. 
+[map_server-1] 	Waiting on external lifecycle transitions to activate
+[map_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[map_server-1] [INFO] [1797350668.391652506] [map_server]: Creating
+[lifecycle_manager-3] [INFO] [1797350668.730874384] [lifecycle_manager_localization]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-3] [INFO] [1797350668.730943337] [lifecycle_manager_localization]: [34m[1mConfiguring map_server[0m[0m
+[map_server-1] [INFO] [1797350669.535232311] [map_server]: Configuring
+[map_server-1] [INFO] [1797350669.535307451] [map_io]: Loading yaml file: /home/developer/ros2_ws/maps/warehouse.yaml
+[map_server-1] [INFO] [1797350669.535559998] [map_io]: resolution: 0.05
+[map_server-1] [INFO] [1797350669.535567694] [map_io]: origin[0]: -21.112
+[map_server-1] [INFO] [1797350669.535571478] [map_io]: origin[1]: -30.444
+[map_server-1] [INFO] [1797350669.535574475] [map_io]: origin[2]: 0
+[map_server-1] [INFO] [1797350669.535577640] [map_io]: free_thresh: 0.196
+[map_server-1] [INFO] [1797350669.535580471] [map_io]: occupied_thresh: 0.65
+[map_server-1] [INFO] [1797350669.535584123] [map_io]: mode: trinary
+[map_server-1] [INFO] [1797350669.535587561] [map_io]: negate: 0
+[map_server-1] [INFO] [1797350669.535751175] [map_io]: Loading image_file: /home/developer/ros2_ws/maps/warehouse.pgm
+[map_server-1] [INFO] [1797350669.559093343] [map_io]: Read map /home/developer/ros2_ws/maps/warehouse.pgm: 948 X 1282 map @ 0.05 m/cell
+[lifecycle_manager-3] [INFO] [1797350669.572721104] [lifecycle_manager_localization]: [34m[1mConfiguring amcl[0m[0m
+[amcl-2] [INFO] [1797350669.573054035] [amcl]: Configuring
+[amcl-2] [INFO] [1797350669.573165190] [amcl]: initTransforms
+[amcl-2] [INFO] [1797350669.589509369] [amcl]: initPubSub
+[amcl-2] [INFO] [1797350669.604687367] [amcl]: Subscribed to map topic.
+[lifecycle_manager-3] [INFO] [1797350669.616558347] [lifecycle_manager_localization]: [34m[1mActivating map_server[0m[0m
+[map_server-1] [INFO] [1797350669.616806256] [map_server]: Activating
+[map_server-1] [INFO] [1797350669.619614681] [map_server]: Creating bond (map_server) to lifecycle manager.
+[amcl-2] [INFO] [1797350669.631966982] [amcl]: Received a 948 X 1282 map @ 0.050 m/pix
+[lifecycle_manager-3] [INFO] [1797350669.728319403] [lifecycle_manager_localization]: Server map_server connected with bond.
+[lifecycle_manager-3] [INFO] [1797350669.728358426] [lifecycle_manager_localization]: [34m[1mActivating amcl[0m[0m
+[amcl-2] [INFO] [1797350669.728714842] [amcl]: Activating
+[amcl-2] [INFO] [1797350669.728742104] [amcl]: Creating bond (amcl) to lifecycle manager.
+[amcl-2] [INFO] [1797350669.734738878] [amcl]: createLaserObject
+[lifecycle_manager-3] [INFO] [1797350669.839969114] [lifecycle_manager_localization]: Server amcl connected with bond.
+[lifecycle_manager-3] [INFO] [1797350669.840028231] [lifecycle_manager_localization]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-3] [INFO] [1797350669.840049243] [lifecycle_manager_localization]: [34m[1mCreating bond timer...[0m[0m
+[amcl-2] [INFO] [1797350670.758590488] [amcl]: Message Filter dropping message: frame 'turtlebot4/rplidar_link/rplidar' at time 10.641 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[amcl-2] [WARN] [1797350671.984172808] [amcl]: AMCL cannot publish a pose or update the transform. Please set the initial pose...
+[amcl-2] [WARN] [1797350674.304491689] [amcl]: AMCL cannot publish a pose or update the transform. Please set the initial pose...
+[amcl-2] [INFO] [1797350674.505336538] [amcl]: Message Filter dropping message: frame 'turtlebot4/rplidar_link/rplidar' at time 14.688 for reason 'discarding message because the queue is full'
+[amcl-2] [INFO] [1797350675.643946743] [amcl]: initialPoseReceived
+[amcl-2] [WARN] [1797350675.644194262] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the future.  Requested time 15.849000 but the latest data is at time 15.843000, when looking up transform from frame [base_link] to frame [odom])
+[amcl-2] [INFO] [1797350675.644254131] [amcl]: Setting pose (15.849000): 0.000 0.000 0.000
+[amcl-2] [INFO] [1797350676.644926910] [amcl]: initialPoseReceived
+[amcl-2] [WARN] [1797350676.645059666] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the past.  Requested time 16.737000 but the earliest data is at time 16.840000, when looking up transform from frame [base_link] to frame [odom])
+[amcl-2] [INFO] [1797350676.645085982] [amcl]: Setting pose (16.737000): 0.000 0.000 0.000
+[amcl-2] [INFO] [1797350677.644666401] [amcl]: initialPoseReceived
+[amcl-2] [WARN] [1797350677.644805163] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the future.  Requested time 17.646000 but the latest data is at time 17.634000, when looking up transform from frame [base_link] to frame [odom])
+[amcl-2] [INFO] [1797350677.644830522] [amcl]: Setting pose (17.646000): 0.000 0.000 0.000
+[amcl-2] [WARN] [1797350679.207299733] [amcl]: New subscription discovered on topic '/particle_cloud', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+[amcl-2] [INFO] [1797350693.737660702] [amcl]: initialPoseReceived
+[amcl-2] [WARN] [1797350693.737819186] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the future.  Requested time 32.049000 but the latest data is at time 32.037000, when looking up transform from frame [base_link] to frame [odom])
+[amcl-2] [INFO] [1797350693.737854848] [amcl]: Setting pose (32.049000): 0.000 0.000 0.000
+[amcl-2] [INFO] [1797350694.739735017] [amcl]: initialPoseReceived
+[amcl-2] [WARN] [1797350694.739887319] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the future.  Requested time 32.976000 but the latest data is at time 32.973000, when looking up transform from frame [base_link] to frame [odom])
+[amcl-2] [INFO] [1797350694.739910178] [amcl]: Setting pose (32.976000): 0.000 0.000 0.000
+[amcl-2] [INFO] [1797350695.739460245] [amcl]: initialPoseReceived
+[amcl-2] [WARN] [1797350695.739615070] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the future.  Requested time 33.876000 but the latest data is at time 33.858000, when looking up transform from frame [base_link] to frame [odom])
+[amcl-2] [INFO] [1797350695.739640829] [amcl]: Setting pose (33.876000): 0.000 0.000 0.000
+[amcl-2] [INFO] [1797350845.532815449] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-2] [INFO] [1797350845.532931401] [amcl]: Running Nav2 LifecycleNode rcl preshutdown (amcl)
+[lifecycle_manager-3] [INFO] [1797350845.532813088] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-3] [INFO] [1797350845.533032336] [lifecycle_manager_localization]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager_localization)
+[amcl-2] [INFO] [1797350845.533001812] [amcl]: Deactivating
+[amcl-2] [INFO] [1797350845.533024414] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[map_server-1] [INFO] [1797350845.533049946] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[map_server-1] [INFO] [1797350845.533140708] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[map_server-1] [INFO] [1797350845.533189337] [map_server]: Deactivating
+[map_server-1] [INFO] [1797350845.533201214] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[lifecycle_manager-3] [INFO] [1797350845.533090593] [lifecycle_manager_localization]: [34m[1mTerminating bond timer...[0m[0m
+[amcl-2] [INFO] [1797350845.543249347] [amcl]: Cleaning up
+[map_server-1] [INFO] [1797350845.543410406] [map_server]: Cleaning up
+[map_server-1] [INFO] [1797350845.543450031] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[amcl-2] [INFO] [1797350846.040750503] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[map_server-1] [INFO] [1797350846.048263395] [map_server]: Destroying
+[amcl-2] [INFO] [1797350846.073086146] [amcl]: Destroying
+[lifecycle_manager-3] [INFO] [1797350846.082412094] [lifecycle_manager_localization]: Destroying lifecycle_manager_localization
+[INFO] [map_server-1]: process has finished cleanly [pid 285033]
+[INFO] [lifecycle_manager-3]: process has finished cleanly [pid 285035]
+[INFO] [amcl-2]: process has finished cleanly [pid 285034]

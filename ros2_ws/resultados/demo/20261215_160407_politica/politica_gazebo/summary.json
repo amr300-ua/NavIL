@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "run_id": "eb064493",
+    "run_tag": "politica_gazebo",
+    "controller": "policy",
+    "policy": "il_policy:ciclo2_mlp/best.pt",
+    "policy_label": "il_policy:ciclo2_mlp/best.pt",
+    "scenario": "obstaculos",
+    "waypoints": [
+      [
+        4.738,
+        -0.144,
+        74.9
+      ],
+      [
+        6.388,
+        5.956,
+        -175.0
+      ],
+      [
+        -7.862,
+        4.706,
+        -175.0
+      ]
+    ],
+    "repetitions": 1,
+    "start_mode": "goal",
+    "warmup_legs": 0,
+    "obstacles": [
+      {
+        "x": 1.4,
+        "y": 5.52,
+        "shape": "cilindro",
+        "size": 0.25,
+        "height": 0.5
+      },
+      {
+        "x": -3.27,
+        "y": 4.71,
+        "shape": "caja",
+        "size": 0.25,
+        "height": 0.5
+      }
+    ],
+    "limits": {
+      "goal_tolerance": 0.25,
+      "timeout_base": 30.0,
+      "timeout_per_meter": 10.0,
+      "stuck_window": 15.0,
+      "stuck_distance": 0.1
+    },
+    "started": "20261215_160457"
+  },
+  "summary": {
+    "episodes": 1,
+    "successes": 0,
+    "success_rate": 0.0,
+    "outcomes": {
+      "success": 0,
+      "timeout": 1,
+      "stuck": 0,
+      "collision": 0,
+      "aborted": 0
+    },
+    "collisions_total": 0,
+    "episodes_with_collision": 0,
+    "estop_events_total": 0,
+    "time_s_mean_success": null,
+    "time_s_std_success": null,
+    "path_length_m_mean_success": null,
+    "path_efficiency_mean_success": null,
+    "min_obstacle_dist_m_min": 0.2483,
+    "inference_ms_mean": 1.0364,
+    "inference_ms_p95_max": 2.040332555770874,
+    "shadow_samples": 0,
+    "shadow_mae_v": null,
+    "shadow_mae_w": null,
+    "shadow_rmse_v": null,
+    "shadow_rmse_w": null
+  }
+}

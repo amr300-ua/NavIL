@@ -1,0 +1,38 @@
+[INFO] [launch]: All log files can be found below /home/developer/.ros/log/2026-12-15-16-08-41-754907-LLIBRE4-13-292819
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [rviz2-1]: process started with pid [292837]
+[rviz2-1] QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-developer'
+[rviz2-1] [INFO] [1797350922.305727727] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-1] [INFO] [1797350922.305920778] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[rviz2-1] [INFO] [1797350922.324358225] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-1] [INFO] [1797350922.496740490] [rviz2]: Subscribing to: /mobile_base/sensors/bumper_pointcloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797350922.499952680] [rviz2]: Subscribing to: /mobile_base/sensors/bumper_pointcloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797350922.875241577] [rviz2]: Subscribing to: /local_costmap/voxel_marked_cloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797350922.908266792] [rviz2]: Subscribing to: /global_costmap/voxel_marked_cloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797350922.953727641] [rviz2]: Subscribing to: /mobile_base/sensors/bumper_pointcloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797350923.306262915] [rviz2]: Subscribing to: /local_costmap/voxel_marked_cloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797350923.340354209] [rviz2]: Subscribing to: /global_costmap/voxel_marked_cloud
+[rviz2-1] 
+[rviz2-1] [WARN] [1797350923.465688088] [rcl.logging_rosout]: Publisher already registered for node name: 'rviz2'. If this is due to multiple nodes with the same name then all logs for the logger named 'rviz2' will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[rviz2-1] [WARN] [1797350923.510029951] [rcl.logging_rosout]: Publisher already registered for node name: 'rviz2'. If this is due to multiple nodes with the same name then all logs for the logger named 'rviz2' will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[rviz2-1] [INFO] [1797350923.554346090] [rviz2]: Trying to create a map of size 948 x 1282 using 1 swatches
+[rviz2-1] [INFO] [1797350925.554159201] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797350932.555560141] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797350939.558638339] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797350946.560521409] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797350953.562340001] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797350960.564477646] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797350967.569833087] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797350974.574540408] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797350981.576534625] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797350988.578337562] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797350995.580033038] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797351002.581665785] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797351009.583557563] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797351016.585582472] [rviz2]: Waiting for the slam_toolbox node configuration.

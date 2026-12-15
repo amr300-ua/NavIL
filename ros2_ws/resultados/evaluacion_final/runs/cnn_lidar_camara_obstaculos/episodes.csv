@@ -1,0 +1,7 @@
+episode_id,run_id,scenario,controller,policy,repetition,waypoint_index,waypoint_total,start_x,start_y,goal_x,goal_y,straight_dist_m,evaluated,outcome,success,time_s,path_length_m,path_efficiency,final_dist_m,collisions,estop_events,min_obstacle_dist_m,mean_v,inference_ms_mean,inference_ms_p95,inference_hz,shadow_samples,shadow_mae_v,shadow_mae_w,shadow_rmse_v,shadow_rmse_w
+70441805_001,70441805,obstaculos,policy,cnn_lidar_camara,1,1,2,4.7224,-0.1501,6.388,5.956,6.3292,True,success,True,21.0,6.2703,0.9711,0.2399,0,0,1.5825,0.2986,12.7989,29.3151,78.1319,0,,,,
+70441805_002,70441805,obstaculos,policy,cnn_lidar_camara,1,2,2,6.47,5.7702,-7.862,4.706,14.3715,True,stuck,False,31.299,4.3345,1.0,9.9883,0,0,0.4207,0.1385,11.2178,18.4758,89.1443,0,,,,
+70441805_003,70441805,obstaculos,policy,cnn_lidar_camara,2,1,2,4.766,-0.1326,6.388,5.956,6.3009,True,success,True,20.7,6.2015,0.979,0.2297,0,0,1.5604,0.2996,12.0092,16.0214,83.2694,0,,,,
+70441805_004,70441805,obstaculos,policy,cnn_lidar_camara,2,2,2,6.4286,5.8645,-7.862,4.706,14.3375,True,stuck,False,31.899,4.409,0.9766,10.0318,0,1,0.453,0.1382,11.6654,17.9026,85.7234,0,,,,
+70441805_005,70441805,obstaculos,policy,cnn_lidar_camara,3,1,2,4.7363,-0.1538,6.388,5.956,6.3291,True,success,True,20.499,6.1489,0.9902,0.2408,0,0,1.6056,0.3,11.2767,16.0959,88.6787,0,,,,
+70441805_006,70441805,obstaculos,policy,cnn_lidar_camara,3,2,2,6.3133,5.8195,-7.862,4.706,14.219,True,stuck,False,31.5,4.3901,0.9431,10.0787,0,1,0.4595,0.1394,11.4501,18.0722,87.3353,0,,,,
