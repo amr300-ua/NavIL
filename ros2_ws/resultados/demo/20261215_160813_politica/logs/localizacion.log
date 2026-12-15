@@ -67,3 +67,24 @@
 [amcl-2] [INFO] [1797350942.282753321] [amcl]: initialPoseReceived
 [amcl-2] [WARN] [1797350942.282907911] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the future.  Requested time 32.637000 but the latest data is at time 32.634000, when looking up transform from frame [base_link] to frame [odom])
 [amcl-2] [INFO] [1797350942.282923044] [amcl]: Setting pose (32.637000): 0.000 0.000 0.000
+[amcl-2] [INFO] [1797351194.259088782] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-2] [INFO] [1797351194.259175994] [amcl]: Running Nav2 LifecycleNode rcl preshutdown (amcl)
+[lifecycle_manager-3] [INFO] [1797351194.259090906] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-3] [INFO] [1797351194.259178838] [lifecycle_manager_localization]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager_localization)
+[lifecycle_manager-3] [INFO] [1797351194.259210388] [lifecycle_manager_localization]: [34m[1mTerminating bond timer...[0m[0m
+[amcl-2] [INFO] [1797351194.259231058] [amcl]: Deactivating
+[amcl-2] [INFO] [1797351194.259249192] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[map_server-1] [INFO] [1797351194.259106089] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[map_server-1] [INFO] [1797351194.259228306] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[map_server-1] [INFO] [1797351194.259279623] [map_server]: Deactivating
+[map_server-1] [INFO] [1797351194.259291113] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[amcl-2] [INFO] [1797351194.269495416] [amcl]: Cleaning up
+[map_server-1] [INFO] [1797351194.269527080] [map_server]: Cleaning up
+[map_server-1] [INFO] [1797351194.269565465] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[amcl-2] [INFO] [1797351194.275451692] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[map_server-1] [INFO] [1797351194.279579400] [map_server]: Destroying
+[amcl-2] [INFO] [1797351194.298335884] [amcl]: Destroying
+[lifecycle_manager-3] [INFO] [1797351194.304410427] [lifecycle_manager_localization]: Destroying lifecycle_manager_localization
+[INFO] [map_server-1]: process has finished cleanly [pid 292632]
+[INFO] [lifecycle_manager-3]: process has finished cleanly [pid 292634]
+[INFO] [amcl-2]: process has finished cleanly [pid 292633]

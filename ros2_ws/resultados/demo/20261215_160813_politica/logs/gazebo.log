@@ -420,3 +420,133 @@
 [motion_control-35] [INFO] [1797350934.765467621] [motion_control]: Undock Goal Succeeded
 [turtlebot4_node-30] [ERROR] [1797350953.823110256] [turtlebot4_node]: Service start_motor unavailable.
 [turtlebot4_node-30] [ERROR] [1797350953.833396447] [turtlebot4_node]: Service oakd/start_camera unavailable.
+[ui_mgr-40] [INFO] [1797351194.764431015] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[static_transform_publisher-45] [INFO] [1797351194.764425166] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[sensors_node-42] [INFO] [1797351194.764426017] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[wheel_status_publisher-36] [INFO] [1797351194.764443329] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[static_transform_publisher-44] [INFO] [1797351194.764417044] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[motion_control-35] [INFO] [1797351194.764467794] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state-38] [INFO] [1797351194.764451021] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[interface_buttons_node-43] [INFO] [1797351194.764451376] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ir_intensity_vector_publisher-34] [INFO] [1797351194.764473777] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-29] [INFO] [1797351194.764499953] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-26] [INFO] [1797351194.764519890] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[turtlebot4_gz_hmi_node-31] [INFO] [1797351194.764516267] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[pose_republisher_node-41] [INFO] [1797351194.764419208] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-28] [INFO] [1797351194.764539127] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-27] [INFO] [1797351194.764565117] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-22] [INFO] [1797351194.764612873] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-24] [INFO] [1797351194.764671689] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-23] [INFO] [1797351194.764707651] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-11] [INFO] [1797351194.764735004] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[mock_publisher-37] [INFO] [1797351194.764452001] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-13] [INFO] [1797351194.765049260] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-10] [INFO] [1797351194.765062414] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-3] [INFO] [1797351194.765090425] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-19] [INFO] [1797351194.765108116] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-17] [INFO] [1797351194.765206976] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-2] [INFO] [1797351194.765275017] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[static_transform_publisher-6] [INFO] [1797351194.765306023] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-9] [INFO] [1797351194.765333564] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[turtlebot4_node-30] [INFO] [1797351194.764487082] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-25] [INFO] [1797351194.765459568] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-15] [INFO] [1797351194.765466396] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-18] [INFO] [1797351194.765489570] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[kidnap_estimator_publisher-39] [INFO] [1797351194.765756462] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-5] [INFO] [1797351194.765775505] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-12] [INFO] [1797351194.766195154] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[hazards_vector_publisher-33] [INFO] [1797351194.766214193] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-14] [INFO] [1797351194.766280783] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-20] [INFO] [1797351194.766348929] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[joint_state_publisher-4] Traceback (most recent call last):
+[joint_state_publisher-4]   File "/opt/ros/jazzy/lib/joint_state_publisher/joint_state_publisher", line 33, in <module>
+[joint_state_publisher-4]     sys.exit(load_entry_point('joint-state-publisher==2.4.1', 'console_scripts', 'joint_state_publisher')())
+[joint_state_publisher-4]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[joint_state_publisher-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/joint_state_publisher/joint_state_publisher.py", line 568, in main
+[joint_state_publisher-4]     rclpy.spin(jsp)
+[joint_state_publisher-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[joint_state_publisher-4]     executor.spin_once()
+[joint_state_publisher-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[joint_state_publisher-4]     self._spin_once_impl(timeout_sec)
+[joint_state_publisher-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[joint_state_publisher-4]     handler, entity, node = self.wait_for_ready_callbacks(
+[joint_state_publisher-4]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[joint_state_publisher-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[joint_state_publisher-4]     return next(self._cb_iter)
+[joint_state_publisher-4]            ^^^^^^^^^^^^^^^^^^^
+[joint_state_publisher-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 785, in _wait_for_ready_callbacks
+[joint_state_publisher-4]     raise ExternalShutdownException()
+[joint_state_publisher-4] rclpy.executors.ExternalShutdownException
+[parameter_bridge-21] [INFO] [1797351194.766590162] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-16] [INFO] [1797351194.766689729] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[gazebo-1] Stack trace (most recent call last) in thread 292398:
+[gazebo-1] #25   Object "[0xffffffffffffffff]", at 0xffffffffffffffff, in 
+[gazebo-1] #24   Object "/usr/lib/x86_64-linux-gnu/libc.so.6", at 0x7b5dd42d6a63, in __clone
+[gazebo-1] #23   Object "/usr/lib/x86_64-linux-gnu/libc.so.6", at 0x7b5dd4249aa3, in 
+[gazebo-1] #22   Object "/usr/lib/x86_64-linux-gnu/libstdc++.so.6", at 0x7b5dcf26edb3, in 
+[gazebo-1] #21   Object "/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/libgz-sim-sensors-system.so", at 0x7b5d941190e4, in gz::sim::v8::systems::SensorsPrivate::RenderThread()
+[gazebo-1] #20   Object "/opt/ros/jazzy/opt/gz_sim_vendor/lib/libgz-sim8-rendering.so.8", at 0x7b5d94071a2f, in gz::sim::v8::RenderUtil::Destroy()
+[gazebo-1] #19   Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/libgz-rendering8.so.8", at 0x7b5d8bece5bb, in gz::rendering::v8::BaseRenderEngine::DestroyScene(std::shared_ptr<gz::rendering::v8::Scene>)
+[gazebo-1] #18   Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d882eb88c, in 
+[gazebo-1] #17   Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/libgz-rendering8.so.8", at 0x7b5d8bede9e8, in gz::rendering::v8::BaseScene::Destroy()
+[gazebo-1] #16   Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/libgz-rendering8.so.8", at 0x7b5d8bedfa54, in gz::rendering::v8::BaseScene::Clear()
+[gazebo-1] #15   Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/libgz-rendering8.so.8", at 0x7b5d8becf631, in gz::rendering::v8::BaseScene::DestroyMaterials()
+[gazebo-1] #14   Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/libgz-rendering8.so.8", at 0x7b5d8beba215, in 
+[gazebo-1] #13   Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d88311f80, in 
+[gazebo-1] #12   Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d882d2cb0, in gz::rendering::v8::OgreMaterial::~OgreMaterial()
+[gazebo-1] #11   Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d882d27ed, in gz::rendering::v8::OgreMaterial::Destroy()
+[gazebo-1] #10   Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d882eda2f, in gz::rendering::v8::OgreMeshFactory::ClearMaterialsCache(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+[gazebo-1] #9    Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d88276755, in 
+[gazebo-1] #8    Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d88311f80, in 
+[gazebo-1] #7    Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d882d2cb0, in gz::rendering::v8::OgreMaterial::~OgreMaterial()
+[gazebo-1] #6    Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d882d27ed, in gz::rendering::v8::OgreMaterial::Destroy()
+[gazebo-1] #5    Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d882eda2f, in gz::rendering::v8::OgreMeshFactory::ClearMaterialsCache(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+[gazebo-1] #4    Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d88276755, in 
+[gazebo-1] #3    Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d88311f80, in 
+[gazebo-1] #2    Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d882d2cb0, in gz::rendering::v8::OgreMaterial::~OgreMaterial()
+[gazebo-1] #1    Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d882d27ed, in gz::rendering::v8::OgreMaterial::Destroy()
+[gazebo-1] #0    Object "/opt/ros/jazzy/opt/gz_rendering_vendor/lib/gz-rendering-8/engine-plugins/libgz-rendering-ogre.so", at 0x7b5d882ed7fb, in gz::rendering::v8::OgreMeshFactory::ClearMaterialsCache(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+[gazebo-1] Segmentation fault (Address not mapped to object [(nil)])
+[INFO] [parameter_bridge-10]: process has finished cleanly [pid 291445]
+[INFO] [parameter_bridge-13]: process has finished cleanly [pid 291448]
+[INFO] [parameter_bridge-29]: process has finished cleanly [pid 291468]
+[INFO] [parameter_bridge-19]: process has finished cleanly [pid 291454]
+[INFO] [parameter_bridge-25]: process has finished cleanly [pid 291460]
+[INFO] [parameter_bridge-14]: process has finished cleanly [pid 291449]
+[INFO] [parameter_bridge-21]: process has finished cleanly [pid 291456]
+[INFO] [parameter_bridge-23]: process has finished cleanly [pid 291458]
+[INFO] [parameter_bridge-24]: process has finished cleanly [pid 291459]
+[INFO] [parameter_bridge-17]: process has finished cleanly [pid 291452]
+[INFO] [parameter_bridge-27]: process has finished cleanly [pid 291464]
+[INFO] [parameter_bridge-16]: process has finished cleanly [pid 291451]
+[INFO] [parameter_bridge-20]: process has finished cleanly [pid 291455]
+[INFO] [parameter_bridge-12]: process has finished cleanly [pid 291447]
+[INFO] [parameter_bridge-18]: process has finished cleanly [pid 291453]
+[INFO] [parameter_bridge-26]: process has finished cleanly [pid 291461]
+[INFO] [parameter_bridge-11]: process has finished cleanly [pid 291446]
+[INFO] [parameter_bridge-9]: process has finished cleanly [pid 291444]
+[INFO] [parameter_bridge-2]: process has finished cleanly [pid 291436]
+[INFO] [parameter_bridge-15]: process has finished cleanly [pid 291450]
+[INFO] [parameter_bridge-28]: process has finished cleanly [pid 291467]
+[INFO] [parameter_bridge-22]: process has finished cleanly [pid 291457]
+[INFO] [static_transform_publisher-44]: process has finished cleanly [pid 291549]
+[INFO] [wheel_status_publisher-36]: process has finished cleanly [pid 291497]
+[INFO] [static_transform_publisher-6]: process has finished cleanly [pid 291441]
+[INFO] [static_transform_publisher-45]: process has finished cleanly [pid 291554]
+[ERROR] [joint_state_publisher-4]: process has died [pid 291439, exit code 1, cmd '/opt/ros/jazzy/lib/joint_state_publisher/joint_state_publisher --ros-args -r __node:=joint_state_publisher -r __ns:=/ --params-file /tmp/launch_params_phgr04x6 -r /tf:=tf -r /tf_static:=tf_static'].
+[gazebo-1] Segmentation fault (core dumped)
+[ERROR] [gazebo-1]: process has died [pid 291435, exit code 139, cmd 'ruby /opt/ros/jazzy/opt/gz_tools_vendor/bin/gz sim warehouse.sdf -s -r -v 4 --force-version 8'].
+[INFO] [ui_mgr-40]: process has finished cleanly [pid 291527]
+[INFO] [interface_buttons_node-43]: process has finished cleanly [pid 291545]
+[INFO] [robot_state-38]: process has finished cleanly [pid 291517]
+[INFO] [kidnap_estimator_publisher-39]: process has finished cleanly [pid 291518]
+[INFO] [mock_publisher-37]: process has finished cleanly [pid 291516]
+[INFO] [robot_state_publisher-5]: process has finished cleanly [pid 291440]
+[INFO] [ir_intensity_vector_publisher-34]: process has finished cleanly [pid 291485]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 291438]
+[INFO] [turtlebot4_gz_hmi_node-31]: process has finished cleanly [pid 291471]
+[INFO] [turtlebot4_node-30]: process has finished cleanly [pid 291470]
+[INFO] [sensors_node-42]: process has finished cleanly [pid 291541]
+[INFO] [pose_republisher_node-41]: process has finished cleanly [pid 291528]
+[INFO] [hazards_vector_publisher-33]: process has finished cleanly [pid 291478]
+[INFO] [motion_control-35]: process has finished cleanly [pid 291489]
