@@ -1,0 +1,17 @@
+NavIL — modo rapido — 2026-12-15 14:11:03 — resultados en /home/developer/ros2_ws/resultados/rapido
+
+[1;34m==== 1. Entorno y compilación ====[0m
+Starting >>> il_data
+Starting >>> il_control
+Starting >>> navil_expert
+Finished <<< navil_expert [2.18s]
+Finished <<< il_control [2.19s]
+Finished <<< il_data [2.20s]
+Starting >>> il_policy
+Finished <<< il_policy [1.71s]
+
+Summary: 4 packages finished [4.11s]
+
+[1;34m==== 2. Tests (pytest) ====[0m
+  navil_expert: 40 passed, 1 skipped, 20 warnings in 1.13s
+  il_data: 21 passed in 0.16s

@@ -1,0 +1,45 @@
+[INFO] [launch]: All log files can be found below /home/developer/.ros/log/2026-12-15-13-56-09-855863-LLIBRE4-13-10842
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [policy_node-1]: process started with pid [10845]
+[INFO] [episode_runner-2]: process started with pid [10846]
+[episode_runner-2] [0m[INFO] [1797342972.132778904] [episode_runner]: Runner bb64f677: expert | escenario pasillo_giro | 3 objetivos x 1 repeticiones -> /home/developer/ros2_ws/resultados/prueba_gazebo/runs/nav2_pasillo_giro[0m
+[episode_runner-2] [0m[INFO] [1797342972.158536486] [episode_runner]: Esperando: TF map<-base_link, Nav2[0m
+[policy_node-1] [0m[INFO] [1797342973.999738940] [il_policy_node]: Política: il_policy (/home/developer/ros2_ws/models/ciclo4_rectas_giros/mlp/best.pt) | LiDAR | v_max 0.45 m/s, w_max 1.50 rad/s | 20.0 Hz | salida /cmd_vel_policy (TwistStamped) | scan -> 90 sectores (interp) | objetivo /navil/goal_pose[0m
+[policy_node-1] [0m[INFO] [1797342974.003636944] [il_policy_node]: Esperando objetivo...[0m
+[policy_node-1] [0m[INFO] [1797342974.010034487] [il_policy_node]: Yaw de 'turtlebot4/rplidar_link/rplidar' respecto a 'base_link': +1.571 rad (desde TF)[0m
+[episode_runner-2] [0m[INFO] [1797342975.395498972] [episode_runner]: Rep 1: robot colocado en (4.74, -0.14, 75 grados)[0m
+[policy_node-1] [0m[INFO] [1797342979.023947656] [il_policy_node]: Esperando objetivo...[0m
+[policy_node-1] [0m[INFO] [1797342980.071571473] [il_policy_node]: Nuevo objetivo (6.39, 5.96) en 'map'[0m
+[episode_runner-2] [0m[INFO] [1797342980.071933310] [episode_runner]: [1/2] rep 1 objetivo 1: (6.39, 5.96) a 6.33 m, timeout 93 s[0m
+[policy_node-1] [0m[INFO] [1797343010.553508186] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-2] [0m[INFO] [1797343013.783365872] [episode_runner]: Episodio bb64f677_001: success | 26.5 s | 6.42 m | colisiones 0 | e-stops 0 | d_final 0.11 m | sombra MAE v 0.027 w 0.110 (529 muestras)[0m
+[episode_runner-2] [0m[INFO] [1797343016.292901827] [episode_runner]: [2/2] rep 1 objetivo 2: (-7.86, 4.71) a 14.20 m, timeout 172 s[0m
+[policy_node-1] [0m[INFO] [1797343016.293301867] [il_policy_node]: Nuevo objetivo (-7.86, 4.71) en 'map'[0m
+[policy_node-1] [0m[INFO] [1797343088.352185767] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[episode_runner-2] [0m[INFO] [1797343088.490793545] [episode_runner]: Episodio bb64f677_002: success | 56.9 s | 14.71 m | colisiones 0 | e-stops 0 | d_final 0.23 m | sombra MAE v 0.045 w 0.109 (1137 muestras)[0m
+[episode_runner-2] [0m[INFO] [1797343088.492960156] [episode_runner]: FIN bb64f677: éxito 2/2 | colisiones 0 | resultados en /home/developer/ros2_ws/resultados/prueba_gazebo/runs/nav2_pasillo_giro[0m
+[INFO] [episode_runner-2]: process has finished cleanly [pid 10846]
+[INFO] [policy_node-1]: sending signal 'SIGINT' to process[policy_node-1]
+[policy_node-1] Traceback (most recent call last):
+[policy_node-1]   File "/home/developer/ros2_ws/install/il_control/lib/il_control/policy_node", line 33, in <module>
+[policy_node-1]     sys.exit(load_entry_point('il-control', 'console_scripts', 'policy_node')())
+[policy_node-1]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[policy_node-1]   File "/home/developer/ros2_ws/build/il_control/il_control/policy_node.py", line 211, in main
+[policy_node-1]     rclpy.spin(node)
+[policy_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[policy_node-1]     executor.spin_once()
+[policy_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[policy_node-1]     self._spin_once_impl(timeout_sec)
+[policy_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 918, in _spin_once_impl
+[policy_node-1]     raise handler.exception()
+[policy_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[policy_node-1]     result = coro.send(None)
+[policy_node-1]              ^^^^^^^^^^^^^^^
+[policy_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 584, in handler
+[policy_node-1]     call_coroutine = take_from_wait_list(entity)
+[policy_node-1]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[policy_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 470, in _take_subscription
+[policy_node-1]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[policy_node-1]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[policy_node-1] RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)
+[ERROR] [policy_node-1]: process has died [pid 10845, exit code 1, cmd '/home/developer/ros2_ws/install/il_control/lib/il_control/policy_node --ros-args -r __node:=il_policy_node --params-file /home/developer/ros2_ws/install/il_control/share/il_control/config/il_control.yaml --params-file /tmp/launch_params_n3k_h6i9 --params-file /tmp/launch_params_yzfuq7ac'].

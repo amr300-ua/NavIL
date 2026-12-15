@@ -1,0 +1,86 @@
+[INFO] [launch]: All log files can be found below /home/developer/.ros/log/2026-12-15-13-55-35-019151-LLIBRE4-13-10263
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [rviz2-1]: process started with pid [10271]
+[rviz2-1] QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-developer'
+[rviz2-1] [INFO] [1797342935.756662124] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-1] [INFO] [1797342935.756980251] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[rviz2-1] [INFO] [1797342935.825466907] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-1] [INFO] [1797342936.201801887] [rviz2]: Subscribing to: /mobile_base/sensors/bumper_pointcloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797342936.205210761] [rviz2]: Subscribing to: /mobile_base/sensors/bumper_pointcloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797342936.249309934] [rviz2]: Subscribing to: /global_costmap/voxel_marked_cloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797342936.295807426] [rviz2]: Subscribing to: /local_costmap/voxel_marked_cloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797342936.377726197] [rviz2]: Subscribing to: /mobile_base/sensors/bumper_pointcloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797342936.390567270] [rviz2]: Subscribing to: /global_costmap/voxel_marked_cloud
+[rviz2-1] 
+[rviz2-1] [INFO] [1797342936.418555100] [rviz2]: Subscribing to: /local_costmap/voxel_marked_cloud
+[rviz2-1] 
+[rviz2-1] [WARN] [1797342936.562177384] [rcl.logging_rosout]: Publisher already registered for node name: 'rviz2'. If this is due to multiple nodes with the same name then all logs for the logger named 'rviz2' will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[rviz2-1] [WARN] [1797342936.620509633] [rcl.logging_rosout]: Publisher already registered for node name: 'rviz2'. If this is due to multiple nodes with the same name then all logs for the logger named 'rviz2' will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[rviz2-1] [INFO] [1797342937.515390478] [rviz2]: Trying to create a map of size 948 x 1282 using 1 swatches
+[rviz2-1] [INFO] [1797342937.683772637] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797342937.856715015] [rviz2]: Message Filter dropping message: frame 'turtlebot4/rplidar_link/rplidar' at time 14.961 for reason 'discarding message because the queue is full'
+[rviz2-1] [INFO] [1797342944.685543092] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797342950.520815160] [rviz2]: Message Filter dropping message: frame 'turtlebot4/rplidar_link/rplidar' at time 16.113 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[rviz2-1] [INFO] [1797342951.687443688] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797342957.691548881] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797342965.694692925] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797342965.914091987] [rviz2]: Trying to create a map of size 50 x 50 using 1 swatches
+[rviz2-1] [INFO] [1797342967.192093640] [rviz2]: Trying to create a map of size 948 x 1282 using 1 swatches
+[rviz2-1] [INFO] [1797342972.696866618] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797342979.698745848] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797342986.700836271] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797342993.703173988] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343000.705089230] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343007.707040461] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343014.709540772] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343021.711917681] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343028.713436509] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343035.715376261] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343042.717454233] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343049.719590196] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343056.721934596] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343063.724034930] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343070.725874441] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343077.728711064] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343084.730621907] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343091.732851894] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343098.734650982] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343104.735887916] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343110.737448071] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343116.738687929] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343122.740700311] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343128.742800800] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343134.744403199] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343140.746163138] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343146.747820528] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343152.749151950] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343158.750601658] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343164.751951864] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343170.753741992] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343176.755209658] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343182.757006860] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343188.759730626] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343195.761810356] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343201.763576844] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343207.764830528] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343214.766565327] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343220.767932391] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343227.769349163] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343234.776207187] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343241.778338105] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343248.779892133] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343255.781658540] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343262.783315246] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343268.785008373] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343275.787387989] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343282.793219073] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] [INFO] [1797343289.238199762] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[rviz2-1] [INFO] [1797343289.238429759] [rviz2]: Waiting for the slam_toolbox node configuration.
+[rviz2-1] terminate called after throwing an instance of 'std::runtime_error'
+[rviz2-1]   what():  context cannot be slept with because it's invalid
+[ERROR] [rviz2-1]: process has died [pid 10271, exit code -6, cmd '/opt/ros/jazzy/lib/rviz2/rviz2 -d /opt/ros/jazzy/share/turtlebot4_viz/rviz/navigation.rviz --ros-args -r __node:=rviz2 -r __ns:=/ --params-file /tmp/launch_params_x4_ftg5t -r /tf:=tf -r /tf_static:=tf_static'].

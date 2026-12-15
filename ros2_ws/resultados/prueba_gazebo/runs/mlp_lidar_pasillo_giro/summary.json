@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "run_id": "b91b2a4c",
+    "run_tag": "mlp_lidar_pasillo_giro",
+    "controller": "policy",
+    "policy": "mlp_lidar",
+    "policy_label": "mlp_lidar",
+    "scenario": "pasillo_giro",
+    "waypoints": [
+      [
+        4.738,
+        -0.144,
+        74.9
+      ],
+      [
+        6.388,
+        5.956,
+        -175.0
+      ],
+      [
+        -7.862,
+        4.706,
+        -175.0
+      ]
+    ],
+    "repetitions": 1,
+    "start_mode": "teleport",
+    "warmup_legs": 0,
+    "obstacles": [],
+    "limits": {
+      "goal_tolerance": 0.25,
+      "timeout_base": 30.0,
+      "timeout_per_meter": 10.0,
+      "stuck_window": 15.0,
+      "stuck_distance": 0.1
+    },
+    "started": "20261215_135812"
+  },
+  "summary": {
+    "episodes": 2,
+    "successes": 2,
+    "success_rate": 1.0,
+    "outcomes": {
+      "success": 2,
+      "timeout": 0,
+      "stuck": 0,
+      "collision": 0,
+      "aborted": 0
+    },
+    "collisions_total": 0,
+    "episodes_with_collision": 0,
+    "estop_events_total": 0,
+    "time_s_mean_success": 35.7495,
+    "time_s_std_success": 14.5515,
+    "path_length_m_mean_success": 10.4471,
+    "path_efficiency_mean_success": 0.9659,
+    "min_obstacle_dist_m_min": 1.6056,
+    "inference_ms_mean": 1.0445,
+    "inference_ms_p95_max": 1.9915983974933618,
+    "shadow_samples": 0,
+    "shadow_mae_v": null,
+    "shadow_mae_w": null,
+    "shadow_rmse_v": null,
+    "shadow_rmse_w": null
+  }
+}

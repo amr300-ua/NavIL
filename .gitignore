@@ -15,7 +15,7 @@ navil_results/
 # Editor
 .vscode/
 # Resultados generados por ejecutar.sh (se regeneran con un comando)
-ros2_ws/resultados/
+#ros2_ws/resultados/
 
 ros2_ws/data/
 *.npz

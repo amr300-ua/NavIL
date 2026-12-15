@@ -1,0 +1,80 @@
+[
+  {
+    "escenario": "pasillo_giro",
+    "controlador": "nav2",
+    "tramos": 2,
+    "exitos": 2,
+    "tasa_exito": 1.0,
+    "ic95_bajo": 0.34237195288961925,
+    "ic95_alto": 1.0,
+    "colisiones": 0,
+    "tramos_con_colision": 0,
+    "paradas_seguridad": 0,
+    "tiempo_s_media": 41.7,
+    "tiempo_s_std": 21.497460361633422,
+    "longitud_m_media": 10.5658,
+    "longitud_m_std": 5.860076738405394,
+    "eficiencia_media": 0.95895,
+    "dist_min_obstaculo_m": 1.6606,
+    "inferencia_ms_media": 1.3279999999999998,
+    "inferencia_ms_p95_max": 2.9832,
+    "sombra_muestras": 1666,
+    "sombra_mae_v": 0.039648019207683065,
+    "sombra_mae_w": 0.10943175270108044,
+    "resultados": {
+      "success": 2
+    }
+  },
+  {
+    "escenario": "pasillo_giro",
+    "controlador": "cnn_lidar_camara",
+    "tramos": 2,
+    "exitos": 2,
+    "tasa_exito": 1.0,
+    "ic95_bajo": 0.34237195288961925,
+    "ic95_alto": 1.0,
+    "colisiones": 0,
+    "tramos_con_colision": 0,
+    "paradas_seguridad": 0,
+    "tiempo_s_media": 35.799,
+    "tiempo_s_std": 21.213203435596427,
+    "longitud_m_media": 10.47805,
+    "longitud_m_std": 6.015710940944552,
+    "eficiencia_media": 0.9674,
+    "dist_min_obstaculo_m": 1.5826,
+    "inferencia_ms_media": 14.6477,
+    "inferencia_ms_p95_max": 39.6076,
+    "sombra_muestras": 0,
+    "sombra_mae_v": null,
+    "sombra_mae_w": null,
+    "resultados": {
+      "success": 2
+    }
+  },
+  {
+    "escenario": "pasillo_giro",
+    "controlador": "mlp_lidar",
+    "tramos": 2,
+    "exitos": 2,
+    "tasa_exito": 1.0,
+    "ic95_bajo": 0.34237195288961925,
+    "ic95_alto": 1.0,
+    "colisiones": 0,
+    "tramos_con_colision": 0,
+    "paradas_seguridad": 0,
+    "tiempo_s_media": 35.7495,
+    "tiempo_s_std": 20.578928652872094,
+    "longitud_m_media": 10.447099999999999,
+    "longitud_m_std": 5.758960468695717,
+    "eficiencia_media": 0.96595,
+    "dist_min_obstaculo_m": 1.6056,
+    "inferencia_ms_media": 1.0445,
+    "inferencia_ms_p95_max": 1.9916,
+    "sombra_muestras": 0,
+    "sombra_mae_v": null,
+    "sombra_mae_w": null,
+    "resultados": {
+      "success": 2
+    }
+  }
+]

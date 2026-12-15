@@ -1,0 +1,31 @@
+NavIL — modo evaluacion — 2026-12-15 14:17:37 — resultados en /home/developer/ros2_ws/resultados/evaluacion
+
+[1;34m==== 1. Entorno y compilación ====[0m
+Starting >>> il_data
+Starting >>> il_control
+Starting >>> navil_expert
+Finished <<< navil_expert [2.30s]
+Finished <<< il_data [2.35s]
+Starting >>> il_policy
+Finished <<< il_control [2.62s]
+Finished <<< il_policy [1.89s]
+
+Summary: 4 packages finished [4.45s]
+
+[1;34m==== 2. Tests (pytest) ====[0m
+  navil_expert: 40 passed, 1 skipped, 20 warnings in 1.09s
+  il_data: 21 passed in 0.13s
+  il_policy: 43 passed in 40.21s
+  il_control: 67 passed in 3.24s
+
+[1;34m==== Evaluación comparativa en bucle cerrado: Nav2 vs MLP vs CNN multimodal (Gazebo) ====[0m
+[1;31m[error][0m Ya hay una simulación o localización abierta. Ciérrala (Ctrl+C en su terminal) y relanza:
+51112 /opt/ros/jazzy/lib/nav2_map_server/map_server --ros-args --log-level info --ros-args -r __node:=map_serv
+51113 /opt/ros/jazzy/lib/nav2_amcl/amcl --ros-args --log-level info --ros-args -r __node:=amcl -r __ns:=/ -p u
+51574 /opt/ros/jazzy/lib/nav2_bt_navigator/bt_navigator --ros-args --log-level info --ros-args -r __node:=bt_n
+[1;31m[error][0m evaluación comparativa ha fallado
+
+[1;34m==== Resumen ====[0m
+Resumen escrito en /home/developer/ros2_ws/resultados/evaluacion/RESUMEN.md
+Evidencias del experto (ciclo 4): /home/developer/ros2_ws/evidencias/experto
+[1;31m[error][0m Pasos con fallos: evaluación comparativa

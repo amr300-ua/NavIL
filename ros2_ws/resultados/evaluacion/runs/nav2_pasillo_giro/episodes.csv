@@ -1,0 +1,2 @@
+episode_id,run_id,scenario,controller,policy,repetition,waypoint_index,waypoint_total,start_x,start_y,goal_x,goal_y,straight_dist_m,evaluated,outcome,success,time_s,path_length_m,path_efficiency,final_dist_m,collisions,estop_events,min_obstacle_dist_m,mean_v,inference_ms_mean,inference_ms_p95,inference_hz,shadow_samples,shadow_mae_v,shadow_mae_w,shadow_rmse_v,shadow_rmse_w
+108e9fd9_001,108e9fd9,pasillo_giro,expert,nav2,1,1,2,4.7287,-0.1518,6.388,5.956,6.3291,True,success,True,26.499,6.3948,0.9769,0.082,0,0,1.69,0.2413,1.2001,2.6964,833.2746,529,0.0254,0.112,0.0516,0.2333
