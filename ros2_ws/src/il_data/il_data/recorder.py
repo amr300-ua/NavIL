@@ -114,6 +114,10 @@ def crear_argumentos() -> argparse.ArgumentParser:
     )
     parser.add_argument("--tf-topic", default="/tf")
     parser.add_argument("--tf-static-topic", default="/tf_static")
+    
+    parser.add_argument("--plan-topic", default="/plan",
+        help="Ruta global de Nav2 (nav_msgs/Path); 'off' para no grabarla")
+    
     return parser
 
 
@@ -155,6 +159,7 @@ def main() -> None:
             TopicMetadata,
         )
         from sensor_msgs.msg import Image, LaserScan
+        from nav_msgs.msg import Path as PathMsg
         from std_msgs.msg import String
         from tf2_msgs.msg import TFMessage
     except ImportError as error:
@@ -206,9 +211,16 @@ def main() -> None:
                 especificaciones.append(
                     (args.camera_topic, Image, qos_profile_sensor_data)
                 )
+            
+            if args.plan_topic != "off":
+                especificaciones.append((args.plan_topic, PathMsg, 10))
 
+            # Varios nodos publican /tf_static (robot_state_publisher, LiDAR,
+            # cámara...) y todos entregan su mensaje a la vez al suscribirse.
+            # Con depth=1 solo sobrevive el último y se puede perder la TF del
+            # LiDAR (missing_lidar_tf). tf2 usa 100 por este mismo motivo.
             qos_tf_static = QoSProfile(
-                depth=1,
+                depth=100,
                 reliability=ReliabilityPolicy.RELIABLE,
                 durability=DurabilityPolicy.TRANSIENT_LOCAL,
             )
