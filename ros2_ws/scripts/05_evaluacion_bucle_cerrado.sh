@@ -25,14 +25,16 @@
 #   ESCENARIOS="pasillo_giro obstaculos no_visto"
 #   CONTROLADORES="nav2 mlp multimodal"
 #   REPS=5                          repeticiones de cada ruta
-#   MODELO_MLP=models/ciclo2_mlp/best.pt
-#   MODELO_MULTIMODAL=models/ciclo3_camara/cnn/best.pt   (LiDAR + cámara)
+#   MODELO_MLP, MODELO_MULTIMODAL   por defecto, models/ciclo4_rectas_giros/{mlp,cnn}/best.pt
+#                                   si existen; si no, los de los ciclos 2 y 3
 #   START_MODE=teleport             cada repetición empieza en la misma pose
 #                                   (gz set_pose + /initialpose). goal: se llega
 #                                   conduciendo y ese tramo no se evalúa
-#   MAP_TO_WORLD="0,0,0"            transformada map -> world de Gazebo
+#   MAP_TO_WORLD="0.030,-0.188,1.759"  transformada map -> world de Gazebo (x,y,yaw_grados),
+#                                   medida con el mapa nuevo (evidencias/experto/validacion_escenarios)
 #   INITIAL_POSE="0,0,0"            pose del robot al arrancar (x,y,yaw_grados)
-#   SIM=1                           1: lanza Gazebo + AMCL; 0: ya están lanzados
+#   SIM=1                           1: lanza Gazebo + mapa + AMCL; 0: ya están lanzados
+#   RVIZ=1                          1: abre RViz con el mapa; 0: sin RViz (solo con SIM=1)
 set -uo pipefail
 
 WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -42,12 +44,14 @@ OUT=${OUT:-resultados/evaluacion}
 ESCENARIOS=${ESCENARIOS:-pasillo_giro obstaculos no_visto}
 CONTROLADORES=${CONTROLADORES:-nav2 mlp multimodal}
 REPS=${REPS:-5}
-MODELO_MLP=${MODELO_MLP:-models/ciclo2_mlp/best.pt}
-MODELO_MULTIMODAL=${MODELO_MULTIMODAL:-models/ciclo3_camara/cnn/best.pt}
+primero_que_exista() { local f; for f in "$@"; do [[ -f "$f" ]] && break; done; echo "$f"; }
+MODELO_MLP=${MODELO_MLP:-$(primero_que_exista models/ciclo4_rectas_giros/mlp/best.pt models/ciclo2_mlp/best.pt)}
+MODELO_MULTIMODAL=${MODELO_MULTIMODAL:-$(primero_que_exista models/ciclo4_rectas_giros/cnn/best.pt models/ciclo3_camara/cnn/best.pt)}
 START_MODE=${START_MODE:-teleport}
-MAP_TO_WORLD=${MAP_TO_WORLD:-0,0,0}
+MAP_TO_WORLD=${MAP_TO_WORLD:-0.030,-0.188,1.759}
 INITIAL_POSE=${INITIAL_POSE:-0,0,0}
 SIM=${SIM:-1}
+RVIZ=${RVIZ:-1}
 export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-2}
 export TURTLEBOT4_MODEL=${TURTLEBOT4_MODEL:-standard}
 export GZ_VERSION=${GZ_VERSION:-harmonic}
@@ -84,8 +88,58 @@ esperar() {  # esperar "descripción" segundos comando...
   echo; error "tiempo agotado esperando $desc"; return 1
 }
 hay_clock() { timeout 5 ros2 topic echo --once /clock; }
-hay_mapa() { ros2 topic list 2>/dev/null | grep -qx /map && ros2 lifecycle get /amcl 2>/dev/null | grep -q active; }
-nav2_activo() { ros2 lifecycle get /bt_navigator 2>/dev/null | grep -q active; }
+# Estado de un nodo: unconfigured | inactive | active | "" (no responde). Se compara la
+# palabra exacta: un "grep active" también daría por bueno "inactive".
+estado() { timeout 10 ros2 lifecycle get "$1" 2>/dev/null | awk 'NR==1 {print $1}'; }
+nodo_activo() { [[ "$(estado "$1")" == active ]]; }
+mapa_publicado() {
+  timeout 10 ros2 topic echo --once --qos-durability transient_local \
+    --qos-reliability reliable --field info /map
+}
+hay_mapa() { nodo_activo /map_server && nodo_activo /amcl && mapa_publicado; }
+nav2_activo() { nodo_activo /bt_navigator; }
+
+activar() {  # termina a mano el arranque de un nodo que se ha quedado a medias
+  local nodo=$1
+  for _ in $(seq 1 10); do
+    case "$(estado "$nodo")" in
+      active) return 0 ;;
+      unconfigured) timeout 30 ros2 lifecycle set "$nodo" configure >/dev/null 2>&1 ;;
+      inactive) timeout 30 ros2 lifecycle set "$nodo" activate >/dev/null 2>&1 ;;
+    esac
+    sleep 2
+  done
+  return 1
+}
+
+# Con Gazebo cargando, el gestor de Nav2 puede agotar su tiempo y dejar map_server o
+# AMCL sin activar. Se activan a mano y, si no basta, se relanza la localización.
+arrancar_localizacion() {
+  local intento
+  for intento in 1 2 3; do
+    lanzar localizacion ros2 launch turtlebot4_navigation localization.launch.py \
+        map:="$WS/maps/warehouse.yaml" use_sim_time:=true
+    esperar "al mapa y AMCL (intento $intento/3)" 20 hay_mapa && return 0
+    aviso "map_server: $(estado /map_server) | amcl: $(estado /amcl). Activándolos a mano"
+    activar /map_server && activar /amcl \
+      && esperar "al mapa y AMCL" 10 hay_mapa && return 0
+    aviso "La localización no arranca: se cierra y se relanza"
+    parar "$PID_localizacion"
+    cp "$OUT/logs/localizacion.log" "$OUT/logs/localizacion_intento$intento.log"
+  done
+  error "No se ha podido cargar el mapa (ver ${OUT#$WS/}/logs/localizacion_intento*.log)"
+  return 1
+}
+arrancar_nav2() {
+  local intento
+  for intento in 1 2; do
+    lanzar nav2 ros2 launch turtlebot4_navigation nav2.launch.py use_sim_time:=true
+    esperar "a que Nav2 esté activo (intento $intento/2)" 90 nav2_activo && return 0
+    parar "$PID_nav2"
+    cp "$OUT/logs/nav2.log" "$OUT/logs/nav2_intento$intento.log"
+  done
+  return 1
+}
 pose_inicial() {
   local px py pyaw qz qw
   IFS=, read -r px py pyaw <<< "$INITIAL_POSE"
@@ -106,6 +160,18 @@ for c in $CONTROLADORES; do
     *) error "Controlador desconocido: $c (nav2 | mlp | multimodal)"; exit 2 ;;
   esac
 done
+[[ -f "$WS/maps/warehouse.yaml" ]] || { error "No existe maps/warehouse.yaml"; exit 1; }
+if [[ "$SIM" == 1 ]]; then
+  # Dos Gazebo, dos map_server o dos AMCL a la vez se estorban (TF y nodos duplicados)
+  abiertos=$(pgrep -af '(^|/)gz sim|nav2_map_server/map_server|nav2_amcl/amcl|nav2_bt_navigator/bt_navigator' || true)
+  if [[ -n "$abiertos" ]]; then
+    error "Ya hay una simulación o localización abierta. Ciérrala (Ctrl+C en su terminal) y relanza:"
+    cut -c1-110 <<< "$abiertos"
+    exit 1
+  fi
+fi
+echo "Modelos: MLP $MODELO_MLP | CNN $MODELO_MULTIMODAL"
+echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID | map_to_world=$MAP_TO_WORLD"
 echo "Evaluación: [$CONTROLADORES] x [$ESCENARIOS] x $REPS repeticiones, salida $START_MODE -> ${OUT#$WS/}"
 
 # --- 1. simulación ------------------------------------------------------------------
@@ -114,9 +180,8 @@ if [[ "$SIM" == 1 ]]; then
   lanzar gazebo ros2 launch turtlebot4_gz_bringup turtlebot4_gz.launch.py use_sim_time:=true
   esperar "a /clock" 180 hay_clock || { parar_todo; exit 1; }
   sleep 10
-  lanzar localizacion ros2 launch turtlebot4_navigation localization.launch.py \
-      map:="$WS/maps/warehouse.yaml" use_sim_time:=true
-  esperar "al mapa y AMCL" 120 hay_mapa || { parar_todo; exit 1; }
+  arrancar_localizacion || { parar_todo; exit 1; }
+  [[ "$RVIZ" == 1 ]] && lanzar rviz ros2 launch turtlebot4_viz view_navigation.launch.py use_sim_time:=true
   pose_inicial
   timeout 60 ros2 action send_goal /undock irobot_create_msgs/action/Undock '{}' \
       > "$OUT/logs/undock.log" 2>&1 || aviso "undock sin respuesta (puede que ya estuviera fuera)"
@@ -159,8 +224,7 @@ EOF
 # --- 2. experto ---------------------------------------------------------------------
 if [[ " $CONTROLADORES " == *" nav2 "* ]]; then
   paso "2. Nav2 (experto). La MLP corre en sombra para medir su error frente a Nav2"
-  lanzar nav2 ros2 launch turtlebot4_navigation nav2.launch.py use_sim_time:=true
-  if esperar "a que Nav2 esté activo" 180 nav2_activo; then
+  if arrancar_nav2; then
     for e in $ESCENARIOS; do
       evaluar nav2 "$e" controller:=expert policy_type:=il_policy model_path:="$WS/$MODELO_MLP"
     done

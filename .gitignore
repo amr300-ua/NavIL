@@ -9,9 +9,13 @@ build/
 install/
 log/
 # Datos y modelos (no se suben)
-
+data/
+*.npz
 navil_results/
 # Editor
 .vscode/
 # Resultados generados por ejecutar.sh (se regeneran con un comando)
 ros2_ws/resultados/
+
+ros2_ws/data/
+*.npz
