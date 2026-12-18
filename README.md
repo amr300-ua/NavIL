@@ -66,7 +66,7 @@ Variables útiles: `SCENARIO=demostraciones` (ruta de grabación), `EVAL_SCENARI
 
 ## Demostración en directo
 
-No necesita los datos de entrenamiento. Dentro del contenedor, con el modelo final ya entrenado e incluido en el repositorio (por defecto la MLP `models/ciclo4_rectas_giros/mlp/best.pt`):
+No necesita los datos de entrenamiento, pero **sí PyTorch instalado en el contenedor** (ver [Instalar PyTorch](#instalar-pytorch-en-el-contenedor-obligatorio-antes-de-ejecutar)); `demo.sh` no lo instala. Dentro del contenedor, con el modelo final ya entrenado e incluido en el repositorio (por defecto la MLP `models/ciclo4_rectas_giros/mlp/best.pt`):
 
 ```bash
 cd ~/ros2_ws
@@ -191,13 +191,27 @@ cd NavIL
 ./docker/lanzar_contenedor.sh            # abre una terminal dentro del contenedor
 ```
 
-`lanzar_contenedor.sh` reutiliza el contenedor `robotica_inteligente_grado` o la imagen de la asignatura si existen; si no, construye `navil-ros2:jazzy` a partir de `docker/Dockerfile`. `ejecutar.sh` instala automáticamente PyTorch y matplotlib si faltan en la imagen.
+`lanzar_contenedor.sh` reutiliza el contenedor `robotica_inteligente_grado` o la imagen de la asignatura si existen; si no, construye `navil-ros2:jazzy` a partir de `docker/Dockerfile`.
+
+### Instalar PyTorch en el contenedor (obligatorio antes de ejecutar)
+
+La imagen de la asignatura **no incluye PyTorch**, y `lanzar_contenedor.sh` no lo instala. Antes de ejecutar cualquier comando del proyecto hay que instalarlo una vez **dentro del contenedor** (necesita conexión a internet, ~200 MB):
+
+```bash
+pip3 install --break-system-packages torch --index-url https://download.pytorch.org/whl/cpu
+pip3 install --break-system-packages matplotlib pyyaml pytest
+python3 -c "import torch; print(torch.__version__)"    # comprobación
+```
+
+- `ejecutar.sh` instala lo que falte por sí mismo, pero **`demo.sh`, `scripts/05_evaluacion_bucle_cerrado.sh` y los `ros2 launch` / `ros2 run` manuales no**: sin PyTorch fallan al cargar el modelo.
+- La instalación se conserva mientras exista el contenedor. Si se borra (`docker rm`) o se usa otro equipo, hay que repetirla.
+- Si el contenedor se creó desde la imagen propia `navil-ros2:jazzy` (`docker/Dockerfile`), PyTorch ya viene instalado y este paso no hace falta.
 
 Para lanzar los componentes a mano (Gazebo, localización, Nav2 y RViz en terminales separadas) ver [docs/INSTRUCCIONES_ENTORNO.md](docs/INSTRUCCIONES_ENTORNO.md).
 
 ## Pasos individuales
 
-Todos se ejecutan desde `~/ros2_ws` con el workspace compilado (`colcon build --symlink-install && source install/setup.bash`):
+Todos se ejecutan desde `~/ros2_ws` con PyTorch instalado (ver [Instalar PyTorch](#instalar-pytorch-en-el-contenedor-obligatorio-antes-de-ejecutar)) y el workspace compilado (`colcon build --symlink-install && source install/setup.bash`):
 
 ```bash
 ./scripts/00_prueba_datos_ficticios.sh                  # ciclo 1, sin simulador
