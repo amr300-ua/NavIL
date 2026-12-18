@@ -1,8 +1,6 @@
-# NavIL
+# il_data — Captura y preparación de datos
 
-Navegación autónoma de robots móviles mediante aprendizaje por imitación en ROS 2.
-
-## Paquete ROS 2 `il_data`
+Grabación de demostraciones del experto en rosbags y conversión a episodios `.npz` para entrenar la política de NavIL.
 
 El paquete está en `ros2_ws/src/il_data` y usa `ament_python`. Los NPZ v1 sin
 cámara conservan sus cinco claves. Los NPZ v2 añaden la imagen RGB 128×128:
@@ -114,21 +112,19 @@ redimensionan a 128×128 mediante interpolación bilineal.
 ros2 run il_data navil-bag-to-dataset bags/ejecucion data/ejecucion/
 ```
 
-### Recogida automatizada de Lucas y comparación v1/v2
+### Recogida automatizada y comparación v1/v2
 
-El `ros2_ws/scripts/01_grabar_demos.sh` del ZIP de Lucas graba un rosbag por
-waypoint usando `goal_sender`; al convertir, el conversor detecta la cámara y
-genera v2 por defecto. Ese script pasa un ID y un resultado, pero no pasa el
-nombre del escenario al grabador. Para que el informe pueda filtrar escenarios,
-añade `--scenario "$SCENARIO"` a la invocación de `navil-record` del script
-(junto a `--episode-id "$ep"`). No edites ese script en esta rama; solicita el
-cambio a Lucas o aplícalo en tu propia rama de integración.
+`ros2_ws/scripts/01_grabar_demos.sh` graba un rosbag por waypoint usando
+`goal_sender` de `navil_expert`; al convertir, el conversor detecta la cámara y
+genera v2 por defecto. Para que el informe pueda filtrar por escenario, añade
+`--scenario "$SCENARIO"` a la invocación de `navil-record` del script (junto a
+`--episode-id "$ep"`).
 
 El grabador se suscribe a `/navil/episode_event` con QoS transient-local. Al
 usar un ID explícito, ignora el último evento retenido si pertenece a otro
 episodio; esto permite usar `goal_sender` aunque no publique eventos.
 
-Ejecuta el script de Lucas desde un workspace ROS 2 ya compilado, con Gazebo,
+Ejecuta el script desde un workspace ROS 2 ya compilado, con Gazebo,
 AMCL y Nav2 activos:
 
 ```bash
@@ -137,7 +133,7 @@ cd ~/ros2_ws
 SCENARIO=ida_vuelta START_ID=100 ./scripts/01_grabar_demos.sh
 ```
 
-El script de Lucas puede borrar el rosbag previo del mismo ID si no encuentra
+El script puede borrar el rosbag previo del mismo ID si no encuentra
 un NPZ de salida. Usa directorios `BAGS` y `OUT` nuevos para cada recogida y no
 lo ejecutes sobre una carpeta que contenga grabaciones que quieras conservar.
 
@@ -154,11 +150,10 @@ ros2 run il_data navil-bag-to-dataset \
 El NPZ que produce el script original es v2; el comando anterior genera v1. No
 combines ambos contratos en una misma llamada a `navil-build-dataset`.
 
-Los NPZ con imagen son contrato v2 (RGB 128×128 `uint8`). La copia de
-`il_policy`/`il_control` incluida en el ZIP del Ciclo 4 solo usa el contrato v1
-sin imagen; mantén v1 y v2 en carpetas distintas y no pases v2 a ese entrenador
-esperando que use la cámara. Confirma con los integrantes 3 y 4 la resolución,
-la normalización y el soporte multimodal antes de entrenar o ejecutar v2.
+Los NPZ con imagen son contrato v2 (RGB 128×128 `uint8`); los modelos MLP solo
+usan el contrato v1 sin imagen. Mantén v1 y v2 en carpetas distintas: la
+resolución y la normalización de la imagen que usa la CNN multimodal están
+definidas en `il_policy/contract.py`.
 
 LiDAR y pose deben tener como máximo 0,5 s de antigüedad (`--max-age` permite
 cambiarlo). El rango para lecturas sin retorno es 12 m por defecto y puede

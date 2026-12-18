@@ -1,4 +1,4 @@
-# il_control: integración ROS 2 y evaluación (Integrante 4)
+# il_control — Integración ROS 2 y evaluación
 
 Este paquete ejecuta la política aprendida en el robot y decide si al robot le llega Nav2 (experto) o la red (política), **nunca las dos a la vez**. Aplica además una capa de seguridad antes de `/cmd_vel` y **evalúa en bucle cerrado** a Nav2 frente a los modelos aprendidos.
 

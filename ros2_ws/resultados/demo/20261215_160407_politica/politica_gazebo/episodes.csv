@@ -1,2 +1,0 @@
-episode_id,run_id,scenario,controller,policy,repetition,waypoint_index,waypoint_total,start_x,start_y,goal_x,goal_y,straight_dist_m,evaluated,outcome,success,time_s,path_length_m,path_efficiency,final_dist_m,collisions,estop_events,min_obstacle_dist_m,mean_v,inference_ms_mean,inference_ms_p95,inference_hz,shadow_samples,shadow_mae_v,shadow_mae_w,shadow_rmse_v,shadow_rmse_w
-eb064493_001,eb064493,obstaculos,policy,il_policy:ciclo2_mlp/best.pt,1,1,3,0.0136,-0.0082,4.738,-0.144,4.7264,True,timeout,False,77.316,21.2256,0.0237,4.2243,0,0,0.2483,0.2745,1.0364,2.0403,964.8508,0,,,,

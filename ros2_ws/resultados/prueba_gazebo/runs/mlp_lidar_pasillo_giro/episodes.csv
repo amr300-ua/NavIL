@@ -1,3 +1,0 @@
-episode_id,run_id,scenario,controller,policy,repetition,waypoint_index,waypoint_total,start_x,start_y,goal_x,goal_y,straight_dist_m,evaluated,outcome,success,time_s,path_length_m,path_efficiency,final_dist_m,collisions,estop_events,min_obstacle_dist_m,mean_v,inference_ms_mean,inference_ms_p95,inference_hz,shadow_samples,shadow_mae_v,shadow_mae_w,shadow_rmse_v,shadow_rmse_w
-b91b2a4c_001,b91b2a4c,pasillo_giro,policy,mlp_lidar,1,1,2,4.7489,-0.1778,6.388,5.956,6.349,True,success,True,21.198,6.3749,0.9601,0.2288,0,0,1.7047,0.3007,1.036,1.9916,965.2677,0,,,,
-b91b2a4c_002,b91b2a4c,pasillo_giro,policy,mlp_lidar,1,2,2,6.4545,5.7756,-7.862,4.706,14.3564,True,success,True,50.301,14.5193,0.9718,0.2471,0,0,1.6056,0.2886,1.053,1.9565,949.6267,0,,,,

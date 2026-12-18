@@ -1,5 +1,5 @@
 
-# NavIL Expert - Generación de demostraciones con Nav2
+# navil_expert — Generación de demostraciones con Nav2
 
 ## 1. Descripción
 
