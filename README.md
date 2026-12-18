@@ -6,7 +6,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-CPU-EE4C2C?logo=pytorch&logoColor=white)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)
 
-Práctica II de Robótica Inteligente (Grado en Ingeniería en Inteligencia Artificial, Universidad de Alicante, curso 2026/2027) — **Opción 2: Imitation Learning en control y planificación (robótica móvil)**.
+Práctica II de Robótica Inteligente (Grado en Ingeniería en Inteligencia Artificial, Universidad de Alicante, curso 2026/2027).
 
 Un TurtleBot 4 simulado en Gazebo aprende a navegar por un almacén imitando a Nav2 (*Behavioral Cloning*): se graban demostraciones del experto, se entrena una red que pasa de LiDAR 2D (+ cámara) y objetivo a comandos `cmd_vel`, y la red conduce el robot en bucle cerrado con una capa de seguridad.
 
