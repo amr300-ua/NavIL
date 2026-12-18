@@ -109,7 +109,7 @@ Interfaces entre módulos: `/navil/goal_pose` (`geometry_msgs/PoseStamped`), `/n
 
 ### Evaluación en bucle cerrado en Gazebo (modelos finales)
 
-Nav2 (experto) frente a las dos políticas finales del ciclo 4 —MLP con LiDAR + objetivo y CNN multimodal con LiDAR + cámara + objetivo— en tres escenarios del almacén, 6 tramos por controlador y escenario, saliendo siempre del mismo punto (teletransporte). Datos completos en [`ros2_ws/resultados/evaluacion_final/`](ros2_ws/resultados/evaluacion_final/comparativa_bucle_cerrado.md).
+Nav2 (experto) frente a las dos políticas finales del ciclo 4 —MLP con LiDAR + objetivo y CNN multimodal con LiDAR + cámara + objetivo— en tres escenarios del almacén. Cada escenario es una ruta de dos tramos (A → B y B → C) que se recorre 3 veces, es decir, 6 tramos por controlador y escenario, saliendo siempre del mismo punto (teletransporte). El éxito y el tiempo se calculan por tramo. Datos completos en [`ros2_ws/resultados/evaluacion_final/`](ros2_ws/resultados/evaluacion_final/comparativa_bucle_cerrado.md).
 
 | Escenario | Controlador | Éxito | Colisiones | Paradas de seguridad | Tiempo (s) | Inferencia (ms) |
 |---|---|---|---|---|---|---|
@@ -120,15 +120,19 @@ Nav2 (experto) frente a las dos políticas finales del ciclo 4 —MLP con LiDAR 
 | `no_visto` | MLP LiDAR | 100 % | 0 | 0 | 24.7 ± 5.7 | 1.0 |
 | `no_visto` | CNN LiDAR + cámara | 100 % | 0 | 0 | 24.5 ± 5.9 | 12.0 |
 | `obstaculos` | Nav2 | 100 % | 0 | 0 | 42.2 ± 16.5 | – |
-| `obstaculos` | MLP LiDAR | 50 % | 0 | 11 | 20.7 ± 0.6 | 1.0 |
-| `obstaculos` | CNN LiDAR + cámara | 50 % | 0 | 2 | 20.7 ± 0.3 | 11.7 |
+| `obstaculos` | MLP LiDAR | 50 % ¹ | 0 | 11 | 20.7 ± 0.6 ² | 1.0 |
+| `obstaculos` | CNN LiDAR + cámara | 50 % ¹ | 0 | 2 | 20.7 ± 0.3 ² | 11.7 |
+
+¹ El 50 % no significa que las políticas esquiven el obstáculo la mitad de las veces: **con el obstáculo tienen un 0 % de éxito**. En `obstaculos` el objeto está solo en el segundo tramo (B → C). Las dos políticas completan siempre el primer tramo (A → B, 3 de 3), que no tiene obstáculo, y se quedan bloqueadas en el segundo en las 3 repeticiones (3 de 3 fallos, a unos 10 m del objetivo). Como se cuenta por tramo, el resultado es 3 de 6, es decir, 50 %. Nav2 completa los 6 tramos.
+
+² Media solo de los tramos con éxito, que son los A → B sin obstáculo; por eso no es comparable con el tiempo de Nav2, que incluye también los tramos B → C.
 
 <p align="center">
   <img src="ros2_ws/resultados/evaluacion_final/exito.png" width="48%" alt="Tasa de éxito por escenario">
   <img src="ros2_ws/resultados/evaluacion_final/tiempo.png" width="48%" alt="Tiempo por tramo">
 </p>
 
-Las políticas aprendidas igualan a Nav2 en `pasillo_giro` y en el recorrido no visto, con tiempos por tramo algo menores. Con obstáculos nuevos fallan la mitad de los tramos, sin colisionar gracias a la capa de seguridad de `cmd_vel_mux`; la CNN multimodal necesita muchas menos paradas de seguridad que la MLP.
+Las políticas aprendidas igualan a Nav2 en `pasillo_giro` y en el recorrido no visto, con tiempos por tramo algo menores. En cambio, **ninguna de las dos sabe rodear un obstáculo que no aparecía en las demostraciones**: se detienen delante de él y no llegan al objetivo. Aun así no hay ninguna colisión, porque la capa de seguridad de `cmd_vel_mux` frena el robot; la CNN multimodal activa esa parada muchas menos veces que la MLP (2 frente a 11).
 
 ### Evaluación offline (conjunto de test, ciclo 4)
 
