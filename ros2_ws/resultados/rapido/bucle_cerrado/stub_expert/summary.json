@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "run_id": "595f37b6",
+    "run_tag": "stub_expert",
+    "controller": "expert",
+    "policy": "experto",
+    "policy_label": "experto",
+    "scenario": "mock_circuito",
+    "waypoints": [
+      [
+        2.8,
+        -2.8,
+        0.0
+      ],
+      [
+        2.8,
+        2.8,
+        90.0
+      ],
+      [
+        -2.8,
+        2.8,
+        180.0
+      ],
+      [
+        -2.8,
+        -2.8,
+        -90.0
+      ]
+    ],
+    "repetitions": 2,
+    "start_mode": "goal",
+    "warmup_legs": 0,
+    "obstacles": [],
+    "limits": {
+      "goal_tolerance": 0.25,
+      "timeout_base": 30.0,
+      "timeout_per_meter": 10.0,
+      "stuck_window": 15.0,
+      "stuck_distance": 0.1
+    },
+    "started": "20261218_103920"
+  },
+  "summary": {
+    "episodes": 8,
+    "successes": 8,
+    "success_rate": 1.0,
+    "outcomes": {
+      "success": 8,
+      "timeout": 0,
+      "stuck": 0,
+      "collision": 0,
+      "aborted": 0
+    },
+    "collisions_total": 0,
+    "episodes_with_collision": 0,
+    "estop_events_total": 0,
+    "time_s_mean_success": 23.1,
+    "time_s_std_success": 0.8322,
+    "path_length_m_mean_success": 5.491,
+    "path_efficiency_mean_success": 0.9951,
+    "min_obstacle_dist_m_min": 0.8419,
+    "inference_ms_mean": 0.3255,
+    "inference_ms_p95_max": 0.6428229957818985,
+    "shadow_samples": 3695,
+    "shadow_mae_v": 0.0005,
+    "shadow_mae_w": 0.0086,
+    "shadow_rmse_v": 0.0,
+    "shadow_rmse_w": 0.0583
+  }
+}

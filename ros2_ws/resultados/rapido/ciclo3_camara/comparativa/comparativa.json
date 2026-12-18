@@ -1,0 +1,57 @@
+{
+  "split": "test",
+  "mismos_episodios": true,
+  "modelos": [
+    {
+      "modelo": "/home/developer/ros2_ws/resultados/rapido/ciclo3_camara/mlp_v2/best.pt",
+      "arch": "mlp",
+      "camara": false,
+      "lidar": true,
+      "parametros": 36802,
+      "n_muestras": 1748,
+      "mae_v": 0.025703785941004753,
+      "mae_w": 0.09213229268789291,
+      "r2_v": 0.6397465052230884,
+      "r2_w": 0.7863565487905171,
+      "w_sign_acc": 0.9045643153526971,
+      "near_mae_w": 0.32342222332954407,
+      "latencia_ms": 0.26219508499252697,
+      "mae_w_sin_imagen": null,
+      "mae_v_sin_imagen": null
+    },
+    {
+      "modelo": "/home/developer/ros2_ws/resultados/rapido/ciclo3_camara/cnn/best.pt",
+      "arch": "cnn",
+      "camara": true,
+      "lidar": true,
+      "parametros": 255586,
+      "n_muestras": 1748,
+      "mae_v": 0.024419518187642097,
+      "mae_w": 0.11250525712966919,
+      "r2_v": 0.7023341192719201,
+      "r2_w": 0.718548695374516,
+      "w_sign_acc": 0.8243430152143845,
+      "near_mae_w": 0.2837737798690796,
+      "latencia_ms": 2.0761565499810786,
+      "mae_w_sin_imagen": 0.38914474844932556,
+      "mae_v_sin_imagen": 0.14500431716442108
+    },
+    {
+      "modelo": "/home/developer/ros2_ws/resultados/rapido/ciclo3_camara/cnn_camara/best.pt",
+      "arch": "cnn",
+      "camara": true,
+      "lidar": false,
+      "parametros": 244066,
+      "n_muestras": 1748,
+      "mae_v": 0.018076065927743912,
+      "mae_w": 0.15769989788532257,
+      "r2_v": 0.8369460111467553,
+      "r2_w": 0.298594303131152,
+      "w_sign_acc": 0.7952973720608575,
+      "near_mae_w": 0.33853429555892944,
+      "latencia_ms": 2.722057875005248,
+      "mae_w_sin_imagen": 0.23448635637760162,
+      "mae_v_sin_imagen": 0.10634318739175797
+    }
+  ]
+}

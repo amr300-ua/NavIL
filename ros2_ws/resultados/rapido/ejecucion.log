@@ -1,17 +1,568 @@
-NavIL — modo rapido — 2026-12-15 14:11:03 — resultados en /home/developer/ros2_ws/resultados/rapido
+NavIL — modo rapido — 2026-12-18 10:33:16 — resultados en /home/developer/ros2_ws/resultados/rapido
 
 [1;34m==== 1. Entorno y compilación ====[0m
 Starting >>> il_data
 Starting >>> il_control
 Starting >>> navil_expert
-Finished <<< navil_expert [2.18s]
-Finished <<< il_control [2.19s]
-Finished <<< il_data [2.20s]
+Finished <<< navil_expert [1.80s]
+Finished <<< il_data [1.82s]
+Finished <<< il_control [1.81s]
 Starting >>> il_policy
-Finished <<< il_policy [1.71s]
+Finished <<< il_policy [1.17s]
 
-Summary: 4 packages finished [4.11s]
+Summary: 4 packages finished [3.18s]
 
 [1;34m==== 2. Tests (pytest) ====[0m
-  navil_expert: 40 passed, 1 skipped, 20 warnings in 1.13s
-  il_data: 21 passed in 0.16s
+  navil_expert: 40 passed, 1 skipped, 22 warnings in 1.01s
+  il_data: 21 passed in 0.10s
+  il_policy: 43 passed in 43.79s
+  il_control: 67 passed in 2.19s
+
+[1;34m==== 3. Ciclo 1 — MLP con datos sintéticos ====[0m
+== 1/4 Dataset ficticio ==
+Guardado /home/developer/ros2_ws/resultados/rapido/datos_sinteticos/ficticio.npz: 33596 muestras de 193/200 episodios (éxito 96%, colisión 0%, timeout 4%)
+== 2/4 Entrenamiento ==
+Limpieza: 0 episodios descartados {}, 0 marcha atrás, 0 muestras paradas eliminadas
+Modelo: mlp
+Muestras train/val/test: 46806/4776/5417 (episodios: 135/29/29) | parámetros: 36802
+Época   1 | train 0.03870 | val 0.02083  *
+Época   2 | train 0.01542 | val 0.00969  *
+Época   3 | train 0.01006 | val 0.00828  *
+Época   4 | train 0.00861 | val 0.00666  *
+Época   5 | train 0.00762 | val 0.00636  *
+Época   6 | train 0.00702 | val 0.00589  *
+Época   7 | train 0.00644 | val 0.00536  *
+Época   8 | train 0.00604 | val 0.00562
+Época   9 | train 0.00576 | val 0.00541
+Época  10 | train 0.00546 | val 0.00513  *
+Época  11 | train 0.00520 | val 0.00467  *
+Época  12 | train 0.00487 | val 0.00466  *
+Época  13 | train 0.00462 | val 0.00463  *
+Época  14 | train 0.00459 | val 0.00463
+Época  15 | train 0.00417 | val 0.00379  *
+Época  16 | train 0.00393 | val 0.00362  *
+Época  17 | train 0.00367 | val 0.00358  *
+Época  18 | train 0.00345 | val 0.00327  *
+Época  19 | train 0.00328 | val 0.00304  *
+Época  20 | train 0.00323 | val 0.00280  *
+Época  21 | train 0.00306 | val 0.00278  *
+Época  22 | train 0.00279 | val 0.00276  *
+Época  23 | train 0.00273 | val 0.00344
+Época  24 | train 0.00271 | val 0.00271  *
+Época  25 | train 0.00257 | val 0.00264  *
+Época  26 | train 0.00256 | val 0.00227  *
+Época  27 | train 0.00257 | val 0.00238
+Época  28 | train 0.00244 | val 0.00246
+Época  29 | train 0.00230 | val 0.00232
+Época  30 | train 0.00222 | val 0.00210  *
+Época  31 | train 0.00212 | val 0.00223
+Época  32 | train 0.00216 | val 0.00239
+Época  33 | train 0.00211 | val 0.00202  *
+Época  34 | train 0.00214 | val 0.00207
+Época  35 | train 0.00194 | val 0.00211
+Época  36 | train 0.00199 | val 0.00178  *
+Época  37 | train 0.00202 | val 0.00173  *
+Época  38 | train 0.00203 | val 0.00213
+Época  39 | train 0.00193 | val 0.00186
+Época  40 | train 0.00192 | val 0.00191
+Época  41 | train 0.00197 | val 0.00184
+Época  42 | train 0.00162 | val 0.00143  *
+Época  43 | train 0.00165 | val 0.00153
+Época  44 | train 0.00157 | val 0.00161
+Época  45 | train 0.00151 | val 0.00144
+Época  46 | train 0.00154 | val 0.00143  *
+Época  47 | train 0.00156 | val 0.00135  *
+Época  48 | train 0.00150 | val 0.00150
+Época  49 | train 0.00148 | val 0.00151
+Época  50 | train 0.00148 | val 0.00147
+Época  51 | train 0.00148 | val 0.00147
+Época  52 | train 0.00134 | val 0.00133  *
+Época  53 | train 0.00130 | val 0.00127  *
+Época  54 | train 0.00133 | val 0.00138
+Época  55 | train 0.00132 | val 0.00138
+Época  56 | train 0.00130 | val 0.00139
+Época  57 | train 0.00126 | val 0.00138
+Época  58 | train 0.00124 | val 0.00127
+Época  59 | train 0.00122 | val 0.00129
+Época  60 | train 0.00124 | val 0.00127  *
+
+TEST  MAE v = 0.0080 m/s (baseline 0.0641) | MAE w = 0.0390 rad/s (baseline 0.1417) | R² v = 0.964, R² w = 0.903
+      cerca de obstáculos (323 muestras): MAE v = 0.0276, MAE w = 0.1708
+Latencia predict(): 0.124 ms
+Modelo guardado en /home/developer/ros2_ws/resultados/rapido/ciclo1_mlp/best.pt
+== 3/4 Evaluación offline (test) ==
+{
+  "n_samples": 5417,
+  "mae_v": 0.007997528649866581,
+  "rmse_v": 0.014470649883151054,
+  "r2_v": 0.9640415214675422,
+  "baseline_mae_v": 0.06412070244550705,
+  "mae_w": 0.038974277675151825,
+  "rmse_w": 0.09043017774820328,
+  "r2_w": 0.9026293905544414,
+  "baseline_mae_w": 0.14168542623519897,
+  "w_sign_acc": 0.9715686274509804,
+  "near_obstacle": {
+    "n_samples": 323,
+    "mae_v": 0.027598904445767403,
+    "rmse_v": 0.03711980581283569,
+    "r2_v": 0.6081300646175982,
+    "baseline_mae_v": 0.05045798048377037,
+    "mae_w": 0.17082984745502472,
+    "rmse_w": 0.23561546206474304,
+    "r2_w": 0.7824755740150428,
+    "baseline_mae_w": 0.391841322183609,
+    "w_sign_acc": 0.9219330855018587
+  },
+  "latency_ms_mean": 0.17216540799927316,
+  "latency_ms_p95": 0.47270749996641753,
+  "split": "test"
+}
+== 4/4 Demo de inferencia ==
+Modelo: mlp | cámara: no
+pasillo libre, objetivo delante     -> v=+0.299 m/s  w=+0.006 rad/s
+objetivo a la izquierda             -> v=+0.086 m/s  w=+1.466 rad/s
+objetivo a la derecha               -> v=+0.081 m/s  w=-1.478 rad/s
+pared delante                       -> v=+0.126 m/s  w=-0.050 rad/s
+LiDAR con inf/NaN                   -> v=+0.299 m/s  w=+0.013 rad/s
+Latencia media de predict(): 0.092 ms
+  -> ciclo 1: OK
+
+[1;34m==== 4. Ciclo 3 — MLP vs CNN con cámara (datos sintéticos con cámara) ====[0m
+== 0 Datos ficticios con cámara en /home/developer/ros2_ws/resultados/rapido/datos_sinteticos/camara ==
+Guardado /home/developer/ros2_ws/resultados/rapido/datos_sinteticos/camara/dummy.npz: 9351 muestras de 58/60 episodios (éxito 97%, colisión 0%, timeout 3%)
+== 1/5 Control de calidad (incluye cámara: imágenes negras o congeladas) ==
+== 9351 muestras, 58 episodios ==
+  v_rango              [0.0, 0.3]
+  w_rango              [-1.5, 1.5]
+  v_saturada           0.0
+  w_saturada           0.0
+  marcha_atras         0.0
+  paradas              0.0
+  dist_objetivo_rango  [0.25, 7.435]
+  corr_angulo_w        0.507
+  cerca_obstaculo      0.047
+  imagen_brillo_medio  159.552
+  imagenes_oscuras     0.0
+  imagenes_repetidas   0.0
+  longitud episodios   min 50 / mediana 158 / max 319
+
+== Limpieza (goal_tol=0.5 m, collision_dist=0.15 m) ==
+  episodios descartados: 0 {}
+  muestras paradas eliminadas: 0
+  muestras: 9351 -> 9351
+
+Sin avisos.
+== 2/5 MLP con LiDAR (referencia de los ciclos 1-2) ==
+Limpieza: 0 episodios descartados {}, 0 marcha atrás, 0 muestras paradas eliminadas
+Modelo: mlp
+Muestras train/val/test: 12778/1214/1748 (episodios: 40/9/9) | parámetros: 36802
+Época   1 | train 0.05350 | val 0.03439  *
+Época   2 | train 0.03212 | val 0.02910  *
+Época   3 | train 0.02821 | val 0.02435  *
+Época   4 | train 0.02470 | val 0.02125  *
+Época   5 | train 0.01974 | val 0.01564  *
+Época   6 | train 0.01538 | val 0.01229  *
+Época   7 | train 0.01296 | val 0.01050  *
+Época   8 | train 0.01141 | val 0.00829  *
+Época   9 | train 0.00988 | val 0.00784  *
+Época  10 | train 0.00909 | val 0.00723  *
+
+TEST  MAE v = 0.0257 m/s (baseline 0.0544) | MAE w = 0.0921 rad/s (baseline 0.1841) | R² v = 0.640, R² w = 0.786
+      cerca de obstáculos (132 muestras): MAE v = 0.0875, MAE w = 0.3234
+Latencia predict(): 0.101 ms
+Modelo guardado en /home/developer/ros2_ws/resultados/rapido/ciclo3_camara/mlp_v2/best.pt
+== 3/5 CNN con cámara + LiDAR ==
+Limpieza: 0 episodios descartados {}, 0 marcha atrás, 0 muestras paradas eliminadas
+Modelo: cnn (cámara 64x64)
+Muestras train/val/test: 6389/1214/1748 (episodios: 40/9/9) | parámetros: 255586
+Época   1 | train 0.03783 | val 0.03199  *
+Época   2 | train 0.02518 | val 0.02612  *
+Época   3 | train 0.02019 | val 0.01499  *
+Época   4 | train 0.01484 | val 0.00994  *
+Época   5 | train 0.01224 | val 0.00735  *
+Época   6 | train 0.01027 | val 0.00781
+Época   7 | train 0.00843 | val 0.00712  *
+Época   8 | train 0.00761 | val 0.00498  *
+Época   9 | train 0.00697 | val 0.00631
+Época  10 | train 0.00644 | val 0.00596
+
+TEST  MAE v = 0.0244 m/s (baseline 0.0544) | MAE w = 0.1125 rad/s (baseline 0.1841) | R² v = 0.702, R² w = 0.719
+      cerca de obstáculos (132 muestras): MAE v = 0.0661, MAE w = 0.2838
+Latencia predict(): 2.361 ms
+Modelo guardado en /home/developer/ros2_ws/resultados/rapido/ciclo3_camara/cnn/best.pt
+== 4/5 CNN solo cámara + objetivo ==
+Limpieza: 0 episodios descartados {}, 0 marcha atrás, 0 muestras paradas eliminadas
+Modelo: cnn (cámara 64x64, sin LiDAR)
+Muestras train/val/test: 6389/1214/1748 (episodios: 40/9/9) | parámetros: 244066
+Época   1 | train 0.04669 | val 0.02831  *
+Época   2 | train 0.02438 | val 0.02159  *
+Época   3 | train 0.02027 | val 0.01699  *
+Época   4 | train 0.01705 | val 0.01108  *
+Época   5 | train 0.01471 | val 0.01184
+Época   6 | train 0.01290 | val 0.01026  *
+Época   7 | train 0.01134 | val 0.01165
+Época   8 | train 0.01009 | val 0.00754  *
+Época   9 | train 0.00939 | val 0.00637  *
+Época  10 | train 0.00892 | val 0.00655
+
+TEST  MAE v = 0.0181 m/s (baseline 0.0544) | MAE w = 0.1577 rad/s (baseline 0.1841) | R² v = 0.837, R² w = 0.299
+      cerca de obstáculos (132 muestras): MAE v = 0.0634, MAE w = 0.3385
+Latencia predict(): 2.331 ms
+Modelo guardado en /home/developer/ros2_ws/resultados/rapido/ciclo3_camara/cnn_camara/best.pt
+== 5/5 Comparación en test y gráficas ==
+modelo                                 arch  cám    MAE v   MAE w   R² w signo w MAE w obst w sin img     ms
+------------------------------------------------------------------------------------------------------------
+os/rapido/ciclo3_camara/mlp_v2/best.pt mlp   no    0.0257  0.0921  0.786   0.905     0.3234         -   0.26
+tados/rapido/ciclo3_camara/cnn/best.pt cnn   sí    0.0244  0.1125  0.719   0.824     0.2838    0.3891   2.08
+apido/ciclo3_camara/cnn_camara/best.pt cnn   sí    0.0181  0.1577  0.299   0.795     0.3385    0.2345   2.72
+Modelos en /home/developer/ros2_ws/resultados/rapido/ciclo3_camara. Para conducir con la CNN: policy_type:=il_policy model_path:=/home/developer/ros2_ws/resultados/rapido/ciclo3_camara/cnn/best.pt
+  -> ciclo 3: OK
+
+[1;34m==== 5. Ciclo 4 — validación cruzada (objetivo final vs subobjetivo) ====[0m
+== 1/4 Datasets ==
+Guardado /home/developer/ros2_ws/resultados/rapido/datos_sinteticos/final_goal/dummy.npz: 6422 muestras de 40/40 episodios (éxito 100%, colisión 0%, timeout 0%)
+== 2/4 Control de calidad ==
+  cerca_obstaculo      0.044
+  imagen_brillo_medio  159.324
+  imagenes_oscuras     0.0
+  imagenes_repetidas   0.0
+  longitud episodios   min 50 / mediana 165 / max 280
+
+== Limpieza (goal_tol=0.5 m, collision_dist=0.15 m) ==
+  episodios descartados: 0 {}
+  muestras paradas eliminadas: 0
+  muestras: 6422 -> 6422
+
+Sin avisos.
+  cerca_obstaculo      0.044
+  imagen_brillo_medio  159.324
+  imagenes_oscuras     0.0
+  imagenes_repetidas   0.0
+  longitud episodios   min 50 / mediana 165 / max 280
+
+== Limpieza (goal_tol=0.5 m, collision_dist=0.15 m) ==
+  episodios descartados: 0 {}
+  muestras paradas eliminadas: 0
+  muestras: 6422 -> 6422
+
+Sin avisos.
+== 3/4 Validación cruzada (3 particiones) ==
+-- objetivo final --
+=== mlp_ciclo3 (3 particiones)
+  fold 0: MAE v 0.0346  MAE w 0.1001  R² w +0.575  signo w 0.868  (época 10)
+  fold 1: MAE v 0.0428  MAE w 0.1429  R² w +0.558  signo w 0.853  (época 10)
+  fold 2: MAE v 0.0333  MAE w 0.1298  R² w +0.469  signo w 0.841  (época 9)
+  -> agrupado: MAE v 0.0369  MAE w 0.1235 (media 0.1328)  R² w +0.537  signo w 0.854
+=== mlp_sincos (3 particiones)
+  fold 0: MAE v 0.0289  MAE w 0.0846  R² w +0.660  signo w 0.868  (época 8)
+  fold 1: MAE v 0.0290  MAE w 0.1180  R² w +0.679  signo w 0.874  (época 10)
+  fold 2: MAE v 0.0295  MAE w 0.1257  R² w +0.375  signo w 0.862  (época 10)
+  -> agrupado: MAE v 0.0291  MAE w 0.1086 (media 0.1328)  R² w +0.581  signo w 0.868
+=== mlp_sincos_sin_atras (3 particiones)
+  fold 0: MAE v 0.0289  MAE w 0.0846  R² w +0.660  signo w 0.868  (época 8)
+  fold 1: MAE v 0.0290  MAE w 0.1180  R² w +0.679  signo w 0.874  (época 10)
+  fold 2: MAE v 0.0295  MAE w 0.1257  R² w +0.375  signo w 0.862  (época 10)
+  -> agrupado: MAE v 0.0291  MAE w 0.1086 (media 0.1328)  R² w +0.581  signo w 0.868
+
+variante                                         MAE v           MAE w            R² w         signo w ref. MAE w
+-----------------------------------------------------------------------------------------------------------------
+mlp_ciclo3                               0.0369 ±0.004   0.1235 ±0.018   +0.537 ±0.046    0.854 ±0.011     0.1328
+mlp_sincos                               0.0291 ±0.000   0.1086 ±0.018   +0.581 ±0.139    0.868 ±0.005     0.1328
+mlp_sincos_sin_atras                     0.0291 ±0.000   0.1086 ±0.018   +0.581 ±0.139    0.868 ±0.005     0.1328
+(valor agrupado de todas las particiones ± desviación entre particiones; ref. = MAE de predecir siempre la media)
+-- subobjetivo sobre /plan (lookahead 1.0 m) --
+=== mlp_ciclo3 (3 particiones)
+  fold 0: MAE v 0.0314  MAE w 0.1026  R² w +0.547  signo w 0.863  (época 10)
+  fold 1: MAE v 0.0405  MAE w 0.1474  R² w +0.538  signo w 0.865  (época 10)
+  fold 2: MAE v 0.0325  MAE w 0.1424  R² w +0.373  signo w 0.831  (época 10)
+  -> agrupado: MAE v 0.0347  MAE w 0.1299 (media 0.1328)  R² w +0.492  signo w 0.852
+=== mlp_sincos (3 particiones)
+  fold 0: MAE v 0.0257  MAE w 0.0865  R² w +0.627  signo w 0.844  (época 9)
+  fold 1: MAE v 0.0250  MAE w 0.1113  R² w +0.704  signo w 0.880  (época 10)
+  fold 2: MAE v 0.0292  MAE w 0.1310  R² w +0.284  signo w 0.862  (época 10)
+  -> agrupado: MAE v 0.0266  MAE w 0.1088 (media 0.1328)  R² w +0.553  signo w 0.861
+=== mlp_sincos_sin_atras (3 particiones)
+  fold 0: MAE v 0.0257  MAE w 0.0865  R² w +0.627  signo w 0.844  (época 9)
+  fold 1: MAE v 0.0250  MAE w 0.1113  R² w +0.704  signo w 0.880  (época 10)
+  fold 2: MAE v 0.0292  MAE w 0.1310  R² w +0.284  signo w 0.862  (época 10)
+  -> agrupado: MAE v 0.0266  MAE w 0.1088 (media 0.1328)  R² w +0.553  signo w 0.861
+
+variante                                         MAE v           MAE w            R² w         signo w ref. MAE w
+-----------------------------------------------------------------------------------------------------------------
+mlp_ciclo3                               0.0347 ±0.004   0.1299 ±0.020   +0.492 ±0.080    0.852 ±0.015     0.1328
+mlp_sincos                               0.0266 ±0.002   0.1088 ±0.018   +0.553 ±0.183    0.861 ±0.015     0.1328
+mlp_sincos_sin_atras                     0.0266 ±0.002   0.1088 ±0.018   +0.553 ±0.183    0.861 ±0.015     0.1328
+(valor agrupado de todas las particiones ± desviación entre particiones; ref. = MAE de predecir siempre la media)
+== 4/4 Tabla conjunta ==
+
+variante                                         MAE v           MAE w            R² w         signo w ref. MAE w
+-----------------------------------------------------------------------------------------------------------------
+objetivo_final/mlp_ciclo3                0.0369 ±0.004   0.1235 ±0.018   +0.537 ±0.046    0.854 ±0.011     0.1328
+objetivo_final/mlp_sincos                0.0291 ±0.000   0.1086 ±0.018   +0.581 ±0.139    0.868 ±0.005     0.1328
+objetivo_final/mlp_sincos_sin_atras      0.0291 ±0.000   0.1086 ±0.018   +0.581 ±0.139    0.868 ±0.005     0.1328
+subobjetivo/mlp_ciclo3                   0.0347 ±0.004   0.1299 ±0.020   +0.492 ±0.080    0.852 ±0.015     0.1328
+subobjetivo/mlp_sincos                   0.0266 ±0.002   0.1088 ±0.018   +0.553 ±0.183    0.861 ±0.015     0.1328
+subobjetivo/mlp_sincos_sin_atras         0.0266 ±0.002   0.1088 ±0.018   +0.553 ±0.183    0.861 ±0.015     0.1328
+(valor agrupado de todas las particiones ± desviación entre particiones; ref. = MAE de predecir siempre la media)
+Resultados en /home/developer/ros2_ws/resultados/rapido/ciclo4_final: crossval_summary.csv, crossval.png y un best.pt por variante y partición
+  -> ciclo 4: OK
+
+[1;34m==== 6. Bucle cerrado en el simulador ligero de il_control (sin Gazebo) ====[0m
+[INFO] [launch]: All log files can be found below /home/developer/.ros/log/2026-12-18-10-39-19-338189-docker-desktop-868
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [fake_sim-1]: process started with pid [871]
+[INFO] [policy_node-2]: process started with pid [872]
+[INFO] [policy_node-3]: process started with pid [873]
+[INFO] [cmd_vel_mux-4]: process started with pid [874]
+[INFO] [episode_runner-5]: process started with pid [875]
+[cmd_vel_mux-4] [0m[INFO] [1797590359.994708719] [cmd_vel_mux]: Mux activo | modo=stop | experto=/cmd_vel_expert | política=/cmd_vel_policy -> /cmd_vel (TwistStamped)[0m
+[fake_sim-1] [0m[INFO] [1797590360.004251542] [fake_sim]: Sim: robot en (-3.0, 0.0), objetivo [3.0, 0.0], LiDAR girado 90°[0m
+[policy_node-3] [0m[INFO] [1797590360.008478432] [il_policy_node]: Política: mock_reactive | 20.0 Hz | salida /cmd_vel_policy (TwistStamped) | scan -> 90 sectores (interp) | objetivo /navil/goal_pose[0m
+[policy_node-2] [0m[INFO] [1797590360.027515573] [fake_expert]: Política: mock_reactive | 20.0 Hz | salida /cmd_vel_expert (TwistStamped) | scan -> 90 sectores (interp) | objetivo /navil/goal_pose[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590360.031374124] [cmd_vel_mux]: [stop] seguridad: None -> mode_stop[0m
+[policy_node-3] [33m[WARN] [1797590360.046455769] [il_policy_node]: Sin LiDAR reciente: no se publica comando[0m
+[policy_node-2] [33m[WARN] [1797590360.066498005] [fake_expert]: Sin LiDAR reciente: no se publica comando[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590360.093350146] [cmd_vel_mux]: TF del LiDAR: yaw=+1.571 rad, offset=(0.000, 0.000) m[0m
+[policy_node-3] [0m[INFO] [1797590360.096467951] [il_policy_node]: Esperando objetivo...[0m
+[episode_runner-5] [0m[INFO] [1797590360.099158614] [episode_runner]: Runner 595f37b6: expert | escenario mock_circuito | 4 objetivos x 2 repeticiones -> /home/developer/ros2_ws/resultados/rapido/bucle_cerrado/stub_expert[0m
+[policy_node-3] [0m[INFO] [1797590360.195120755] [il_policy_node]: Yaw de 'rplidar_link' respecto a 'base_link': +1.571 rad (desde TF)[0m
+[policy_node-2] [0m[INFO] [1797590360.216353615] [fake_expert]: Esperando objetivo...[0m
+[policy_node-2] [0m[INFO] [1797590360.293198756] [fake_expert]: Yaw de 'rplidar_link' respecto a 'base_link': +1.571 rad (desde TF)[0m
+[episode_runner-5] [0m[INFO] [1797590362.387200240] [episode_runner]: [1/8] rep 1 objetivo 1: (2.80, -2.80) a 6.44 m, timeout 94 s[0m
+[policy_node-2] [0m[INFO] [1797590362.387704200] [fake_expert]: Nuevo objetivo (2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590362.387779932] [cmd_vel_mux]: Cambio de modo: stop -> expert[0m
+[policy_node-3] [0m[INFO] [1797590362.388333641] [il_policy_node]: Nuevo objetivo (2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590362.431772613] [cmd_vel_mux]: [expert] seguridad: mode_stop -> ok[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590387.687590572] [cmd_vel_mux]: Cambio de modo: expert -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590387.688360572] [episode_runner]: Episodio 595f37b6_001: success | 25.3 s | 6.19 m | colisiones 0 | e-stops 0 | d_final 0.25 m | sombra MAE v 0.000 w 0.005 (505 muestras)[0m
+[policy_node-3] [0m[INFO] [1797590387.697171511] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-2] [0m[INFO] [1797590387.716402783] [fake_expert]: Objetivo alcanzado (d=0.24 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590387.731538437] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590389.887566635] [episode_runner]: [2/8] rep 1 objetivo 2: (2.80, 2.80) a 5.47 m, timeout 85 s[0m
+[policy_node-2] [0m[INFO] [1797590389.887960384] [fake_expert]: Nuevo objetivo (2.80, 2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590389.888155710] [cmd_vel_mux]: Cambio de modo: stop -> expert[0m
+[policy_node-3] [0m[INFO] [1797590389.889810588] [il_policy_node]: Nuevo objetivo (2.80, 2.80) en 'map'[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590389.931397629] [cmd_vel_mux]: [expert] seguridad: mode_stop -> ok[0m
+[policy_node-3] [0m[INFO] [1797590412.496584501] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-2] [0m[INFO] [1797590412.517352713] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590412.588223961] [cmd_vel_mux]: Cambio de modo: expert -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590412.588900861] [episode_runner]: Episodio 595f37b6_002: success | 22.7 s | 5.26 m | colisiones 0 | e-stops 0 | d_final 0.24 m | sombra MAE v 0.001 w 0.009 (454 muestras)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590412.631666690] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590414.787395676] [cmd_vel_mux]: Cambio de modo: stop -> expert[0m
+[episode_runner-5] [0m[INFO] [1797590414.787880708] [episode_runner]: [3/8] rep 1 objetivo 3: (-2.80, 2.80) a 5.62 m, timeout 86 s[0m
+[policy_node-2] [0m[INFO] [1797590414.788133796] [fake_expert]: Nuevo objetivo (-2.80, 2.80) en 'map'[0m
+[policy_node-3] [0m[INFO] [1797590414.788470566] [il_policy_node]: Nuevo objetivo (-2.80, 2.80) en 'map'[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590414.831794704] [cmd_vel_mux]: [expert] seguridad: mode_stop -> ok[0m
+[policy_node-2] [0m[INFO] [1797590437.516599956] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-3] [0m[INFO] [1797590437.547068792] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590437.587814675] [cmd_vel_mux]: Cambio de modo: expert -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590437.588163788] [episode_runner]: Episodio 595f37b6_003: success | 22.8 s | 5.41 m | colisiones 0 | e-stops 0 | d_final 0.24 m | sombra MAE v 0.001 w 0.009 (456 muestras)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590437.631657887] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590439.787395134] [episode_runner]: [4/8] rep 1 objetivo 4: (-2.80, -2.80) a 5.62 m, timeout 86 s[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590439.787583576] [cmd_vel_mux]: Cambio de modo: stop -> expert[0m
+[policy_node-2] [0m[INFO] [1797590439.787956815] [fake_expert]: Nuevo objetivo (-2.80, -2.80) en 'map'[0m
+[policy_node-3] [0m[INFO] [1797590439.788582770] [il_policy_node]: Nuevo objetivo (-2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590439.831648858] [cmd_vel_mux]: [expert] seguridad: mode_stop -> ok[0m
+[policy_node-2] [0m[INFO] [1797590462.516298206] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-3] [0m[INFO] [1797590462.546599049] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590462.587370259] [cmd_vel_mux]: Cambio de modo: expert -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590462.587700360] [episode_runner]: Episodio 595f37b6_004: success | 22.8 s | 5.41 m | colisiones 0 | e-stops 0 | d_final 0.24 m | sombra MAE v 0.001 w 0.009 (456 muestras)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590462.632093773] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590464.787222374] [episode_runner]: [5/8] rep 2 objetivo 1: (2.80, -2.80) a 5.62 m, timeout 86 s[0m
+[policy_node-2] [0m[INFO] [1797590464.787461664] [fake_expert]: Nuevo objetivo (2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590464.787530037] [cmd_vel_mux]: Cambio de modo: stop -> expert[0m
+[policy_node-3] [0m[INFO] [1797590464.788202764] [il_policy_node]: Nuevo objetivo (2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590464.831534565] [cmd_vel_mux]: [expert] seguridad: mode_stop -> ok[0m
+[policy_node-2] [0m[INFO] [1797590487.516764711] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-3] [0m[INFO] [1797590487.547271972] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590487.587764122] [cmd_vel_mux]: Cambio de modo: expert -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590487.589268661] [episode_runner]: Episodio 595f37b6_005: success | 22.8 s | 5.41 m | colisiones 0 | e-stops 0 | d_final 0.24 m | sombra MAE v 0.001 w 0.010 (456 muestras)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590487.631769418] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590489.788110325] [episode_runner]: [6/8] rep 2 objetivo 2: (2.80, 2.80) a 5.62 m, timeout 86 s[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590489.788333298] [cmd_vel_mux]: Cambio de modo: stop -> expert[0m
+[policy_node-2] [0m[INFO] [1797590489.788658652] [fake_expert]: Nuevo objetivo (2.80, 2.80) en 'map'[0m
+[policy_node-3] [0m[INFO] [1797590489.790037721] [il_policy_node]: Nuevo objetivo (2.80, 2.80) en 'map'[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590489.832076860] [cmd_vel_mux]: [expert] seguridad: mode_stop -> ok[0m
+[policy_node-2] [0m[INFO] [1797590512.516846507] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-3] [0m[INFO] [1797590512.547831594] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590512.587549288] [cmd_vel_mux]: Cambio de modo: expert -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590512.588297182] [episode_runner]: Episodio 595f37b6_006: success | 22.8 s | 5.41 m | colisiones 0 | e-stops 0 | d_final 0.24 m | sombra MAE v 0.001 w 0.010 (456 muestras)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590512.631805272] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590514.787726385] [episode_runner]: [7/8] rep 2 objetivo 3: (-2.80, 2.80) a 5.62 m, timeout 86 s[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590514.788289172] [cmd_vel_mux]: Cambio de modo: stop -> expert[0m
+[policy_node-3] [0m[INFO] [1797590514.788695860] [il_policy_node]: Nuevo objetivo (-2.80, 2.80) en 'map'[0m
+[policy_node-2] [0m[INFO] [1797590514.788709494] [fake_expert]: Nuevo objetivo (-2.80, 2.80) en 'map'[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590514.831654755] [cmd_vel_mux]: [expert] seguridad: mode_stop -> ok[0m
+[policy_node-2] [0m[INFO] [1797590537.516567799] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-3] [0m[INFO] [1797590537.546991536] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590537.587689734] [cmd_vel_mux]: Cambio de modo: expert -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590537.588229808] [episode_runner]: Episodio 595f37b6_007: success | 22.8 s | 5.41 m | colisiones 0 | e-stops 0 | d_final 0.24 m | sombra MAE v 0.001 w 0.009 (456 muestras)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590537.632252899] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590539.787865078] [episode_runner]: [8/8] rep 2 objetivo 4: (-2.80, -2.80) a 5.62 m, timeout 86 s[0m
+[policy_node-2] [0m[INFO] [1797590539.788496938] [fake_expert]: Nuevo objetivo (-2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590539.788802316] [cmd_vel_mux]: Cambio de modo: stop -> expert[0m
+[policy_node-3] [0m[INFO] [1797590539.789352080] [il_policy_node]: Nuevo objetivo (-2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590539.831902709] [cmd_vel_mux]: [expert] seguridad: mode_stop -> ok[0m
+[policy_node-2] [0m[INFO] [1797590562.516944248] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-3] [0m[INFO] [1797590562.547403690] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590562.587713044] [cmd_vel_mux]: Cambio de modo: expert -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590562.588351061] [episode_runner]: Episodio 595f37b6_008: success | 22.8 s | 5.41 m | colisiones 0 | e-stops 0 | d_final 0.24 m | sombra MAE v 0.001 w 0.009 (456 muestras)[0m
+[episode_runner-5] [0m[INFO] [1797590562.589552954] [episode_runner]: FIN 595f37b6: éxito 8/8 | colisiones 0 | resultados en /home/developer/ros2_ws/resultados/rapido/bucle_cerrado/stub_expert[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590562.631382762] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[INFO] [episode_runner-5]: process has finished cleanly [pid 875]
+[INFO] [cmd_vel_mux-4]: sending signal 'SIGINT' to process[cmd_vel_mux-4]
+[INFO] [policy_node-3]: sending signal 'SIGINT' to process[policy_node-3]
+[INFO] [policy_node-2]: sending signal 'SIGINT' to process[policy_node-2]
+[INFO] [fake_sim-1]: sending signal 'SIGINT' to process[fake_sim-1]
+[cmd_vel_mux-4] Traceback (most recent call last):
+[cmd_vel_mux-4]   File "/home/developer/ros2_ws/install/il_control/lib/il_control/cmd_vel_mux", line 33, in <module>
+[cmd_vel_mux-4]     sys.exit(load_entry_point('il-control', 'console_scripts', 'cmd_vel_mux')())
+[cmd_vel_mux-4]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[cmd_vel_mux-4]   File "/home/developer/ros2_ws/build/il_control/il_control/cmd_vel_mux.py", line 179, in main
+[cmd_vel_mux-4]     rclpy.spin(node)
+[cmd_vel_mux-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[cmd_vel_mux-4]     executor.spin_once()
+[cmd_vel_mux-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[cmd_vel_mux-4]     self._spin_once_impl(timeout_sec)
+[cmd_vel_mux-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 918, in _spin_once_impl
+[cmd_vel_mux-4]     raise handler.exception()
+[cmd_vel_mux-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[cmd_vel_mux-4]     result = coro.send(None)
+[cmd_vel_mux-4]              ^^^^^^^^^^^^^^^
+[cmd_vel_mux-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 584, in handler
+[cmd_vel_mux-4]     call_coroutine = take_from_wait_list(entity)
+[cmd_vel_mux-4]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[cmd_vel_mux-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 470, in _take_subscription
+[cmd_vel_mux-4]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[cmd_vel_mux-4]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[cmd_vel_mux-4] RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)
+[INFO] [policy_node-2]: process has finished cleanly [pid 872]
+[INFO] [policy_node-3]: process has finished cleanly [pid 873]
+[ERROR] [cmd_vel_mux-4]: process has died [pid 874, exit code 1, cmd '/home/developer/ros2_ws/install/il_control/lib/il_control/cmd_vel_mux --ros-args -r __node:=cmd_vel_mux --params-file /home/developer/ros2_ws/install/il_control/share/il_control/config/il_control.yaml --params-file /tmp/launch_params_svhhrm59 --params-file /tmp/launch_params_e2p53h9c'].
+[INFO] [fake_sim-1]: process has finished cleanly [pid 871]
+  -> bucle cerrado expert: OK
+[INFO] [launch]: All log files can be found below /home/developer/.ros/log/2026-12-18-10-42-43-239281-docker-desktop-948
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [fake_sim-1]: process started with pid [951]
+[INFO] [policy_node-2]: process started with pid [952]
+[INFO] [policy_node-3]: process started with pid [953]
+[INFO] [cmd_vel_mux-4]: process started with pid [954]
+[INFO] [episode_runner-5]: process started with pid [955]
+[policy_node-2] [0m[INFO] [1797590563.789070668] [fake_expert]: Política: mock_reactive | 20.0 Hz | salida /cmd_vel_expert (TwistStamped) | scan -> 90 sectores (interp) | objetivo /navil/goal_pose[0m
+[fake_sim-1] [0m[INFO] [1797590563.793411958] [fake_sim]: Sim: robot en (-3.0, 0.0), objetivo [3.0, 0.0], LiDAR girado 90°[0m
+[policy_node-2] [33m[WARN] [1797590563.825938404] [fake_expert]: Sin LiDAR reciente: no se publica comando[0m
+[episode_runner-5] [0m[INFO] [1797590563.842985441] [episode_runner]: Runner 4a9ca356: policy | escenario mock_circuito | 4 objetivos x 2 repeticiones -> /home/developer/ros2_ws/resultados/rapido/bucle_cerrado/stub_policy[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590563.847255956] [cmd_vel_mux]: Mux activo | modo=stop | experto=/cmd_vel_expert | política=/cmd_vel_policy -> /cmd_vel (TwistStamped)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590563.884975971] [cmd_vel_mux]: [stop] seguridad: None -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590564.029157479] [episode_runner]: Esperando: TF map<-base_link, TF odom<-base_link[0m
+[policy_node-2] [0m[INFO] [1797590564.079787417] [fake_expert]: Yaw de 'rplidar_link' respecto a 'base_link': +1.571 rad (desde TF)[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590564.081151296] [cmd_vel_mux]: TF del LiDAR: yaw=+1.571 rad, offset=(0.000, 0.000) m[0m
+[policy_node-2] [0m[INFO] [1797590564.124890481] [fake_expert]: Esperando objetivo...[0m
+[policy_node-3] [0m[INFO] [1797590564.759942980] [il_policy_node]: Política: il_policy (/home/developer/ros2_ws/resultados/rapido/ciclo1_mlp/best.pt) | LiDAR | v_max 0.45 m/s, w_max 1.50 rad/s | 20.0 Hz | salida /cmd_vel_policy (TwistStamped) | scan -> 90 sectores (interp) | objetivo /navil/goal_pose[0m
+[policy_node-3] [0m[INFO] [1797590564.781890569] [il_policy_node]: Yaw de 'rplidar_link' respecto a 'base_link': +1.571 rad (desde TF)[0m
+[policy_node-3] [0m[INFO] [1797590564.810049275] [il_policy_node]: Esperando objetivo...[0m
+[policy_node-3] [0m[INFO] [1797590566.131751485] [il_policy_node]: Nuevo objetivo (2.80, -2.80) en 'map'[0m
+[episode_runner-5] [0m[INFO] [1797590566.131799348] [episode_runner]: [1/8] rep 1 objetivo 1: (2.80, -2.80) a 6.44 m, timeout 94 s[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590566.132264044] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-2] [0m[INFO] [1797590566.133658458] [fake_expert]: Nuevo objetivo (2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590566.135586114] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590566.185604334] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-3] [0m[INFO] [1797590587.611872375] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-2] [0m[INFO] [1797590587.625504263] [fake_expert]: Objetivo alcanzado (d=0.24 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590587.630063723] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590587.631332917] [episode_runner]: Episodio 4a9ca356_001: success | 21.5 s | 6.20 m | colisiones 0 | e-stops 0 | d_final 0.24 m[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590587.635186802] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590589.829938272] [episode_runner]: [2/8] rep 1 objetivo 2: (2.80, 2.80) a 5.48 m, timeout 85 s[0m
+[policy_node-2] [0m[INFO] [1797590589.830921354] [fake_expert]: Nuevo objetivo (2.80, 2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590589.831246996] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-3] [0m[INFO] [1797590589.831309899] [il_policy_node]: Nuevo objetivo (2.80, 2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590589.834586432] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590589.884858710] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-3] [0m[INFO] [1797590609.260291264] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-2] [0m[INFO] [1797590609.275665475] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590609.330243184] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590609.331392891] [episode_runner]: Episodio 4a9ca356_002: success | 19.5 s | 5.28 m | colisiones 0 | e-stops 0 | d_final 0.24 m[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590609.334650465] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590611.530649976] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[episode_runner-5] [0m[INFO] [1797590611.530661140] [episode_runner]: [3/8] rep 1 objetivo 3: (-2.80, 2.80) a 5.61 m, timeout 86 s[0m
+[policy_node-2] [0m[INFO] [1797590611.530941315] [fake_expert]: Nuevo objetivo (-2.80, 2.80) en 'map'[0m
+[policy_node-3] [0m[INFO] [1797590611.533811517] [il_policy_node]: Nuevo objetivo (-2.80, 2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590611.535705946] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590611.584672431] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-3] [0m[INFO] [1797590630.960158105] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-2] [0m[INFO] [1797590630.976044517] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590631.030233155] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590631.031256950] [episode_runner]: Episodio 4a9ca356_003: success | 19.5 s | 5.40 m | colisiones 0 | e-stops 0 | d_final 0.24 m[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590631.035192356] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590633.230898172] [episode_runner]: [4/8] rep 1 objetivo 4: (-2.80, -2.80) a 5.60 m, timeout 86 s[0m
+[policy_node-3] [0m[INFO] [1797590633.231308193] [il_policy_node]: Nuevo objetivo (-2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590633.231599063] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-2] [0m[INFO] [1797590633.232977073] [fake_expert]: Nuevo objetivo (-2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590633.235020763] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590633.285984224] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-3] [0m[INFO] [1797590652.610657751] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-2] [0m[INFO] [1797590652.625433483] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590652.630180576] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590652.630635990] [episode_runner]: Episodio 4a9ca356_004: success | 19.4 s | 5.39 m | colisiones 0 | e-stops 0 | d_final 0.25 m[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590652.634988155] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590654.830023477] [episode_runner]: [5/8] rep 2 objetivo 1: (2.80, -2.80) a 5.60 m, timeout 86 s[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590654.830411588] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-2] [0m[INFO] [1797590654.831309560] [fake_expert]: Nuevo objetivo (2.80, -2.80) en 'map'[0m
+[policy_node-3] [0m[INFO] [1797590654.832008510] [il_policy_node]: Nuevo objetivo (2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590654.834921878] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590654.885728567] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-2] [0m[INFO] [1797590674.176644003] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-3] [0m[INFO] [1797590674.211773662] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590674.231005295] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590674.231990299] [episode_runner]: Episodio 4a9ca356_005: success | 19.4 s | 5.40 m | colisiones 0 | e-stops 0 | d_final 0.24 m[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590674.235180604] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590676.431114006] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[episode_runner-5] [0m[INFO] [1797590676.431259607] [episode_runner]: [6/8] rep 2 objetivo 2: (2.80, 2.80) a 5.59 m, timeout 86 s[0m
+[policy_node-2] [0m[INFO] [1797590676.431673954] [fake_expert]: Nuevo objetivo (2.80, 2.80) en 'map'[0m
+[policy_node-3] [0m[INFO] [1797590676.432972766] [il_policy_node]: Nuevo objetivo (2.80, 2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590676.435045842] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590676.485055970] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-2] [0m[INFO] [1797590695.927214639] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590695.931537290] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590695.931684398] [episode_runner]: Episodio 4a9ca356_006: success | 19.5 s | 5.38 m | colisiones 0 | e-stops 0 | d_final 0.25 m[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590695.934845207] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[policy_node-3] [0m[INFO] [1797590695.960349545] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[episode_runner-5] [0m[INFO] [1797590698.129428892] [episode_runner]: [7/8] rep 2 objetivo 3: (-2.80, 2.80) a 5.60 m, timeout 86 s[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590698.130001134] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-2] [0m[INFO] [1797590698.130312067] [fake_expert]: Nuevo objetivo (-2.80, 2.80) en 'map'[0m
+[policy_node-3] [0m[INFO] [1797590698.130882021] [il_policy_node]: Nuevo objetivo (-2.80, 2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590698.135033938] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590698.185923957] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-3] [0m[INFO] [1797590717.561097466] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-2] [0m[INFO] [1797590717.576178373] [fake_expert]: Objetivo alcanzado (d=0.24 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590717.630574002] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590717.630795300] [episode_runner]: Episodio 4a9ca356_007: success | 19.5 s | 5.40 m | colisiones 0 | e-stops 0 | d_final 0.24 m[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590717.634986753] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-5] [0m[INFO] [1797590719.829807490] [episode_runner]: [8/8] rep 2 objetivo 4: (-2.80, -2.80) a 5.60 m, timeout 86 s[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590719.830319081] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-3] [0m[INFO] [1797590719.830522115] [il_policy_node]: Nuevo objetivo (-2.80, -2.80) en 'map'[0m
+[policy_node-2] [0m[INFO] [1797590719.830572009] [fake_expert]: Nuevo objetivo (-2.80, -2.80) en 'map'[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590719.834840309] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-4] [0m[INFO] [1797590719.885009830] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-3] [0m[INFO] [1797590739.209739690] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[policy_node-2] [0m[INFO] [1797590739.225367385] [fake_expert]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590739.229807546] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-5] [0m[INFO] [1797590739.229917851] [episode_runner]: Episodio 4a9ca356_008: success | 19.4 s | 5.39 m | colisiones 0 | e-stops 0 | d_final 0.25 m[0m
+[episode_runner-5] [0m[INFO] [1797590739.231151499] [episode_runner]: FIN 4a9ca356: éxito 8/8 | colisiones 0 | resultados en /home/developer/ros2_ws/resultados/rapido/bucle_cerrado/stub_policy[0m
+[cmd_vel_mux-4] [33m[WARN] [1797590739.235199804] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[INFO] [episode_runner-5]: process has finished cleanly [pid 955]
+[INFO] [cmd_vel_mux-4]: sending signal 'SIGINT' to process[cmd_vel_mux-4]
+[INFO] [policy_node-3]: sending signal 'SIGINT' to process[policy_node-3]
+[INFO] [policy_node-2]: sending signal 'SIGINT' to process[policy_node-2]
+[INFO] [fake_sim-1]: sending signal 'SIGINT' to process[fake_sim-1]
+[INFO] [cmd_vel_mux-4]: process has finished cleanly [pid 954]
+[INFO] [fake_sim-1]: process has finished cleanly [pid 951]
+[INFO] [policy_node-2]: process has finished cleanly [pid 952]
+[INFO] [policy_node-3]: process has finished cleanly [pid 953]
+  -> bucle cerrado policy: OK
+
+[1;34m==== Resumen ====[0m
+Resumen escrito en /home/developer/ros2_ws/resultados/rapido/RESUMEN.md
+Evidencias del experto (ciclo 4): /home/developer/ros2_ws/evidencias/experto
+Todo correcto. Abre /home/developer/ros2_ws/resultados/rapido/RESUMEN.md
