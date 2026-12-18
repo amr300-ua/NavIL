@@ -1,0 +1,38 @@
+{
+  "diagnostico": {
+    "muestras": 6422,
+    "episodios": 40,
+    "v_rango": [
+      0.0,
+      0.30000001192092896
+    ],
+    "w_rango": [
+      -1.5,
+      1.5
+    ],
+    "v_saturada": 0.0,
+    "w_saturada": 0.0,
+    "marcha_atras": 0.0,
+    "paradas": 0.0,
+    "dist_objetivo_rango": [
+      0.25028011202812195,
+      7.4348464012146
+    ],
+    "corr_angulo_w": 0.5413425566836694,
+    "cerca_obstaculo": 0.04360012457178449,
+    "rayos_tapados": [],
+    "imagen_brillo_medio": 159.32368232745267,
+    "imagenes_oscuras": 0.0,
+    "imagenes_repetidas": 0.0,
+    "avisos": []
+  },
+  "limpieza": {
+    "muestras_entrada": 6422,
+    "muestras_salida": 6422,
+    "episodios_entrada": 40,
+    "episodios_descartados": 0,
+    "motivos": {},
+    "paradas_eliminadas": 0,
+    "marcha_atras_eliminadas": 0
+  }
+}

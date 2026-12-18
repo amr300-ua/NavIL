@@ -6,7 +6,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-CPU-EE4C2C?logo=pytorch&logoColor=white)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)
 
-Práctica II de Robótica Inteligente (Grado en Ingeniería en Inteligencia Artificial, Universidad de Alicante, curso 2026/2027) — **Opción 2: Imitation Learning en control y planificación (robótica móvil)**.
+Práctica II de Robótica Inteligente (Grado en Ingeniería en Inteligencia Artificial, Universidad de Alicante, curso 2026/2027). — **Opción 2: Imitation Learning en control y planificación (robótica móvil)**.
 
 Un TurtleBot 4 simulado en Gazebo aprende a navegar por un almacén imitando a Nav2 (*Behavioral Cloning*): se graban demostraciones del experto, se entrena una red que pasa de LiDAR 2D (+ cámara) y objetivo a comandos `cmd_vel`, y la red conduce el robot en bucle cerrado con una capa de seguridad.
 
@@ -31,16 +31,42 @@ El script compila el workspace, pasa los tests de los cuatro paquetes, ejecuta t
 | Modo | Comando | Necesita | Duración | Qué hace |
 |---|---|---|---|---|
 | `rapido` (por defecto) | `./ejecutar.sh` | Contenedor | ~5-10 min | Compilación + tests + ciclos 1-4 con datos sintéticos + bucle cerrado en el simulador ligero de `il_control` |
-| `datos` | `./ejecutar.sh datos` | Demos en `data/nav2_runs` | ~15-60 min | Entrena y evalúa (MLP, CNN con cámara, validación cruzada) con demostraciones reales ya grabadas |
+| `datos` | `./ejecutar.sh datos` | Carpeta `nav2_runs` en `ros2_ws/data/` (se entrega aparte, ver [Datos](#datos-de-entrenamiento)) | ~15-60 min | Entrena y evalúa (MLP, CNN con cámara, validación cruzada) con demostraciones reales ya grabadas |
 | `completo` | `./ejecutar.sh completo` | Contenedor con pantalla (Gazebo) | ~1-2 h | Lanza Gazebo + AMCL + Nav2, graba las demos del experto, entrena y hace que la política conduzca el robot en Gazebo |
 | `evaluacion` | `./ejecutar.sh evaluacion` | Contenedor con pantalla (Gazebo) | ~1-2 h | Evaluación comparativa en bucle cerrado: Nav2 vs MLP vs CNN multimodal en `pasillo_giro`, `obstaculos` y `no_visto`, con tabla y gráficas |
 | `tests` | `./ejecutar.sh tests` | Contenedor | ~1 min | Solo compilación y tests |
+
+### Datos de entrenamiento
+
+Las demostraciones grabadas (episodios `.npz`) **no se incluyen en el repositorio** por su tamaño: se entregan en una carpeta aparte llamada `nav2_runs`. Solo hacen falta para volver a entrenar; la demo, el modo `evaluacion` y el modo `rapido` funcionan sin ellas, porque los modelos entrenados de cada ciclo ya están en `ros2_ws/models/`.
+
+Para entrenar con los datos reales, crea la carpeta `data` dentro de `ros2_ws/` y copia en ella la carpeta `nav2_runs` completa, de forma que quede así:
+
+```
+NavIL/
+├── docker/
+├── docs/
+└── ros2_ws/
+    ├── data/
+    │   └── nav2_runs/        
+    ├── models/
+    ├── scripts/
+    └── src/
+```
+
+Tiene que estar dentro de `ros2_ws/` porque es la carpeta que se monta en el contenedor. Después, dentro del contenedor:
+
+```bash
+cd ~/ros2_ws && ./ejecutar.sh datos
+```
+
+`ros2_ws/data/` está en `.gitignore`, así que los datos no se suben al repositorio por accidente. Si no se tienen los datos, `./ejecutar.sh completo` los vuelve a grabar con el experto en Gazebo.
 
 Variables útiles: `SCENARIO=demostraciones` (ruta de grabación), `EVAL_SCENARIO=ruta_validada REPS=3` (evaluación en Gazebo), `INITIAL_POSE="0,0,0"`, `SKIP_CNN=1`, `EPOCHS=N`. Ver la cabecera de `ros2_ws/ejecutar.sh`.
 
 ## Demostración en directo
 
-Dentro del contenedor, con el modelo final ya entrenado e incluido en el repositorio (por defecto la MLP `models/ciclo4_rectas_giros/mlp/best.pt`):
+No necesita los datos de entrenamiento, pero **sí PyTorch instalado en el contenedor** (ver [Instalar PyTorch](#instalar-pytorch-en-el-contenedor-obligatorio-antes-de-ejecutar)); `demo.sh` no lo instala. Dentro del contenedor, con el modelo final ya entrenado e incluido en el repositorio (por defecto la MLP `models/ciclo4_rectas_giros/mlp/best.pt`):
 
 ```bash
 cd ~/ros2_ws
@@ -83,7 +109,7 @@ Interfaces entre módulos: `/navil/goal_pose` (`geometry_msgs/PoseStamped`), `/n
 
 ### Evaluación en bucle cerrado en Gazebo (modelos finales)
 
-Nav2 (experto) frente a las dos políticas finales del ciclo 4 —MLP con LiDAR + objetivo y CNN multimodal con LiDAR + cámara + objetivo— en tres escenarios del almacén, 6 tramos por controlador y escenario, saliendo siempre del mismo punto (teletransporte). Datos completos en [`ros2_ws/resultados/evaluacion_final/`](ros2_ws/resultados/evaluacion_final/comparativa_bucle_cerrado.md).
+Nav2 (experto) frente a las dos políticas finales del ciclo 4 —MLP con LiDAR + objetivo y CNN multimodal con LiDAR + cámara + objetivo— en tres escenarios del almacén. Cada escenario es una ruta de dos tramos (A → B y B → C) que se recorre 3 veces, es decir, 6 tramos por controlador y escenario, saliendo siempre del mismo punto (teletransporte). El éxito y el tiempo se calculan por tramo. Datos completos en [`ros2_ws/resultados/evaluacion_final/`](ros2_ws/resultados/evaluacion_final/comparativa_bucle_cerrado.md).
 
 | Escenario | Controlador | Éxito | Colisiones | Paradas de seguridad | Tiempo (s) | Inferencia (ms) |
 |---|---|---|---|---|---|---|
@@ -94,15 +120,19 @@ Nav2 (experto) frente a las dos políticas finales del ciclo 4 —MLP con LiDAR 
 | `no_visto` | MLP LiDAR | 100 % | 0 | 0 | 24.7 ± 5.7 | 1.0 |
 | `no_visto` | CNN LiDAR + cámara | 100 % | 0 | 0 | 24.5 ± 5.9 | 12.0 |
 | `obstaculos` | Nav2 | 100 % | 0 | 0 | 42.2 ± 16.5 | – |
-| `obstaculos` | MLP LiDAR | 50 % | 0 | 11 | 20.7 ± 0.6 | 1.0 |
-| `obstaculos` | CNN LiDAR + cámara | 50 % | 0 | 2 | 20.7 ± 0.3 | 11.7 |
+| `obstaculos` | MLP LiDAR | 50 % ¹ | 0 | 11 | 20.7 ± 0.6 ² | 1.0 |
+| `obstaculos` | CNN LiDAR + cámara | 50 % ¹ | 0 | 2 | 20.7 ± 0.3 ² | 11.7 |
+
+¹ El 50 % no significa que las políticas esquiven el obstáculo la mitad de las veces: **con el obstáculo tienen un 0 % de éxito**. En `obstaculos` el objeto está solo en el segundo tramo (B → C). Las dos políticas completan siempre el primer tramo (A → B, 3 de 3), que no tiene obstáculo, y se quedan bloqueadas en el segundo en las 3 repeticiones (3 de 3 fallos, a unos 10 m del objetivo). Como se cuenta por tramo, el resultado es 3 de 6, es decir, 50 %. Nav2 completa los 6 tramos.
+
+² Media solo de los tramos con éxito, que son los A → B sin obstáculo; por eso no es comparable con el tiempo de Nav2, que incluye también los tramos B → C.
 
 <p align="center">
   <img src="ros2_ws/resultados/evaluacion_final/exito.png" width="48%" alt="Tasa de éxito por escenario">
   <img src="ros2_ws/resultados/evaluacion_final/tiempo.png" width="48%" alt="Tiempo por tramo">
 </p>
 
-Las políticas aprendidas igualan a Nav2 en `pasillo_giro` y en el recorrido no visto, con tiempos por tramo algo menores. Con obstáculos nuevos fallan la mitad de los tramos, sin colisionar gracias a la capa de seguridad de `cmd_vel_mux`; la CNN multimodal necesita muchas menos paradas de seguridad que la MLP.
+Las políticas aprendidas igualan a Nav2 en `pasillo_giro` y en el recorrido no visto, con tiempos por tramo algo menores. En cambio, **ninguna de las dos sabe rodear un obstáculo que no aparecía en las demostraciones**: se detienen delante de él y no llegan al objetivo. Aun así no hay ninguna colisión, porque la capa de seguridad de `cmd_vel_mux` frena el robot; la CNN multimodal activa esa parada muchas menos veces que la MLP (2 frente a 11).
 
 ### Evaluación offline (conjunto de test, ciclo 4)
 
@@ -161,13 +191,27 @@ cd NavIL
 ./docker/lanzar_contenedor.sh            # abre una terminal dentro del contenedor
 ```
 
-`lanzar_contenedor.sh` reutiliza el contenedor `robotica_inteligente_grado` o la imagen de la asignatura si existen; si no, construye `navil-ros2:jazzy` a partir de `docker/Dockerfile`. `ejecutar.sh` instala automáticamente PyTorch y matplotlib si faltan en la imagen.
+`lanzar_contenedor.sh` reutiliza el contenedor `robotica_inteligente_grado` o la imagen de la asignatura si existen; si no, construye `navil-ros2:jazzy` a partir de `docker/Dockerfile`.
+
+### Instalar PyTorch en el contenedor (obligatorio antes de ejecutar)
+
+La imagen de la asignatura **no incluye PyTorch**, y `lanzar_contenedor.sh` no lo instala. Antes de ejecutar cualquier comando del proyecto hay que instalarlo una vez **dentro del contenedor** (necesita conexión a internet, ~200 MB):
+
+```bash
+pip3 install --break-system-packages torch --index-url https://download.pytorch.org/whl/cpu
+pip3 install --break-system-packages matplotlib pyyaml pytest
+python3 -c "import torch; print(torch.__version__)"    # comprobación
+```
+
+- `ejecutar.sh` instala lo que falte por sí mismo, pero **`demo.sh`, `scripts/05_evaluacion_bucle_cerrado.sh` y los `ros2 launch` / `ros2 run` manuales no**: sin PyTorch fallan al cargar el modelo.
+- La instalación se conserva mientras exista el contenedor. Si se borra (`docker rm`) o se usa otro equipo, hay que repetirla.
+- Si el contenedor se creó desde la imagen propia `navil-ros2:jazzy` (`docker/Dockerfile`), PyTorch ya viene instalado y este paso no hace falta.
 
 Para lanzar los componentes a mano (Gazebo, localización, Nav2 y RViz en terminales separadas) ver [docs/INSTRUCCIONES_ENTORNO.md](docs/INSTRUCCIONES_ENTORNO.md).
 
 ## Pasos individuales
 
-Todos se ejecutan desde `~/ros2_ws` con el workspace compilado (`colcon build --symlink-install && source install/setup.bash`):
+Todos se ejecutan desde `~/ros2_ws` con PyTorch instalado (ver [Instalar PyTorch](#instalar-pytorch-en-el-contenedor-obligatorio-antes-de-ejecutar)) y el workspace compilado (`colcon build --symlink-install && source install/setup.bash`):
 
 ```bash
 ./scripts/00_prueba_datos_ficticios.sh                  # ciclo 1, sin simulador
