@@ -31,16 +31,26 @@ El script compila el workspace, pasa los tests de los cuatro paquetes, ejecuta t
 | Modo | Comando | Necesita | Duración | Qué hace |
 |---|---|---|---|---|
 | `rapido` (por defecto) | `./ejecutar.sh` | Contenedor | ~5-10 min | Compilación + tests + ciclos 1-4 con datos sintéticos + bucle cerrado en el simulador ligero de `il_control` |
-| `datos` | `./ejecutar.sh datos` | Demos en `data/nav2_runs` | ~15-60 min | Entrena y evalúa (MLP, CNN con cámara, validación cruzada) con demostraciones reales ya grabadas |
+| `datos` | `./ejecutar.sh datos` | Demos propias en `ros2_ws/data/` (no incluidas, ver [Datos](#datos-de-entrenamiento)) | ~15-60 min | Entrena y evalúa (MLP, CNN con cámara, validación cruzada) con demostraciones reales ya grabadas |
 | `completo` | `./ejecutar.sh completo` | Contenedor con pantalla (Gazebo) | ~1-2 h | Lanza Gazebo + AMCL + Nav2, graba las demos del experto, entrena y hace que la política conduzca el robot en Gazebo |
 | `evaluacion` | `./ejecutar.sh evaluacion` | Contenedor con pantalla (Gazebo) | ~1-2 h | Evaluación comparativa en bucle cerrado: Nav2 vs MLP vs CNN multimodal en `pasillo_giro`, `obstaculos` y `no_visto`, con tabla y gráficas |
 | `tests` | `./ejecutar.sh tests` | Contenedor | ~1 min | Solo compilación y tests |
+
+### Datos de entrenamiento
+
+Las demostraciones grabadas (rosbags y episodios `.npz`) **no se incluyen en el repositorio** por su tamaño; `ros2_ws/data/` está en `.gitignore`. Lo que sí se incluye es todo lo necesario para reproducir y evaluar sin ellas:
+
+- los **modelos entrenados** de cada ciclo con sus métricas (`ros2_ws/models/`), que usan `demo.sh` y el modo `evaluacion`;
+- los **resultados** de las evaluaciones (`ros2_ws/resultados/`);
+- el modo `rapido`, que recorre la tubería completa con datos sintéticos.
+
+Para volver a entrenar con datos reales hay que generarlos primero: `./ejecutar.sh completo` graba las demostraciones del experto en Gazebo (`data/bags` → `data/nav2_runs`) y entrena a continuación. También se pueden grabar por separado con `scripts/01_grabar_demos.sh` y después lanzar `./ejecutar.sh datos`.
 
 Variables útiles: `SCENARIO=demostraciones` (ruta de grabación), `EVAL_SCENARIO=ruta_validada REPS=3` (evaluación en Gazebo), `INITIAL_POSE="0,0,0"`, `SKIP_CNN=1`, `EPOCHS=N`. Ver la cabecera de `ros2_ws/ejecutar.sh`.
 
 ## Demostración en directo
 
-Dentro del contenedor, con el modelo final ya entrenado e incluido en el repositorio (por defecto la MLP `models/ciclo4_rectas_giros/mlp/best.pt`):
+No necesita los datos de entrenamiento. Dentro del contenedor, con el modelo final ya entrenado e incluido en el repositorio (por defecto la MLP `models/ciclo4_rectas_giros/mlp/best.pt`):
 
 ```bash
 cd ~/ros2_ws
