@@ -33,9 +33,6 @@
 #   MAP_TO_WORLD="0.030,-0.188,1.759"  transformada map -> world de Gazebo (x,y,yaw_grados),
 #                                   medida con el mapa nuevo (evidencias/experto/validacion_escenarios)
 #   INITIAL_POSE="0,0,0"            pose del robot al arrancar (x,y,yaw_grados)
-#   LOCALIZACION_PARAMS=config/localization_navil.yaml
-#                                   parámetros de AMCL (los de la validación de navil_expert
-#                                   en Gazebo). Vacío: los de turtlebot4_navigation
 #   SIM=1                           1: lanza Gazebo + mapa + AMCL; 0: ya están lanzados
 #   RVIZ=1                          1: abre RViz con el mapa; 0: sin RViz (solo con SIM=1)
 set -uo pipefail
@@ -53,9 +50,6 @@ MODELO_MULTIMODAL=${MODELO_MULTIMODAL:-$(primero_que_exista models/ciclo4_rectas
 START_MODE=${START_MODE:-teleport}
 MAP_TO_WORLD=${MAP_TO_WORLD:-0.030,-0.188,1.759}
 INITIAL_POSE=${INITIAL_POSE:-0,0,0}
-LOCALIZACION_PARAMS=${LOCALIZACION_PARAMS-config/localization_navil.yaml}
-[[ -z "$LOCALIZACION_PARAMS" || "$LOCALIZACION_PARAMS" = /* ]] \
-  || LOCALIZACION_PARAMS="$WS/$LOCALIZACION_PARAMS"
 SIM=${SIM:-1}
 RVIZ=${RVIZ:-1}
 export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-2}
@@ -124,7 +118,7 @@ arrancar_localizacion() {
   local intento
   for intento in 1 2 3; do
     lanzar localizacion ros2 launch turtlebot4_navigation localization.launch.py \
-        map:="$WS/maps/warehouse.yaml" use_sim_time:=true "${PARAMS_LOC[@]}"
+        map:="$WS/maps/warehouse.yaml" use_sim_time:=true
     esperar "al mapa y AMCL (intento $intento/3)" 20 hay_mapa && return 0
     aviso "map_server: $(estado /map_server) | amcl: $(estado /amcl). Activándolos a mano"
     activar /map_server && activar /amcl \
@@ -167,11 +161,6 @@ for c in $CONTROLADORES; do
   esac
 done
 [[ -f "$WS/maps/warehouse.yaml" ]] || { error "No existe maps/warehouse.yaml"; exit 1; }
-PARAMS_LOC=()
-if [[ -n "$LOCALIZACION_PARAMS" ]]; then
-  [[ -f "$LOCALIZACION_PARAMS" ]] || { error "No existe $LOCALIZACION_PARAMS"; exit 1; }
-  PARAMS_LOC=(params:="$LOCALIZACION_PARAMS")
-fi
 if [[ "$SIM" == 1 ]]; then
   # Dos Gazebo, dos map_server o dos AMCL a la vez se estorban (TF y nodos duplicados)
   abiertos=$(pgrep -af '(^|/)gz sim|nav2_map_server/map_server|nav2_amcl/amcl|nav2_bt_navigator/bt_navigator' || true)
@@ -182,7 +171,7 @@ if [[ "$SIM" == 1 ]]; then
   fi
 fi
 echo "Modelos: MLP $MODELO_MLP | CNN $MODELO_MULTIMODAL"
-echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID | map_to_world=$MAP_TO_WORLD | AMCL: ${LOCALIZACION_PARAMS:-por defecto}"
+echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID | map_to_world=$MAP_TO_WORLD"
 echo "Evaluación: [$CONTROLADORES] x [$ESCENARIOS] x $REPS repeticiones, salida $START_MODE -> ${OUT#$WS/}"
 
 # --- 1. simulación ------------------------------------------------------------------
