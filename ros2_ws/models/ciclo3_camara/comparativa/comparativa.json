@@ -1,0 +1,57 @@
+{
+  "split": "test",
+  "mismos_episodios": true,
+  "modelos": [
+    {
+      "modelo": "models/ciclo3/mlp_v2/best.pt",
+      "arch": "mlp",
+      "camara": false,
+      "lidar": true,
+      "parametros": 36802,
+      "n_muestras": 3223,
+      "mae_v": 0.0702117532491684,
+      "mae_w": 0.12972094118595123,
+      "r2_v": 0.30678612469794064,
+      "r2_w": 0.03730942058664877,
+      "w_sign_acc": 0.6916742909423604,
+      "near_mae_w": null,
+      "latencia_ms": 0.18223134002255392,
+      "mae_w_sin_imagen": null,
+      "mae_v_sin_imagen": null
+    },
+    {
+      "modelo": "models/ciclo3/cnn/best.pt",
+      "arch": "cnn",
+      "camara": true,
+      "lidar": true,
+      "parametros": 255586,
+      "n_muestras": 3223,
+      "mae_v": 0.1002848744392395,
+      "mae_w": 0.14772017300128937,
+      "r2_v": -0.17345611102883618,
+      "r2_w": -0.06873242534299484,
+      "w_sign_acc": 0.5416285452881976,
+      "near_mae_w": null,
+      "latencia_ms": 2.924927774920434,
+      "mae_w_sin_imagen": 0.2065529227256775,
+      "mae_v_sin_imagen": 0.1489373743534088
+    },
+    {
+      "modelo": "models/ciclo3/cnn_camara/best.pt",
+      "arch": "cnn",
+      "camara": true,
+      "lidar": false,
+      "parametros": 244066,
+      "n_muestras": 3223,
+      "mae_v": 0.0979669913649559,
+      "mae_w": 0.13571111857891083,
+      "r2_v": 0.03562803833128558,
+      "r2_w": 0.03229743431155341,
+      "w_sign_acc": 0.6532479414455626,
+      "near_mae_w": null,
+      "latencia_ms": 2.69268135002676,
+      "mae_w_sin_imagen": 0.1564909964799881,
+      "mae_v_sin_imagen": 0.42485618591308594
+    }
+  ]
+}

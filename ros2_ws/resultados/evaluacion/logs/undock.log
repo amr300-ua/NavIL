@@ -1,0 +1,10 @@
+Waiting for an action server to become available...
+Sending goal:
+     {}
+
+Goal accepted with ID: d8d4033ba1d24218a242c58c0b1199d8
+
+Result:
+    is_docked: false
+
+Goal finished with status: SUCCEEDED

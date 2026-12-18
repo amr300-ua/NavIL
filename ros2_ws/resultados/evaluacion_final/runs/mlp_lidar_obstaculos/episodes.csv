@@ -1,0 +1,7 @@
+episode_id,run_id,scenario,controller,policy,repetition,waypoint_index,waypoint_total,start_x,start_y,goal_x,goal_y,straight_dist_m,evaluated,outcome,success,time_s,path_length_m,path_efficiency,final_dist_m,collisions,estop_events,min_obstacle_dist_m,mean_v,inference_ms_mean,inference_ms_p95,inference_hz,shadow_samples,shadow_mae_v,shadow_mae_w,shadow_rmse_v,shadow_rmse_w
+ff4e315e_001,ff4e315e,obstaculos,policy,mlp_lidar,1,1,2,4.7472,-0.144,6.388,5.956,6.3168,True,success,True,20.4,6.1347,0.9937,0.221,0,0,1.7681,0.3007,0.9952,1.8494,1004.8292,0,,,,
+ff4e315e_002,ff4e315e,obstaculos,policy,mlp_lidar,1,2,2,6.3347,5.8181,-7.862,4.706,14.2402,True,stuck,False,31.5,4.2804,0.9794,10.0479,0,10,0.4236,0.1359,0.973,1.7135,1027.7312,0,,,,
+ff4e315e_003,ff4e315e,obstaculos,policy,mlp_lidar,2,1,2,4.74,-0.1433,6.388,5.956,6.318,True,success,True,21.399,6.4029,0.9484,0.2456,0,0,1.7568,0.2992,0.947,1.5895,1055.9962,0,,,,
+ff4e315e_004,ff4e315e,obstaculos,policy,mlp_lidar,2,2,2,6.3557,5.8722,-7.862,4.706,14.2654,True,stuck,False,30.201,4.0779,1.0,10.0343,0,1,0.4424,0.135,0.9908,1.799,1009.2451,0,,,,
+ff4e315e_005,ff4e315e,obstaculos,policy,mlp_lidar,3,1,2,4.7392,-0.1249,6.388,5.956,6.3005,True,success,True,20.4,6.133,0.9905,0.2254,0,0,1.6515,0.3006,0.9989,1.8041,1001.1124,0,,,,
+ff4e315e_006,ff4e315e,obstaculos,policy,mlp_lidar,3,2,2,6.3756,5.8033,-7.862,4.706,14.2798,True,stuck,False,32.301,4.4268,0.9739,9.9688,0,0,0.4275,0.137,1.015,1.924,985.233,0,,,,

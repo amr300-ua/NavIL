@@ -1,0 +1,61 @@
+# Escenarios de evaluación propios de il_control (formato de navil_expert).
+# Coordenadas en el marco "map" (m) y yaw en grados.
+#
+# El runner carga PRIMERO ros2_ws/src/navil_expert/config/scenarios.yaml
+# (ruta_validada, ida_vuelta, demostraciones, orientaciones, ruta_ampliada,
+# pasillo_giro...) y DESPUÉS este fichero. Aquí solo van los escenarios que
+# no son de Lucas: los de evaluación con obstáculos y no vistos, y los del
+# simulador ligero.
+#
+# Convención de evaluación (05_evaluacion_bucle_cerrado.sh): el PRIMER
+# waypoint es la pose de salida. Con start_mode:=teleport el robot se coloca
+# allí; con start_mode:=drive se llega conduciendo y ese tramo no se evalúa
+# (warmup_legs:=1). Los tramos evaluados son del 1º al 2º waypoint, etc.
+#
+# Las tres pruebas del plan del ciclo 3:
+#   1. pasillo_giro (navil_expert)  seguimiento de ruta simple
+#   2. obstaculos                   la misma ruta con obstáculos que no están
+#                                   en el mapa ni en las demostraciones
+#   3. no_visto                     trayectos que no aparecen en las demos
+#
+# Recalculados para el mapa SLAM nuevo (948x1282, origin [-21.112, -30.444]).
+# Los obstáculos y la ruta no_visto se han elegido sobre maps/warehouse.pgm
+# comprobando la holgura con la transformada de distancia del mapa: todos los
+# tramos tienen visión directa (holgura >= 0.45 m a la línea recta) y los
+# obstáculos dejan >= 1.9 m libres a cada lado.
+
+escenarios:
+
+  obstaculos:
+    descripcion: "pasillo_giro con dos obstaculos en el tramo largo (no estan en el mapa)"
+    waypoints:
+      - {x: 4.738, y: -0.144, yaw: 74.9}
+      - {x: 6.388, y: 5.956, yaw: -175.0}
+      - {x: -7.862, y: 4.706, yaw: -175.0}
+    obstaculos:
+      # Sobre la línea recta del tramo 2->3: obliga a desviarse
+      - {x: 1.40, y: 5.52, tipo: cilindro, tam: 0.25, alto: 0.5}
+      # 0.4 m a la izquierda de la línea: hay que pasar por la derecha
+      - {x: -3.27, y: 4.71, tipo: caja, tam: 0.25, alto: 0.5}
+
+  no_visto:
+    descripcion: "Trayectos que no aparecen en demos_rectas (zona norte del almacen)"
+    waypoints:
+      - {x: 7.088, y: 21.656, yaw: -1.3}
+      - {x: 13.488, y: 21.506, yaw: -90.3}
+      - {x: 13.438, y: 12.756, yaw: -90.3}
+
+  # ----------------------------------------- mundo del stub (fake_sim)
+  mock_cruce:
+    descripcion: "fake_sim: cruzar la sala esquivando el obstaculo central"
+    waypoints:
+      - {x: 3.0, y: 0.0, yaw: 0.0}
+      - {x: -3.0, y: 0.5, yaw: 180.0}
+
+  mock_circuito:
+    descripcion: "fake_sim: cuatro esquinas"
+    waypoints:
+      - {x: 2.8, y: -2.8, yaw: 0.0}
+      - {x: 2.8, y: 2.8, yaw: 90.0}
+      - {x: -2.8, y: 2.8, yaw: 180.0}
+      - {x: -2.8, y: -2.8, yaw: -90.0}

@@ -1,0 +1,40 @@
+{
+  "split": "test",
+  "mismos_episodios": true,
+  "modelos": [
+    {
+      "modelo": "models/ciclo4_rectas_giros/mlp/best.pt",
+      "arch": "mlp",
+      "camara": false,
+      "lidar": true,
+      "parametros": 36930,
+      "n_muestras": 7121,
+      "mae_v": 0.021990835666656494,
+      "mae_w": 0.06095403805375099,
+      "r2_v": 0.7035680644410223,
+      "r2_w": 0.47765472969254896,
+      "w_sign_acc": 0.7833052276559865,
+      "near_mae_w": null,
+      "latencia_ms": 0.2926275199865813,
+      "mae_w_sin_imagen": null,
+      "mae_v_sin_imagen": null
+    },
+    {
+      "modelo": "models/ciclo4_rectas_giros/cnn/best.pt",
+      "arch": "cnn",
+      "camara": true,
+      "lidar": true,
+      "parametros": 255714,
+      "n_muestras": 7121,
+      "mae_v": 0.025679904967546463,
+      "mae_w": 0.06551118195056915,
+      "r2_v": 0.5154170788585336,
+      "r2_w": 0.46232587261287483,
+      "w_sign_acc": 0.7672849915682968,
+      "near_mae_w": null,
+      "latencia_ms": 3.41585461501154,
+      "mae_w_sin_imagen": 0.07617118954658508,
+      "mae_v_sin_imagen": 0.2151600420475006
+    }
+  ]
+}

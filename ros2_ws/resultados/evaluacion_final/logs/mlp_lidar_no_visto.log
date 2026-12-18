@@ -1,0 +1,76 @@
+[INFO] [launch]: All log files can be found below /home/developer/.ros/log/2026-12-15-15-39-26-943096-LLIBRE4-13-148340
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [policy_node-1]: process started with pid [148343]
+[INFO] [cmd_vel_mux-2]: process started with pid [148344]
+[INFO] [episode_runner-3]: process started with pid [148345]
+[episode_runner-3] [0m[INFO] [1797349168.258265619] [episode_runner]: Runner cdc1d88b: policy | escenario no_visto | 3 objetivos x 3 repeticiones -> /home/developer/ros2_ws/resultados/evaluacion_final/runs/mlp_lidar_no_visto[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349168.278942897] [cmd_vel_mux]: Mux activo | modo=stop | experto=/cmd_vel_expert | política=/cmd_vel_policy -> /cmd_vel (TwistStamped)[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349168.467852596] [cmd_vel_mux]: TF del LiDAR: yaw=+1.571 rad, offset=(-0.040, 0.000) m[0m
+[episode_runner-3] [0m[INFO] [1797349169.000951349] [episode_runner]: Esperando: TF map<-base_link, suscriptor del objetivo (il_policy_node)[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349169.214621762] [cmd_vel_mux]: [stop] seguridad: None -> mode_stop[0m
+[policy_node-1] [0m[INFO] [1797349169.626150483] [il_policy_node]: Política: il_policy (/home/developer/ros2_ws/models/ciclo4_rectas_giros/mlp/best.pt) | LiDAR | v_max 0.45 m/s, w_max 1.50 rad/s | 20.0 Hz | salida /cmd_vel_policy (TwistStamped) | scan -> 90 sectores (interp) | objetivo /navil/goal_pose[0m
+[policy_node-1] [33m[WARN] [1797349169.632733172] [il_policy_node]: Sin LiDAR reciente: no se publica comando[0m
+[policy_node-1] [0m[INFO] [1797349169.645260404] [il_policy_node]: Yaw de 'turtlebot4/rplidar_link/rplidar' respecto a 'base_link': +1.571 rad (desde TF)[0m
+[policy_node-1] [0m[INFO] [1797349169.655533809] [il_policy_node]: Esperando objetivo...[0m
+[episode_runner-3] [0m[INFO] [1797349171.984501572] [episode_runner]: Rep 1: robot colocado en (7.09, 21.66, -1 grados)[0m
+[policy_node-1] [0m[INFO] [1797349174.672082579] [il_policy_node]: Esperando objetivo...[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349176.686542544] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[episode_runner-3] [0m[INFO] [1797349176.686542288] [episode_runner]: [1/6] rep 1 objetivo 1: (13.49, 21.51) a 6.40 m, timeout 94 s[0m
+[policy_node-1] [0m[INFO] [1797349176.690153088] [il_policy_node]: Nuevo objetivo (13.49, 21.51) en 'map'[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349176.751418857] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349176.811339142] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-1] [0m[INFO] [1797349201.124296476] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349201.125160200] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-3] [0m[INFO] [1797349201.126412841] [episode_runner]: Episodio cdc1d88b_001: success | 19.6 s | 5.75 m | colisiones 0 | e-stops 0 | d_final 0.25 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349201.184521517] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797349203.645326896] [episode_runner]: [2/6] rep 1 objetivo 2: (13.44, 12.76) a 8.59 m, timeout 116 s[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349203.645572895] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-1] [0m[INFO] [1797349203.645591100] [il_policy_node]: Nuevo objetivo (13.44, 12.76) en 'map'[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349203.709302647] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349203.769769689] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-1] [0m[INFO] [1797349241.530260078] [il_policy_node]: Objetivo alcanzado (d=0.25 m)[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349241.593349858] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-3] [0m[INFO] [1797349241.595560193] [episode_runner]: Episodio cdc1d88b_002: success | 29.8 s | 8.28 m | colisiones 0 | e-stops 0 | d_final 0.24 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349241.667042102] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797349244.740268233] [episode_runner]: Rep 2: robot colocado en (7.09, 21.66, -1 grados)[0m
+[episode_runner-3] [0m[INFO] [1797349249.505453190] [episode_runner]: [3/6] rep 2 objetivo 1: (13.49, 21.51) a 6.40 m, timeout 94 s[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349249.505926600] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[policy_node-1] [0m[INFO] [1797349249.506884207] [il_policy_node]: Nuevo objetivo (13.49, 21.51) en 'map'[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349249.567978575] [cmd_vel_mux]: [policy] seguridad: mode_stop -> ok[0m
+[policy_node-1] [0m[INFO] [1797349273.600429354] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-3] [0m[INFO] [1797349273.672272169] [episode_runner]: Episodio cdc1d88b_003: success | 19.3 s | 5.74 m | colisiones 0 | e-stops 0 | d_final 0.23 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349273.672339909] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349273.734633005] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797349276.164996992] [episode_runner]: [4/6] rep 2 objetivo 2: (13.44, 12.76) a 8.64 m, timeout 116 s[0m
+[policy_node-1] [0m[INFO] [1797349276.165923282] [il_policy_node]: Nuevo objetivo (13.44, 12.76) en 'map'[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349276.166467573] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349276.223160667] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349276.271816220] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-1] [0m[INFO] [1797349314.257134180] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-3] [0m[INFO] [1797349314.258627949] [episode_runner]: Episodio cdc1d88b_004: success | 29.9 s | 8.36 m | colisiones 0 | e-stops 0 | d_final 0.24 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349314.259478766] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349314.307888109] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797349317.293073388] [episode_runner]: Rep 3: robot colocado en (7.09, 21.66, -1 grados)[0m
+[episode_runner-3] [0m[INFO] [1797349321.986080323] [episode_runner]: [5/6] rep 3 objetivo 1: (13.49, 21.51) a 6.39 m, timeout 94 s[0m
+[policy_node-1] [0m[INFO] [1797349321.987795187] [il_policy_node]: Nuevo objetivo (13.49, 21.51) en 'map'[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349321.989250901] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349322.047612244] [cmd_vel_mux]: [policy] seguridad: mode_stop -> ok[0m
+[policy_node-1] [0m[INFO] [1797349346.859104494] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349346.859220899] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-3] [0m[INFO] [1797349346.859405603] [episode_runner]: Episodio cdc1d88b_005: success | 19.6 s | 5.79 m | colisiones 0 | e-stops 0 | d_final 0.24 m[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349346.909300671] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[episode_runner-3] [0m[INFO] [1797349349.365446241] [episode_runner]: [6/6] rep 3 objetivo 2: (13.44, 12.76) a 8.59 m, timeout 116 s[0m
+[policy_node-1] [0m[INFO] [1797349349.366060405] [il_policy_node]: Nuevo objetivo (13.44, 12.76) en 'map'[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349349.366345091] [cmd_vel_mux]: Cambio de modo: stop -> policy[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349349.436813015] [cmd_vel_mux]: [policy] seguridad: mode_stop -> cmd_timeout[0m
+[cmd_vel_mux-2] [0m[INFO] [1797349349.502838538] [cmd_vel_mux]: [policy] seguridad: cmd_timeout -> ok[0m
+[policy_node-1] [0m[INFO] [1797349387.609459607] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349387.677979989] [cmd_vel_mux]: Cambio de modo: policy -> stop[0m
+[episode_runner-3] [0m[INFO] [1797349387.678498043] [episode_runner]: Episodio cdc1d88b_006: success | 30.0 s | 8.35 m | colisiones 0 | e-stops 0 | d_final 0.23 m[0m
+[episode_runner-3] [0m[INFO] [1797349387.680436103] [episode_runner]: FIN cdc1d88b: éxito 6/6 | colisiones 0 | resultados en /home/developer/ros2_ws/resultados/evaluacion_final/runs/mlp_lidar_no_visto[0m
+[cmd_vel_mux-2] [33m[WARN] [1797349387.738955273] [cmd_vel_mux]: [stop] seguridad: ok -> mode_stop[0m
+[INFO] [episode_runner-3]: process has finished cleanly [pid 148345]
+[INFO] [cmd_vel_mux-2]: sending signal 'SIGINT' to process[cmd_vel_mux-2]
+[INFO] [policy_node-1]: sending signal 'SIGINT' to process[policy_node-1]
+[INFO] [cmd_vel_mux-2]: process has finished cleanly [pid 148344]
+[INFO] [policy_node-1]: process has finished cleanly [pid 148343]

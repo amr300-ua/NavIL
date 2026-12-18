@@ -1,0 +1,39 @@
+{
+  "diagnostico": {
+    "muestras": 32814,
+    "episodios": 29,
+    "v_rango": [
+      -0.2202705293893814,
+      0.44488805532455444
+    ],
+    "w_rango": [
+      -0.7365466952323914,
+      1.0
+    ],
+    "v_saturada": 0.0,
+    "w_saturada": 0.0,
+    "marcha_atras": 0.033796550252940816,
+    "paradas": 0.035167916133357714,
+    "dist_objetivo_rango": [
+      0.05521199479699135,
+      28.264142990112305
+    ],
+    "corr_angulo_w": 0.16863393828539658,
+    "cerca_obstaculo": 0.003961723654537697,
+    "rayos_tapados": [],
+    "imagen_brillo_medio": 77.71161540303792,
+    "imagenes_oscuras": 0.0,
+    "imagenes_repetidas": 0.012159444139696472,
+    "avisos": []
+  },
+  "limpieza": {
+    "muestras_entrada": 32814,
+    "muestras_salida": 31567,
+    "episodios_entrada": 29,
+    "episodios_descartados": 1,
+    "motivos": {
+      "fallido,no_llega": 1
+    },
+    "paradas_eliminadas": 296
+  }
+}

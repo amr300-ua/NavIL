@@ -1,0 +1,48 @@
+{
+  "episode_id": 1,
+  "outcome": "success",
+  "sample_count": 2306,
+  "action_count": 2307,
+  "discarded_count": 1,
+  "discarded_by_reason": {
+    "missing_goal": 1
+  },
+  "valid_percentage": 99.95665366276549,
+  "duration_seconds": 1032.096,
+  "v_meters_per_second": {
+    "min": -0.25598859786987305,
+    "mean": 0.22016577422618866,
+    "max": 0.38397136330604553
+  },
+  "w_radians_per_second": {
+    "min": -0.19902987778186798,
+    "mean": 0.08462200313806534,
+    "max": 0.9090372323989868
+  },
+  "goal_distance_meters": {
+    "min": 0.2277047485113144,
+    "mean": 8.557175636291504,
+    "max": 16.385828018188477
+  },
+  "goal_angle_radians": {
+    "min": -3.135815143585205,
+    "mean": -0.37656742334365845,
+    "max": 3.1415693759918213
+  },
+  "bag": "data/bags/prueba_integracion_01",
+  "dataset": "data/datasets/prueba_integracion_01.npz",
+  "scan_topic": "/scan",
+  "expert_command_topic": "/cmd_vel_nav",
+  "expert_command_type": "geometry_msgs/msg/TwistStamped",
+  "pose_source": "tf",
+  "base_frame": "base_link",
+  "goal_topic": "/navil/goal_pose",
+  "scan_yaw_offset_radians": null,
+  "lidar_tf_yaw_radians": 1.5707963267948963,
+  "scan_reduction": "interp",
+  "max_scan_age_seconds": 0.5,
+  "max_tf_pose_age_seconds": 2.0,
+  "max_goal_age_seconds": 3600.0,
+  "recording_time_mode": true,
+  "source_episode_id": "bc23fdd2_001"
+}

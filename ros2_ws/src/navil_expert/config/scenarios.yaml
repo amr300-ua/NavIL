@@ -1,0 +1,169 @@
+# Escenarios para generar demostraciones con Nav2.
+# Las coordenadas estan expresadas en el marco "map".
+# Las orientaciones yaw estan expresadas en grados.
+# Coordenadas para el mapa SLAM nuevo (warehouse.pgm 948x1282, origin [-21.112, -30.444]).
+
+escenarios:
+
+  ruta_validada:
+    descripcion: "Recorrido entre dos puntos del almacen"
+    waypoints:
+      - x: -3.810
+        y: -0.725
+        yaw: 0.0
+
+      - x: -1.372
+        y: 2.218
+        yaw: 0.0
+
+  ida_vuelta:
+    descripcion: "Recorrido entre dos puntos y regreso al primero"
+    waypoints:
+      - x: -3.810
+        y: -0.725
+        yaw: 0.0
+
+      - x: -1.372
+        y: 2.218
+        yaw: 0.0
+
+      - x: -3.810
+        y: -0.725
+        yaw: 0.0
+
+  orientaciones:
+    descripcion: "Navegacion entre puntos conocidos con distintos giros"
+    waypoints:
+      - x: -3.810
+        y: -0.725
+        yaw: 90.0
+
+      - x: -1.372
+        y: 2.218
+        yaw: -90.0
+
+      - x: -3.810
+        y: -0.725
+        yaw: 180.0
+
+  ruta_ampliada:
+    descripcion: "Recorrido por cuatro posiciones del almacen"
+    waypoints:
+      - x: -3.810
+        y: -0.725
+        yaw: 0.0
+
+      - x: -4.831
+        y: -1.802
+        yaw: 0.0
+
+      - x: -8.869
+        y: 2.587
+        yaw: 0.0
+
+      - x: -1.372
+        y: 2.218
+        yaw: 0.0
+
+  pasillo_giro:
+    descripcion: "Recorrido de evaluacion con cambio de direccion (mapa nuevo). Tramos con vision directa"
+    waypoints:
+      - {x: 4.738, y: -0.144, yaw: 74.9}
+      - {x: 6.388, y: 5.956, yaw: -175.0}
+      - {x: -7.862, y: 4.706, yaw: -175.0}
+
+  demos_rectas:
+    descripcion: "Demos que cubren todo el almacen (celdas de 4 m) con vision directa entre objetivos consecutivos (3-8 m, holgura >= 0.5 m). Sin puntos a menos de 2 m de los de evaluacion ni tramos a menos de 1.5 m de no_visto"
+    waypoints:
+      - {x: 0.038, y: 0.006, yaw: 158.6}
+      - {x: -2.762, y: 1.106, yaw: -135.0}
+      - {x: -4.912, y: -1.044, yaw: 99.5}
+      - {x: -5.412, y: 1.956, yaw: -60.6}
+      - {x: -3.862, y: -0.794, yaw: -109.4}
+      - {x: -5.162, y: -4.494, yaw: -89.2}
+      - {x: -5.112, y: -8.194, yaw: -93.7}
+      - {x: -5.362, y: -12.044, yaw: -143.8}
+      - {x: -8.162, y: -14.094, yaw: -90.0}
+      - {x: -8.162, y: -17.144, yaw: -33.0}
+      - {x: -5.162, y: -19.094, yaw: 172.9}
+      - {x: -12.762, y: -18.144, yaw: -1.6}
+      - {x: -9.112, y: -18.244, yaw: 72.2}
+      - {x: -7.862, y: -14.344, yaw: 82.4}
+      - {x: -5.912, y: -7.194, yaw: 83.7}
+      - {x: -5.062, y: 0.556, yaw: 83.1}
+      - {x: -5.562, y: 4.706, yaw: -139.0}
+      - {x: -8.212, y: 2.406, yaw: -105.4}
+      - {x: -9.012, y: -0.494, yaw: 159.0}
+      - {x: -12.012, y: 0.656, yaw: 89.2}
+      - {x: -11.962, y: 4.256, yaw: -99.3}
+      - {x: -12.712, y: -0.344, yaw: 82.1}
+      - {x: -12.062, y: 4.356, yaw: -23.6}
+      - {x: -8.862, y: 2.956, yaw: 32.8}
+      - {x: -2.512, y: 7.056, yaw: 0.5}
+      - {x: 3.388, y: 7.106, yaw: -57.7}
+      - {x: 5.288, y: 4.106, yaw: -71.3}
+      - {x: 6.288, y: 1.156, yaw: 33.7}
+      - {x: 8.838, y: 2.856, yaw: -154.2}
+      - {x: 5.938, y: 1.456, yaw: -76.9}
+      - {x: 6.638, y: -1.544, yaw: -161.0}
+      - {x: 3.738, y: -2.544, yaw: -95.4}
+      - {x: 3.438, y: -5.694, yaw: -83.3}
+      - {x: 3.788, y: -8.694, yaw: -98.9}
+      - {x: 3.188, y: -12.544, yaw: 175.5}
+      - {x: -0.612, y: -12.244, yaw: -93.0}
+      - {x: -0.812, y: -16.094, yaw: -49.3}
+      - {x: 1.338, y: -18.594, yaw: 106.9}
+      - {x: -0.662, y: -11.994, yaw: 58.4}
+      - {x: 2.138, y: -7.444, yaw: 57.2}
+      - {x: 4.038, y: -4.494, yaw: 115.7}
+      - {x: 2.688, y: -1.694, yaw: 5.1}
+      - {x: 8.338, y: -1.194, yaw: -163.0}
+      - {x: 5.388, y: -2.094, yaw: -35.3}
+      - {x: 8.138, y: -4.044, yaw: -6.5}
+      - {x: 12.088, y: -4.494, yaw: -129.5}
+      - {x: 8.588, y: -8.744, yaw: 49.9}
+      - {x: 12.888, y: -3.644, yaw: -155.1}
+      - {x: 10.088, y: -4.944, yaw: 151.0}
+      - {x: 6.838, y: -3.144, yaw: 97.8}
+      - {x: 5.888, y: 3.806, yaw: 45.5}
+      - {x: 8.788, y: 6.756, yaw: 2.2}
+      - {x: 12.688, y: 6.906, yaw: -173.4}
+      - {x: 9.238, y: 6.506, yaw: -8.4}
+      - {x: 12.638, y: 6.006, yaw: 76.6}
+      - {x: 13.388, y: 9.156, yaw: -93.7}
+      - {x: 13.188, y: 6.056, yaw: 82.5}
+      - {x: 13.738, y: 10.256, yaw: 151.8}
+      - {x: 11.038, y: 11.706, yaw: 165.1}
+      - {x: 8.038, y: 12.506, yaw: 166.0}
+      - {x: 5.038, y: 13.256, yaw: 112.0}
+      - {x: 3.888, y: 16.106, yaw: -124.5}
+      - {x: 2.138, y: 13.556, yaw: 137.0}
+      - {x: -0.062, y: 15.606, yaw: 159.9}
+      - {x: -3.062, y: 16.706, yaw: -129.9}
+      - {x: -5.112, y: 14.256, yaw: -127.1}
+      - {x: -6.962, y: 11.806, yaw: 0.0}
+      - {x: -3.512, y: 11.806, yaw: 0.7}
+      - {x: 0.888, y: 11.856, yaw: -2.6}
+      - {x: 4.138, y: 11.706, yaw: 67.7}
+      - {x: 5.988, y: 16.206, yaw: 3.4}
+      - {x: 11.038, y: 16.506, yaw: 100.6}
+      - {x: 10.488, y: 19.456, yaw: 172.4}
+      - {x: 5.638, y: 20.106, yaw: 131.9}
+      - {x: 3.488, y: 22.506, yaw: 149.7}
+      - {x: 0.838, y: 24.056, yaw: -133.0}
+      - {x: -1.212, y: 21.856, yaw: 86.2}
+      - {x: -1.012, y: 24.856, yaw: -6.2}
+      - {x: 4.488, y: 24.256, yaw: -6.2}
+      - {x: 8.188, y: 23.856, yaw: 176.0}
+      - {x: 3.938, y: 24.156, yaw: 174.2}
+      - {x: -0.012, y: 24.556, yaw: -173.8}
+      - {x: -3.712, y: 24.156, yaw: -113.5}
+      - {x: -5.062, y: 21.056, yaw: 66.5}
+      - {x: -3.712, y: 24.156, yaw: 6.2}
+      - {x: -0.012, y: 24.556, yaw: -38.2}
+      - {x: 5.638, y: 20.106, yaw: -7.6}
+      - {x: 10.488, y: 19.456, yaw: -102.4}
+      - {x: 9.688, y: 15.806, yaw: 177.0}
+      - {x: 3.888, y: 16.106, yaw: 176.5}
+      - {x: 0.588, y: 16.306, yaw: 177.2}
+      - {x: -4.562, y: 16.556, yaw: 177.2}

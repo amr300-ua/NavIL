@@ -1,0 +1,7 @@
+episode_id,run_id,scenario,controller,policy,repetition,waypoint_index,waypoint_total,start_x,start_y,goal_x,goal_y,straight_dist_m,evaluated,outcome,success,time_s,path_length_m,path_efficiency,final_dist_m,collisions,estop_events,min_obstacle_dist_m,mean_v,inference_ms_mean,inference_ms_p95,inference_hz,shadow_samples,shadow_mae_v,shadow_mae_w,shadow_rmse_v,shadow_rmse_w
+cdc1d88b_001,cdc1d88b,no_visto,policy,mlp_lidar,1,1,2,7.0848,21.6357,13.488,21.506,6.4046,True,success,True,19.599,5.747,1.0,0.2458,0,0,2.6067,0.2932,0.9974,1.814,1002.5593,0,,,,
+cdc1d88b_002,cdc1d88b,no_visto,policy,mlp_lidar,1,2,2,13.3894,21.3426,13.438,12.756,8.5867,True,success,True,29.802,8.2825,1.0,0.2374,0,0,2.1157,0.2779,0.9992,1.8327,1000.7738,0,,,,
+cdc1d88b_003,cdc1d88b,no_visto,policy,mlp_lidar,2,1,2,7.0941,21.677,13.488,21.506,6.3962,True,success,True,19.299,5.7389,1.0,0.231,0,0,2.5376,0.2974,0.9688,1.6025,1032.1753,0,,,,
+cdc1d88b_004,cdc1d88b,no_visto,policy,mlp_lidar,2,2,2,13.3547,21.398,13.438,12.756,8.6424,True,success,True,29.901,8.3573,1.0,0.2377,0,0,2.1177,0.2795,1.0184,1.781,981.9668,0,,,,
+cdc1d88b_005,cdc1d88b,no_visto,policy,mlp_lidar,3,1,2,7.1044,21.6876,13.488,21.506,6.3862,True,success,True,19.599,5.7898,1.0,0.2406,0,0,2.5398,0.2954,1.011,1.9458,989.0746,0,,,,
+cdc1d88b_006,cdc1d88b,no_visto,policy,mlp_lidar,3,2,2,13.3592,21.3474,13.438,12.756,8.5917,True,success,True,30.0,8.3482,1.0,0.2323,0,0,2.0786,0.2783,0.9942,1.854,1005.8439,0,,,,

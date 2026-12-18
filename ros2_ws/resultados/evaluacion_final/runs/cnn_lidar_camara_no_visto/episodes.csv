@@ -1,0 +1,7 @@
+episode_id,run_id,scenario,controller,policy,repetition,waypoint_index,waypoint_total,start_x,start_y,goal_x,goal_y,straight_dist_m,evaluated,outcome,success,time_s,path_length_m,path_efficiency,final_dist_m,collisions,estop_events,min_obstacle_dist_m,mean_v,inference_ms_mean,inference_ms_p95,inference_hz,shadow_samples,shadow_mae_v,shadow_mae_w,shadow_rmse_v,shadow_rmse_w
+61ba0ace_001,61ba0ace,no_visto,policy,cnn_lidar_camara,1,1,2,7.1068,21.6216,13.488,21.506,6.3823,True,success,True,19.2,5.7623,1.0,0.2477,0,0,2.6216,0.3001,11.0948,15.2305,90.132,0,,,,
+61ba0ace_002,61ba0ace,no_visto,policy,cnn_lidar_camara,1,2,2,13.3872,21.5454,13.438,12.756,8.7895,True,success,True,29.799,8.4537,1.0,0.243,0,0,2.2413,0.2837,11.2518,16.4311,88.8746,0,,,,
+61ba0ace_003,61ba0ace,no_visto,policy,cnn_lidar_camara,2,1,2,7.0948,21.6707,13.488,21.506,6.3953,True,success,True,19.2,5.781,1.0,0.2429,0,0,2.5667,0.3011,13.3107,26.7687,75.1277,0,,,,
+61ba0ace_004,61ba0ace,no_visto,policy,cnn_lidar_camara,2,2,2,13.3551,21.4463,13.438,12.756,8.6907,True,success,True,29.4,8.3085,1.0,0.2329,0,0,2.1328,0.2826,12.4427,23.2094,80.3683,0,,,,
+61ba0ace_005,61ba0ace,no_visto,policy,cnn_lidar_camara,3,1,2,7.0995,21.6588,13.488,21.506,6.3903,True,success,True,18.999,5.7186,1.0,0.2321,0,0,2.5658,0.301,12.4997,20.5689,80.0019,0,,,,
+61ba0ace_006,61ba0ace,no_visto,policy,cnn_lidar_camara,3,2,2,13.3609,21.5227,13.438,12.756,8.767,True,success,True,30.402,8.5852,0.9937,0.2357,0,0,2.4127,0.2824,11.4134,18.6565,87.6163,0,,,,

@@ -1,0 +1,17 @@
+[INFO] [launch]: All log files can be found below /home/developer/.ros/log/2026-12-15-14-13-35-993529-LLIBRE4-13-51893
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [policy_node-1]: process started with pid [51896]
+[INFO] [episode_runner-2]: process started with pid [51897]
+[episode_runner-2] [0m[INFO] [1797344018.052507605] [episode_runner]: Runner 108e9fd9: expert | escenario pasillo_giro | 3 objetivos x 3 repeticiones -> /home/developer/ros2_ws/resultados/evaluacion/runs/nav2_pasillo_giro[0m
+[episode_runner-2] [0m[INFO] [1797344018.149197080] [episode_runner]: Esperando: TF map<-base_link[0m
+[policy_node-1] [0m[INFO] [1797344019.146749273] [il_policy_node]: Política: il_policy (/home/developer/ros2_ws/models/ciclo4_rectas_giros/mlp/best.pt) | LiDAR | v_max 0.45 m/s, w_max 1.50 rad/s | 20.0 Hz | salida /cmd_vel_policy (TwistStamped) | scan -> 90 sectores (interp) | objetivo /navil/goal_pose[0m
+[policy_node-1] [0m[INFO] [1797344019.151581101] [il_policy_node]: Esperando objetivo...[0m
+[policy_node-1] [0m[INFO] [1797344019.168368312] [il_policy_node]: Yaw de 'turtlebot4/rplidar_link/rplidar' respecto a 'base_link': +1.571 rad (desde TF)[0m
+[episode_runner-2] [0m[INFO] [1797344021.191288287] [episode_runner]: Rep 1: robot colocado en (4.74, -0.14, 75 grados)[0m
+[policy_node-1] [0m[INFO] [1797344024.159505591] [il_policy_node]: Esperando objetivo...[0m
+[policy_node-1] [0m[INFO] [1797344025.806453750] [il_policy_node]: Nuevo objetivo (6.39, 5.96) en 'map'[0m
+[episode_runner-2] [0m[INFO] [1797344025.807175327] [episode_runner]: [1/6] rep 1 objetivo 1: (6.39, 5.96) a 6.33 m, timeout 93 s[0m
+[policy_node-1] [0m[INFO] [1797344054.062736119] [il_policy_node]: Objetivo alcanzado (d=0.24 m)[0m
+[episode_runner-2] [0m[INFO] [1797344057.284840258] [episode_runner]: Episodio 108e9fd9_001: success | 26.5 s | 6.39 m | colisiones 0 | e-stops 0 | d_final 0.08 m | sombra MAE v 0.025 w 0.112 (529 muestras)[0m
+[policy_node-1] [0m[INFO] [1797344059.853609780] [il_policy_node]: Nuevo objetivo (-7.86, 4.71) en 'map'[0m
+[episode_runner-2] [0m[INFO] [1797344059.853835349] [episode_runner]: [2/6] rep 1 objetivo 2: (-7.86, 4.71) a 14.19 m, timeout 172 s[0m

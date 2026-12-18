@@ -1,0 +1,57 @@
+{
+  "scenario": "ruta_ampliada",
+  "repetitions": 1,
+  "episodes_planned": 4,
+  "episodes_executed": 3,
+  "successes": 2,
+  "failures": 1,
+  "success_rate": 66.67,
+  "total_duration_sec": 75.339,
+  "mean_duration_sec": 25.113,
+  "episodes": [
+    {
+      "episode_id": "670cd3ad_001",
+      "repetition": 1,
+      "waypoint_index": 1,
+      "goal": {
+        "x": -3.81,
+        "y": -0.725,
+        "yaw_deg": 0.0
+      },
+      "outcome": "success",
+      "duration_sec": 21.843
+    },
+    {
+      "episode_id": "670cd3ad_002",
+      "repetition": 1,
+      "waypoint_index": 2,
+      "goal": {
+        "x": -4.831,
+        "y": -1.802,
+        "yaw_deg": 0.0
+      },
+      "outcome": "success",
+      "duration_sec": 13.068
+    },
+    {
+      "episode_id": "670cd3ad_003",
+      "repetition": 1,
+      "waypoint_index": 3,
+      "goal": {
+        "x": -8.869,
+        "y": 2.587,
+        "yaw_deg": 0.0
+      },
+      "outcome": "failed",
+      "duration_sec": 40.428
+    }
+  ],
+  "quality": {
+    "status": "review",
+    "warnings": [
+      "Ejecucion incompleta: 3/4 episodios.",
+      "Se han producido 1 episodios fallidos."
+    ],
+    "episodes_checked": 3
+  }
+}

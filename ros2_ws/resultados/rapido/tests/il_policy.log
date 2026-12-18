@@ -1,0 +1,5 @@
+......................................
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/usr/lib/python3/dist-packages/numpy/core/_methods.py:118: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+38 passed in 23.39s
