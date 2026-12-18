@@ -48,7 +48,7 @@ NavIL/
 ├── docs/
 └── ros2_ws/
     ├── data/
-    │   └── nav2_runs/        episodio_001.npz, episodio_002.npz, ...
+    │   └── nav2_runs/        
     ├── models/
     ├── scripts/
     └── src/
