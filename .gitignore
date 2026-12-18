@@ -4,18 +4,22 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .coverage
+
 # ROS 2 / colcon
 build/
 install/
 log/
-# Datos y modelos (no se suben)
+
+# Datos de entrenamiento (rosbags y episodios .npz): se regeneran con los scripts
+ros2_ws/data/
 data/
 *.npz
-navil_results/
-# Editor
-.vscode/
-# Resultados generados por ejecutar.sh (se regeneran con un comando)
-#ros2_ws/resultados/
 
-ros2_ws/data/
-*.npz
+# Salidas temporales (las de entrega están versionadas en ros2_ws/resultados/)
+ros2_ws/resultados/demo/
+navil_results/
+
+# Editor y sistema
+.vscode/
+.idea/
+.DS_Store

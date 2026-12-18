@@ -1,8 +1,16 @@
 # NavIL — Navegación de un robot móvil mediante aprendizaje por imitación
 
-Práctica II de Robótica Inteligente (Universidad de Alicante, 2026/2027) — **Opción 2: Imitation Learning en control y planificación (robótica móvil)**.
+![ROS 2 Jazzy](https://img.shields.io/badge/ROS%202-Jazzy-22314E?logo=ros)
+![Gazebo Harmonic](https://img.shields.io/badge/Gazebo-Harmonic-F58113)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-CPU-EE4C2C?logo=pytorch&logoColor=white)
+![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)
+
+Práctica II de Robótica Inteligente (Grado en Ingeniería en Inteligencia Artificial, Universidad de Alicante, curso 2026/2027) — **Opción 2: Imitation Learning en control y planificación (robótica móvil)**.
 
 Un TurtleBot 4 simulado en Gazebo aprende a navegar por un almacén imitando a Nav2 (*Behavioral Cloning*): se graban demostraciones del experto, se entrena una red que pasa de LiDAR 2D (+ cámara) y objetivo a comandos `cmd_vel`, y la red conduce el robot en bucle cerrado con una capa de seguridad.
+
+**Contenido:** [Ejecución en un solo comando](#ejecución-en-un-solo-comando) · [Demostración en directo](#demostración-en-directo) · [Arquitectura](#arquitectura) · [Resultados](#resultados) · [Ciclos de desarrollo](#ciclos-de-desarrollo) · [Estructura](#estructura-del-repositorio) · [Instalación](#instalación) · [Pasos individuales](#pasos-individuales) · [Equipo](#equipo)
 
 ## Ejecución en un solo comando
 
@@ -32,7 +40,7 @@ Variables útiles: `SCENARIO=demostraciones` (ruta de grabación), `EVAL_SCENARI
 
 ## Demostración en directo
 
-Dentro del contenedor, con un modelo ya entrenado (por defecto `models/final/best.pt`, o `models/ciclo2_mlp/best.pt` si no existe):
+Dentro del contenedor, con el modelo final ya entrenado e incluido en el repositorio (por defecto la MLP `models/ciclo4_rectas_giros/mlp/best.pt`):
 
 ```bash
 cd ~/ros2_ws
@@ -41,15 +49,7 @@ cd ~/ros2_ws
 ./demo.sh ligero      # plan B sin Gazebo: simulador ligero de il_control
 ```
 
-Variables: `MODEL=ruta/best.pt`, `SCENARIO=ida_vuelta`, `REPS=3`, `INITIAL_POSE="x,y,yaw"`, `RVIZ=0`. `Ctrl+C` cierra todo; logs y métricas en `ros2_ws/resultados/demo/`.
-
-Para entrenar el modelo de la demo una sola vez, antes de la presentación:
-
-```bash
-./ejecutar.sh datos          # o ./ejecutar.sh completo si no hay demostraciones grabadas
-ros2 run il_policy train --data data/nav2_runs --out models/final --goal-encoding sincos --drop-reverse
-git add -f models/final/best.pt models/final/metrics.json   # .pt está en .gitignore
-```
+Variables: `MODEL=ruta/best.pt` (p. ej. la CNN multimodal `models/ciclo4_rectas_giros/cnn/best.pt`), `SCENARIO=pasillo_giro|no_visto|obstaculos`, `REPS=3`, `RVIZ=0`. `Ctrl+C` cierra todo; los logs y métricas quedan en `ros2_ws/resultados/demo/` (no se versiona).
 
 ## Arquitectura
 
@@ -79,16 +79,50 @@ git add -f models/final/best.pt models/final/metrics.json   # .pt está en .giti
 
 Interfaces entre módulos: `/navil/goal_pose` (`geometry_msgs/PoseStamped`), `/navil/episode_event` (JSON en `std_msgs/String`), `/cmd_vel_policy`, `/cmd_vel_expert` y `/cmd_vel` (único publicador: `cmd_vel_mux`), acción `/navigate_to_pose` de Nav2.
 
-## Ciclos de desarrollo y resultados
+## Resultados
+
+### Evaluación en bucle cerrado en Gazebo (modelos finales)
+
+Nav2 (experto) frente a las dos políticas finales del ciclo 4 —MLP con LiDAR + objetivo y CNN multimodal con LiDAR + cámara + objetivo— en tres escenarios del almacén, 6 tramos por controlador y escenario, saliendo siempre del mismo punto (teletransporte). Datos completos en [`ros2_ws/resultados/evaluacion_final/`](ros2_ws/resultados/evaluacion_final/comparativa_bucle_cerrado.md).
+
+| Escenario | Controlador | Éxito | Colisiones | Paradas de seguridad | Tiempo (s) | Inferencia (ms) |
+|---|---|---|---|---|---|---|
+| `pasillo_giro` | Nav2 | 100 % | 0 | 0 | 41.9 ± 16.7 | – |
+| `pasillo_giro` | MLP LiDAR | 100 % | 0 | 0 | 35.5 ± 16.4 | 1.0 |
+| `pasillo_giro` | CNN LiDAR + cámara | 100 % | 0 | 0 | 35.9 ± 16.4 | 11.8 |
+| `no_visto` | Nav2 | 100 % | 0 | 0 | 28.5 ± 4.6 | – |
+| `no_visto` | MLP LiDAR | 100 % | 0 | 0 | 24.7 ± 5.7 | 1.0 |
+| `no_visto` | CNN LiDAR + cámara | 100 % | 0 | 0 | 24.5 ± 5.9 | 12.0 |
+| `obstaculos` | Nav2 | 100 % | 0 | 0 | 42.2 ± 16.5 | – |
+| `obstaculos` | MLP LiDAR | 50 % | 0 | 11 | 20.7 ± 0.6 | 1.0 |
+| `obstaculos` | CNN LiDAR + cámara | 50 % | 0 | 2 | 20.7 ± 0.3 | 11.7 |
+
+<p align="center">
+  <img src="ros2_ws/resultados/evaluacion_final/exito.png" width="48%" alt="Tasa de éxito por escenario">
+  <img src="ros2_ws/resultados/evaluacion_final/tiempo.png" width="48%" alt="Tiempo por tramo">
+</p>
+
+Las políticas aprendidas igualan a Nav2 en `pasillo_giro` y en el recorrido no visto, con tiempos por tramo algo menores. Con obstáculos nuevos fallan la mitad de los tramos, sin colisionar gracias a la capa de seguridad de `cmd_vel_mux`; la CNN multimodal necesita muchas menos paradas de seguridad que la MLP.
+
+### Evaluación offline (conjunto de test, ciclo 4)
+
+| Modelo | Parámetros | MAE v (m/s) | MAE w (rad/s) | R² w | Acierto sentido de giro | Latencia CPU (ms) |
+|---|---|---|---|---|---|---|
+| MLP LiDAR + objetivo | 36 930 | 0.022 | 0.061 | 0.48 | 78 % | 0.3 |
+| CNN LiDAR + cámara + objetivo | 255 714 | 0.026 | 0.066 | 0.46 | 77 % | 3.4 |
+
+Sobre 7 121 muestras de test de 116 episodios de demostración ([`models/ciclo4_rectas_giros/comparativa/`](ros2_ws/models/ciclo4_rectas_giros/comparativa/comparativa.csv)).
+
+## Ciclos de desarrollo
 
 | Ciclo | Contenido | Script | Modelos entregados |
 |---|---|---|---|
 | 1 | MLP con datos sintéticos (tubería de extremo a extremo) | `scripts/00_prueba_datos_ficticios.sh` | `models/ciclo1_mlp_ficticio/` |
 | 2 | Demostraciones reales de Nav2 (29 episodios) y MLP LiDAR + objetivo; bucle cerrado con métricas | `scripts/01_grabar_demos.sh`, `scripts/02_entrenar_mlp.sh` | `models/ciclo2_mlp/` |
 | 3 | Cámara RGB: MLP vs CNN multimodal vs CNN solo cámara sobre el mismo test; evaluación comparativa en bucle cerrado (Nav2 vs MLP vs multimodal) en 3 escenarios | `scripts/03_comparar_camara.sh`, `scripts/05_evaluacion_bucle_cerrado.sh` | `models/ciclo3_camara/` (+ `resultados/evaluacion/`) |
-| 4 | Validación cruzada por episodios: objetivo final vs subobjetivo sobre `/plan`, codificación del ángulo | `scripts/04_experimentos_finales.sh` | se genera en `resultados/` |
+| 4 | Validación cruzada por episodios (objetivo final vs subobjetivo sobre `/plan`, codificación del ángulo); modelos finales con 116 demostraciones de rectas y giros; evaluación final en Gazebo | `scripts/04_experimentos_finales.sh`, `scripts/05_evaluacion_bucle_cerrado.sh` | `models/ciclo4_rectas_giros/` (+ `resultados/evaluacion_final/`) |
 
-Las evidencias de ejecuciones reales del experto en Gazebo están en `ros2_ws/evidencias/experto/` (`navegacion_nav2/` e `integracion_il_data/`).
+Las evidencias de ejecuciones reales del experto en Gazebo están en `ros2_ws/evidencias/experto/` (`navegacion_nav2/`, `integracion_il_data/` y `validacion_escenarios/`).
 
 ## Estructura del repositorio
 
@@ -101,14 +135,19 @@ NavIL/
 │   └── lanzar_contenedor.sh   crea/arranca el contenedor y ejecuta un comando dentro
 ├── docs/
 │   └── INSTRUCCIONES_ENTORNO.md   arranque manual paso a paso (Gazebo, AMCL, Nav2, RViz)
+├── LICENSE
 └── ros2_ws/                   se monta en /home/developer/ros2_ws dentro del contenedor
     ├── ejecutar.sh            COMANDO ÚNICO
     ├── demo.sh                demostración en directo (Gazebo + la red conduciendo)
+    ├── config/                parámetros de AMCL (localization_navil.yaml)
     ├── maps/                  mapa del almacén (SLAM)
     ├── models/                modelos entrenados de cada ciclo (best.pt + métricas + gráficas)
     ├── evidencias/experto/    informes JSON de ejecuciones reales del experto
     ├── scripts/               pasos individuales numerados + resumen_resultados.py
-    ├── resultados/            salida de ejecutar.sh (no se versiona)
+    ├── resultados/            salidas de ejecutar.sh; se versionan las de la entrega
+    │   ├── evaluacion_final/  comparativa final en Gazebo (tabla, gráficas, logs)
+    │   ├── evaluacion/        comparativa del ciclo 3 y tests
+    │   └── rapido/            ejecución del modo rápido (tests)
     └── src/                   navil_expert, il_data, il_policy, il_control
 ```
 
@@ -135,17 +174,28 @@ Todos se ejecutan desde `~/ros2_ws` con el workspace compilado (`colcon build --
 SCENARIO=demostraciones ./scripts/01_grabar_demos.sh    # con Gazebo + AMCL + Nav2 en marcha
 ./scripts/02_entrenar_mlp.sh                            # data/nav2_runs -> models/ciclo2_mlp
 ./scripts/03_comparar_camara.sh                         # -> models/ciclo3_camara
-./scripts/04_experimentos_finales.sh                    # data/bags -> models/ciclo4_final
+./scripts/04_experimentos_finales.sh                    # validación cruzada -> models/ciclo4_final
 
 # La política conduce en Gazebo (sin Nav2 lanzado)
-ros2 launch il_control closed_loop.launch.py scenario:=ruta_validada repetitions:=3 \
-     policy_type:=il_policy model_path:=$HOME/ros2_ws/models/ciclo2_mlp/best.pt initial_pose:="0,0,0"
+ros2 launch il_control closed_loop.launch.py scenario:=pasillo_giro repetitions:=3 \
+     policy_type:=il_policy model_path:=$HOME/ros2_ws/models/ciclo4_rectas_giros/mlp/best.pt
 
-# Ciclo 3: comparativa en bucle cerrado (lanza Gazebo + AMCL + Nav2 por su cuenta)
-REPS=5 ./scripts/05_evaluacion_bucle_cerrado.sh             # -> resultados/evaluacion
+# Comparativa en bucle cerrado (lanza Gazebo + AMCL + Nav2 por su cuenta)
+REPS=3 OUT=resultados/evaluacion_final ./scripts/05_evaluacion_bucle_cerrado.sh
 
 python3 scripts/resumen_resultados.py resultados/rapido --models models   # tablas en RESUMEN.md
 ```
+
+## Equipo
+
+| Integrante | Módulo |
+|---|---|
+| Lucas Beneyto (`lbs62@alu.ua.es`) | `navil_expert` — experto Nav2, escenarios y demostraciones |
+| María Mestre (`mms254@alu.ua.es`) | `il_data` — grabación y construcción del dataset |
+| Elena Fernández (`efc37@alu.ua.es`) | `il_policy` — modelos, entrenamiento y evaluación offline |
+| Alejandro Martínez (`amr300@alu.ua.es`) | `il_control` — inferencia, seguridad y evaluación en bucle cerrado |
+
+Profesorado: M.A. Muñoz-Bañón y O.M. Mozos — Dpto. de Física, Ingeniería de Sistemas y Teoría de la Señal, Universidad de Alicante.
 
 ## Licencia
 

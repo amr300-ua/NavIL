@@ -121,7 +121,7 @@ ros2 run il_policy sweep --data data/nav2_runs_v2 --out models/sweep_cam --confi
 | `cnn` | cámara + LiDAR + objetivo | **0.019** | 0.089 | 0.67 | **0.193** | 0.322 | 1.2 ms |
 | `cnn_camara` | cámara + objetivo | 0.019 | 0.145 | 0.08 | 0.371 | 0.173 | 1.3 ms |
 
-En los datos ficticios la cámara no trae información que no esté ya en el LiDAR (el experto solo mira el LiDAR), así que es de esperar que la CNN no gane a la MLP. Lo que demuestra esta tabla es que la tubería funciona de principio a fin. Aun así ya se ven dos cosas que habrá que comprobar con los datos reales: la CNN mejora un poco cerca de los obstáculos y depende mucho de la imagen (sin ella el error de `w` se multiplica por 3.6). **Hay que repetir la tabla con el dataset v2 real para la memoria**, y el integrante 4 debe validar en Gazebo el modelo elegido en bucle cerrado. La CNN tarda ~1.2 ms por predicción en CPU, de sobra para 20 Hz.
+En los datos ficticios la cámara no trae información que no esté ya en el LiDAR (el experto solo mira el LiDAR), así que es de esperar que la CNN no gane a la MLP. Lo que demuestra esta tabla es que la tubería funciona de principio a fin. Aun así ya se ven dos tendencias que se comprobaron después con datos reales: la CNN mejora un poco cerca de los obstáculos y depende mucho de la imagen (sin ella el error de `w` se multiplica por 3.6). La validación en bucle cerrado en Gazebo está en `ros2_ws/resultados/evaluacion_final/`. La CNN tarda ~1.2 ms por predicción en CPU, de sobra para 20 Hz.
 
 ## Ciclo 4: experimentos finales
 

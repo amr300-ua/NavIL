@@ -1,4 +1,0 @@
-escenario,controlador,tramos,exitos,tasa_exito,ic95_bajo,ic95_alto,colisiones,tramos_con_colision,paradas_seguridad,tiempo_s_media,tiempo_s_std,longitud_m_media,longitud_m_std,eficiencia_media,dist_min_obstaculo_m,inferencia_ms_media,inferencia_ms_p95_max,sombra_muestras,sombra_mae_v,sombra_mae_w,resultados
-pasillo_giro,nav2,2,2,1.0,0.34237195288961925,1.0,0,0,0,41.7,21.497460361633422,10.5658,5.860076738405394,0.95895,1.6606,1.3279999999999998,2.9832,1666,0.039648019207683065,0.10943175270108044,"{""success"": 2}"
-pasillo_giro,cnn_lidar_camara,2,2,1.0,0.34237195288961925,1.0,0,0,0,35.799,21.213203435596427,10.47805,6.015710940944552,0.9674,1.5826,14.6477,39.6076,0,,,"{""success"": 2}"
-pasillo_giro,mlp_lidar,2,2,1.0,0.34237195288961925,1.0,0,0,0,35.7495,20.578928652872094,10.447099999999999,5.758960468695717,0.96595,1.6056,1.0445,1.9916,0,,,"{""success"": 2}"
